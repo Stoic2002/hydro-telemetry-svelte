@@ -82,7 +82,10 @@ const PLANTS = [
 
 function renderMap(onPLTAClick = vi.fn()) {
 	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-	return { onPLTAClick, ...render(JavaMapHarness, { props: { queryClient, onPLTAClick } }) };
+	return {
+		onPLTAClick,
+		...render(JavaMapHarness, { props: { queryClient, onPLTAClick } })
+	};
 }
 
 beforeEach(() => {
@@ -120,7 +123,7 @@ describe('perhitungan geometri saat sorotan berubah', () => {
 		const afterFirstRender = getLabelCoordinate.mock.calls.length;
 		expect(afterFirstRender).toBeGreaterThan(0);
 
-		const marker = screen.getByRole('button', { name: /PLTA Soedirman/i });
+		const marker = screen.getByRole('button', { name: /telemetering Soedirman/i });
 		await user.hover(marker);
 		await user.unhover(marker);
 		await user.hover(marker);
@@ -145,18 +148,16 @@ describe('penanda PLTA', () => {
 	it('mengekspos setiap PLTA sebagai tombol bernama', () => {
 		renderMap();
 
-		// `getPlantDisplayName` memangkas awalan "PLTA" dari nama, jadi labelnya
-		// tidak berbunyi "PLTA PLTA Soedirman".
-		expect(
-			screen.getByRole('button', { name: 'Buka telemetering PLTA Soedirman' })
-		).toBeInTheDocument();
+		// `getPlantDisplayName` memangkas awalan jenis pembangkit (PLTA, PLTM, PB):
+		// klien meminta nama unitnya saja (review 13 Nov 2026).
+		expect(screen.getByRole('button', { name: 'Buka telemetering Soedirman' })).toBeInTheDocument();
 	});
 
 	it('membuka PLTA saat penanda diklik', async () => {
 		const user = userEvent.setup();
 		const { onPLTAClick } = renderMap();
 
-		await user.click(screen.getByRole('button', { name: /PLTA Soedirman/i }));
+		await user.click(screen.getByRole('button', { name: /telemetering Soedirman/i }));
 
 		expect(onPLTAClick).toHaveBeenCalledWith('plta-soedirman');
 	});
@@ -165,7 +166,7 @@ describe('penanda PLTA', () => {
 		const user = userEvent.setup();
 		const { onPLTAClick } = renderMap();
 
-		screen.getByRole('button', { name: /PLTA Soedirman/i }).focus();
+		screen.getByRole('button', { name: /telemetering Soedirman/i }).focus();
 		await user.keyboard('{Enter}');
 
 		expect(onPLTAClick).toHaveBeenCalledWith('plta-soedirman');
@@ -222,7 +223,7 @@ describe('hujan terukur', () => {
 		renderWithRain();
 
 		expect(
-			screen.getByRole('button', { name: /PLTA Soedirman\. Hujan terukur 0,6 mm/ })
+			screen.getByRole('button', { name: /Buka telemetering Soedirman\. Hujan terukur 0,6 mm/ })
 		).toBeInTheDocument();
 	});
 
@@ -239,5 +240,38 @@ describe('hujan terukur', () => {
 		// Soedirman hujan dan Sidorejo diam: keduanya dirinci, tanpa baris ringkasan kering.
 		expect(screen.getByText('0,6 mm · 10:00 · ARR_ST02')).toBeInTheDocument();
 		expect(screen.queryByText(/Tidak hujan di/)).not.toBeInTheDocument();
+	});
+});
+
+describe('arah mata angin', () => {
+	it('menampilkan penunjuk utara (review klien 13 Nov 2026)', () => {
+		renderMap();
+
+		expect(screen.getByRole('img', { name: 'Arah utara ke atas' })).toBeInTheDocument();
+	});
+});
+
+describe('kolom samping peta (review klien 13 Nov 2026)', () => {
+	it('menaruh legenda di luar bidang peta, tidak melayang di atasnya', () => {
+		renderMap();
+
+		const aside = screen.getByRole('complementary', { name: 'Lapisan dan legenda peta' });
+		const mapArea = screen.getByRole('img', { name: 'Arah utara ke atas' }).parentElement;
+
+		expect(aside).toHaveTextContent('Legenda');
+		expect(mapArea?.contains(aside)).toBe(false);
+	});
+});
+
+describe('kartu sorot PLTA', () => {
+	it('memuat nama tanpa awalan PLTA dan koordinatnya', async () => {
+		const user = userEvent.setup();
+		renderMap();
+
+		await user.hover(screen.getByRole('button', { name: /telemetering Soedirman/i }));
+
+		expect(screen.getByRole('heading', { name: 'Soedirman' })).toBeInTheDocument();
+		expect(screen.getByText('Koordinat')).toBeInTheDocument();
+		expect(screen.queryByText(/Pencapaian/)).not.toBeInTheDocument();
 	});
 });

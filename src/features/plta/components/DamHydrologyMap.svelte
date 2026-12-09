@@ -3,6 +3,7 @@
 	import {
 		HYDROLOGY_ZONES,
 		HYDROLOGY_ZONE_PRESENTATION,
+		fitDamFigureHeight,
 		fitDamViewBox,
 		projectDamAnchor,
 		resolveDamZoneField,
@@ -100,6 +101,19 @@
 	let containerWidth = $state(0);
 	let containerHeight = $state(0);
 
+	/**
+	 * Tinggi wadah dihitung dari lebarnya saja (bukan dari `containerHeight`,
+	 * yang justru hasilnya), supaya tidak berputar. Sebelum lebar terukur,
+	 * `aspect-ratio` di bawah yang berlaku.
+	 */
+	const figureHeight = $derived(
+		fitDamFigureHeight(
+			frame,
+			HYDROLOGY_ZONES.map((zone) => projectAnchor(zone)),
+			containerWidth
+		)
+	);
+
 	const viewBox = $derived(
 		fitDamViewBox(
 			frame,
@@ -132,7 +146,9 @@
 
 <figure
 	class="relative max-h-[480px] min-h-[220px] w-full overflow-hidden bg-[#0f172a]"
-	style={`aspect-ratio: ${frame.width} / ${frame.height}`}
+	style={`aspect-ratio: ${frame.width} / ${frame.height}${
+		figureHeight === null ? '' : `; height: ${figureHeight}px`
+	}`}
 	bind:clientWidth={containerWidth}
 	bind:clientHeight={containerHeight}
 >

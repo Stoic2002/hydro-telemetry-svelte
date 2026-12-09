@@ -11,6 +11,7 @@
 		createMonthlyConditionsQuery,
 		createUpsertMonthlyHydrologyMutation
 	} from '../api/queries';
+	import { ENERGY_UNIT } from '../energy-unit';
 	import { getHydrologyErrorMessage } from '../error';
 	import type { MonthlyHydrology } from '../model';
 	import {
@@ -53,7 +54,7 @@
 		{
 			title: 'Energi bulan ini',
 			description:
-				'Prognosa adalah ketersediaan energi primer; target dan realisasi adalah produksi energi listrik. Prognosa pencapaian dan kesimpulannya (Tercapai / Belum tercapai) dihitung otomatis oleh server.',
+				'Prognosa adalah ketersediaan energi primer; target dan realisasi adalah produksi energi listrik. Prosentase pencapaian terhadap target dan kesimpulannya (Tercapai / Tidak tercapai) dihitung otomatis oleh server.',
 			fields: [
 				{ key: 'targetProductionMwh', label: 'Target Produksi Energi Listrik' },
 				{ key: 'predictedProductionMwh', label: 'Prognosa Ketersediaan Energi Primer' },
@@ -172,7 +173,7 @@
 <Sheet {isOpen} title="Input Hidrologi Bulanan" isDismissible={!isPending} {isDirty} {onClose}>
 	{#snippet description()}
 		Isi atau ubah data {monthLabel}
-		{year} untuk PLTA {plantName}.
+		{year} untuk {plantName}.
 	{/snippet}
 
 	<form id="monthly-hydrology-form" onsubmit={submitHydrology} class="flex flex-col gap-6">
@@ -180,7 +181,7 @@
 			<p class="text-xs font-medium text-brand-primary-pressed">Periode dan PLTA</p>
 			<p class="mt-1 text-sm font-semibold text-text-strong">
 				{monthLabel}
-				{year} · PLTA {plantName}
+				{year} · {plantName}
 			</p>
 		</div>
 
@@ -215,7 +216,7 @@
 			<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
 				<div class="flex items-center gap-1.5">
 					<h3 class="text-sm font-semibold text-text-strong">
-						{group.title} <span class="metric-unit ml-0.5">MWh</span>
+						{group.title} <span class="metric-unit ml-0.5">{ENERGY_UNIT}</span>
 					</h3>
 					<InfoTip label={`Keterangan ${group.title}`} text={group.description} />
 				</div>

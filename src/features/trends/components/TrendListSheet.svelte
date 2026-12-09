@@ -128,7 +128,7 @@
 			await saveMutation.mutateAsync({ pltaId, items: draftToInput(draft) });
 			notificationStore.addToast({
 				type: 'success',
-				message: `Daftar tren PLTA ${plantName} diperbarui`
+				message: `Daftar tren ${plantName} diperbarui`
 			});
 			onClose();
 		} catch (error) {
@@ -139,8 +139,7 @@
 
 <Sheet {isOpen} title="Atur daftar tren" isDismissible={!isPending} {isDirty} {onClose}>
 	{#snippet description()}
-		Pilih metrik yang tampil di Tren & Grafik PLTA {plantName}. Berlaku untuk semua pengguna PLTA
-		ini.
+		Pilih metrik yang tampil di Tren & Grafik {plantName}. Berlaku untuk semua pengguna PLTA ini.
 		<InfoTip
 			label="Cara mengatur daftar tren"
 			text="Seret baris untuk mengubah urutan. Beri nama grup yang sama untuk menggambar beberapa metrik dalam satu grafik."

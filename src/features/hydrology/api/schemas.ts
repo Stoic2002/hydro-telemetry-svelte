@@ -81,7 +81,6 @@ export const apiDailyHydrologySchema = z.object({
 const requiredNullableNumberSchema = z.number().nullable();
 const requiredNullableStringSchema = z.string().nullable();
 const achievementStatusSchema = z.enum(['tercapai', 'tidak_tercapai']).nullable();
-
 export const apiMonthlyHydrologySchema = z.object({
 	id: z.string().uuid().nullable(),
 	plta_id: z.string().uuid(),
@@ -104,7 +103,20 @@ export const apiMonthlyHydrologySchema = z.object({
 	status_pencapaian_target_produksi_energi_listrik: achievementStatusSchema,
 	prosentase_prediksi_akumulasi_ketersediaan_energi_primer_vs_target_akumulasi_produksi_energi_listrik:
 		requiredNullableNumberSchema,
-	status_pencapaian_target_akumulasi_produksi_energi_listrik: achievementStatusSchema
+	status_pencapaian_target_akumulasi_produksi_energi_listrik: achievementStatusSchema,
+	/**
+	 * Realisasi ÷ target [%] beserta statusnya (review klien 13 Nov 2026; di
+	 * prod sejak Swagger 8 Des 2026). Status `null` = realisasi belum diisi —
+	 * belum dinilai, bukan gagal.
+	 */
+	prosentase_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik:
+		requiredNullableNumberSchema,
+	status_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik:
+		achievementStatusSchema,
+	prosentase_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
+		requiredNullableNumberSchema,
+	status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
+		achievementStatusSchema
 });
 
 const apiDmnUnitSchema = z.object({
@@ -174,6 +186,28 @@ export const apiMonthlyHydrologyPageSchema = z.object({
 	pages: z.number()
 });
 
+/**
+ * Satu baris `GET /hydrology/monthly/total` — JUMLAH seluruh PLTA pada satu
+ * bulan, bidangnya sama dengan baris per PLTA. `plta_id` dan kondisi hidrologi
+ * selalu `null`. `n_plta` = jumlah PLTA penyumbang tiap angka (bidang → n),
+ * `jumlah_plta` = PLTA terdaftar.
+ */
+export const apiMonthlyHydrologyTotalSchema = apiMonthlyHydrologySchema.extend({
+	plta_id: z.string().uuid().nullable(),
+	jumlah_plta: z.number().int().nonnegative(),
+	n_plta: z.record(z.string(), z.number().int().nonnegative())
+});
+
+export const apiMonthlyHydrologyTotalPageSchema = z.object({
+	items: z.array(apiMonthlyHydrologyTotalSchema),
+	total: z.number(),
+	page: z.number(),
+	limit: z.number(),
+	pages: z.number()
+});
+
+export type ApiMonthlyHydrologyTotal = z.infer<typeof apiMonthlyHydrologyTotalSchema>;
+
 const apiOverviewAverageSchema = z.object({
 	rata2: z.number().nullable(),
 	/** Jumlah data yang benar-benar ikut dihitung. */
@@ -190,6 +224,19 @@ const apiOverviewAchievementSchema = z.object({
 	jumlah_tercapai: z.number().int().nonnegative(),
 	jumlah_tidak_tercapai: z.number().int().nonnegative(),
 	jumlah_belum_dinilai: z.number().int().nonnegative(),
+	/**
+	 * Realisasi ÷ target (review klien 13 Nov 2026). Penyebutnya
+	 * `total_target_realisasi` — target PLTA yang realisasinya sudah terisi —
+	 * jadi bisa berbeda dari `total_target`.
+	 */
+	prosentase_realisasi_rata2: z.number().nullable(),
+	prosentase_realisasi_rata2_n: z.number().int().nonnegative(),
+	prosentase_realisasi_agregat: z.number().nullable(),
+	total_realisasi: z.number(),
+	total_target_realisasi: z.number(),
+	jumlah_realisasi_tercapai: z.number().int().nonnegative(),
+	jumlah_realisasi_tidak_tercapai: z.number().int().nonnegative(),
+	jumlah_realisasi_belum_dinilai: z.number().int().nonnegative(),
 	/**
 	 * Bulan pertama/terakhir yang dirangkum blok ini, `YYYY-MM`. Blok `akumulasi`
 	 * hanya memakai SATU bulan — yang terakhir berdata dalam rentang — karena

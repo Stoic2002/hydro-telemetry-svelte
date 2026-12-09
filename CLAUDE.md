@@ -202,6 +202,15 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   ditampilkan** — mengganti berkasnya dengan foto milik PLN menyelesaikan itu.
   Kalau `getDamImagery()` null atau gambarnya gagal dimuat, halaman jatuh ke
   skema generik, jadi PLTA tanpa gambar tetap aman.
+  **Tinggi wadah citra per bendungan (14 Nov 2026)**: `fitDamFigureHeight`
+  memilih tinggi serendah mungkin (min. **380 px** sejak 2 Des 2026 — 260 px
+  dinilai terlalu pendek; maks. 480 px) tanpa memunculkan bilah gelap di
+  kiri-kanan, dihitung dari sebaran tegak ketiga penanda. Di laptop 1366×768
+  Soedirman, Kedungombo, Tulis, Sidorejo, Klambu, Wadaslintang, dan
+  Pejengkolan memakai 380 px (Soedirman semula 443 px dan angka pertama panel
+  baru terlihat setelah menggulir); Garung, Timo, Sempor, dan Ketenger tetap 480 px
+  karena penandanya tersebar tegak. **Jangan** memendekkan wadah lewat CSS
+  saja: `fitDamViewBox` akan memperkecil citra dan bilah gelapnya sampai 59%.
 - **Umur pembacaan sensor** (Hidrologi Harian): "Realtime aktif" hanya berarti
   WebSocket terbuka, bukan sensornya masih mengirim. Karena itu baris sensor
   diberi badge umur dari field `time` (angkanya diredupkan ke `text-muted` saat
@@ -360,10 +369,32 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   menggambar awan ≤ -32 °C. Ini perkiraan, bukan hujan terukur.
   Penanda PLTA yang jaraknya < 26 px **di layar** disebar melingkar dengan
   garis ke koordinat aslinya (`components/map/marker-spread.ts`, 13 Okt 2026);
-  dihitung ulang saat ukuran peta berubah. Nama PLTA memilih sisi atas,
-  bawah, kanan, atau kiri penandanya supaya tidak saling tindih
-  (`components/map/marker-label-placement.ts`, QA T10, 13 Nov 2026) — beda
-  dengan `label-placement.ts`, yang menempatkan nama **kabupaten**.
+  dihitung ulang saat ukuran peta berubah. Nama PLTA memilih satu dari
+  delapan posisi (empat sisi + empat diagonal) di sekitar penandanya supaya
+  tidak saling tindih (`components/map/marker-label-placement.ts`, QA T10;
+  review klien 13 Nov 2026 menambah diagonal, jarak aman, peninjauan ulang
+  beberapa putaran, dan **lebar terukur** lewat kanvas di `JavaMap` — jsdom
+  tidak punya kanvas, jadi `getContext` di-stub `null` di `src/test/setup.ts`)
+  — beda dengan `label-placement.ts`, yang menempatkan nama **kabupaten**.
+  **Penunjuk utara** ("U") di pojok kiri bawah peta (review 13 Nov 2026).
+  **Panel Awan Hujan dan Legenda di luar peta** (review 13 Nov 2026, dikerjakan
+  2 Des 2026): kolom `<aside>` 232 px di kanan peta mulai `lg`, di bawah peta
+  di layar lebih sempit. Dulu melayang di kanan atas peta, dan pusat proyeksi
+  digeser ke kiri setengah lebar kolom (`horizontalShiftForWidth`, dihapus)
+  supaya daratan tidak tertutup. Petanya kini sedikit lebih sempit.
+  **Penanda menurut pencapaian dihapus (9 Des 2026, permintaan tim)**: sempat
+  ada (14 Nov) penanda hijau/merah/cyan + strip "Pencapaian PLTA s.d. …" di
+  dasar peta, dari `GET /hydrology/monthly` **per PLTA** (±18 permintaan tiap
+  buka Overview, karena status per PLTA tidak ada di endpoint gabungan).
+  Penanda kembali polos (cyan aktif, abu nonaktif) dan kartu sorot kembali
+  memuat Koordinat; namanya tetap lewat `getPlantDisplayName`. Pencapaian per
+  PLTA dibaca di kartu ringkasan. Bila dihidupkan lagi, minta dulu endpoint
+  status per PLTA ke backend supaya tidak kembali ke 18 permintaan.
+  **Nomenklatur nama PLTA** (review 13 Nov 2026): nama unitnya saja, tanpa
+  PLTA/PLTM/PLTMH/PB — `getPlantDisplayName` memangkas awalan itu, dan kalimat
+  di layar tidak lagi menulis "PLTA {nama}". Laporan Excel dibuat server dari
+  nama di data, jadi di sana awalannya hilang hanya bila admin mengganti nama
+  lewat Katalog Data › Ubah.
   **Hujan terukur** (penakar ARR milik PLTA, `features/monitoring/rainfall.ts`)
   melengkapinya: cincin biru di penanda PLTA + daftar di panel (PLTA tanpa
   koordinat tetap masuk daftar). Per 25 Sep 2026 hanya Soedirman (4 stasiun
@@ -404,11 +435,33 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   kolom **Target / Prediksi / Realisasi**, satu baris per parameter
   (`buildMonthlyComparison` di `telemetering/presentation.ts`). Sel tanpa
   padanan memakai "—", bukan "N/A" — "N/A" berarti seharusnya ada tetapi belum
-  terisi. **Periode (`?tahun=`, `?bulan=`) ada di URL**, bukan state komponen:
+  terisi. **Review klien 13 Nov 2026**: tabel bergaris kisi penuh; energi
+  ditulis **GWh** (`ENERGY_UNIT`, hanya label — besarnya memang GWh, dan
+  Swagger staging 2 Des 2026 menegaskannya; dulu "MWh" di semua layar); baris
+  di bawah energi bernama **"Prosentase pencapaian terhadap target"** dan
+  nilainya per kolom: Prediksi = prognosa ÷ target, Realisasi = realisasi ÷
+  target, **masing-masing dengan status dari server** (`status_pencapaian_target_*`
+  dan `status_realisasi_*_vs_target_*`; status realisasi sejak Swagger 8 Des
+  2026 — sebelumnya kolom Realisasi tanpa badge). Overview membawa
+  `prosentase_realisasi_rata2/_agregat`, `total_realisasi` /
+  `total_target_realisasi` (penyebutnya hanya target PLTA yang realisasinya
+  terisi) dan `jumlah_realisasi_*`: kartu ringkasan punya kolom **Realisasi
+  seluruh PLTA** dan Status per PLTA dua baris (Prognosa, Realisasi). Status
+  realisasi seluruh PLTA dinilai FE dari total mentah
+  (`isFleetActualAchieved`), aturan yang sama dengan `isFleetAchieved`.
+  **Sejak 8 Des 2026 Swagger staging dan prod identik**, jadi seluruh field
+  ini wajib di schema Zod. `satuan` dan `label_status` ("Tidak tercapai!")
+  **belum dipakai** — teks server sudah memuat "!", sedangkan `AchievementBadge`
+  menggambar ikon seru sendiri; kesimpulan **"Tidak tercapai"** merah bertanda seru
+  (`AchievementBadge`, juga di Overview), bukan "Belum tercapai"; kondisi
+  hidrologi berbingkai warna per kelas (`HydrologyConditionBadge`, merah Kering
+  → biru Basah; isian di luar kelas tetap polos).
+  **Periode (`?tahun=`, `?bulan=`) ada di URL**, bukan state komponen:
   pemilih PLTA membawa query string, jadi berpindah PLTA tidak mengembalikan
   periode ke bulan berjalan. Tiap baris energi memuat persentase dan status
   **dari server** (bukan dihitung ulang: persentase dibulatkan, 99,996% terbaca
-  100). Keempat gambar hujan tampil sekaligus (baris Prediksi lalu Realisasi),
+  100). Keempat gambar hujan tampil sekaligus (baris Prediksi lalu Realisasi,
+  dengan "Sumber: laporan BMKG" tertulis di bawahnya — review 13 Nov 2026),
   bukan lewat tab — sejak 7 Okt 2026. Menu **Telemetering** di sidebar membuka Hidrologi
   Bulanan lebih dulu, bukan Harian.
 - **Kontrak hidrologi bulanan berubah 5 Okt 2026** (Swagger prod dan staging
@@ -582,7 +635,11 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   baris. "Isian manual" tidak ditawarkan ke Viewer. Isi mode Ringkas
   (`SUMMARY_METRIC_KEYS`) masih usulan dan menunggu kesepakatan tim. Mengganti
   penyebut DMN mempertahankan panel lama (placeholder) dan hanya men-shimmer
-  SHFL dan DMN Beban Penuh.
+  SHFL dan DMN Beban Penuh. Pemilih penyebutnya (`DmnUnitPicker`) bernama **"Pilih Beban Unit
+  untuk Perkiraan Service Hour"** dan menempel **di atas** baris Service Hour
+  Full Load (`zoneControlBeforeKey`), jadi ikut berpindah bila baris itu
+  diurutkan ulang — review klien 13 Nov 2026; dulu "Unit beban penuh" di
+  bawahnya.
 - **Penanda sumber panel harian hanya empat** (13 Okt 2026): Realtime
   (`measured`), Formulasi (`derived`), Input (`plan`), Konstanta (input)
   (`constant`). Sejak 23 Okt 2026 legendanya di kepala halaman, di bawah
@@ -593,10 +650,16 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   `unavailable` hanya tersisa untuk sel kosong tabel Hidrologi Bulanan.
 - **Rekap Hidrologi sudah dipecah** (29 Sep 2026) dan submenunya dihapus dari
   Telemetering. **Ringkasan hidrologi seluruh PLTA** (`/hydrology/monthly/overview`)
-  kini **kartu yang menempel di dasar peta Overview** (7 Okt 2026), bergaya
-  sama dengan kartu Awan Hujan/Legenda dan berhenti di kiri kolom kanannya
-  (slot `bottomOverlay` di `JavaMap`, hanya dari `lg`; di layar sempit kartu
-  turun ke bawah peta). Isinya pencapaian seluruh PLTA, rata-rata antar-PLTA,
+  kini **kartu di bawah peta Overview**, disusul grafik **Energi seluruh PLTA**
+  (`FleetEnergyChart`; review klien 13 Nov 2026 — dulu kartu menempel di dasar
+  peta lewat slot `bottomOverlay` `JavaMap`, yang kini tidak dipakai Overview).
+  Grafiknya `MonthlyEnergyChart` yang sama dengan Hidrologi Bulanan (keduanya
+  kini di `routes/dashboard/`). Sejak 8 Des 2026 datanya satu permintaan
+  `GET /hydrology/monthly/total?tahun=` (`createMonthlyHydrologyTotalQuery`),
+  yang sudah dijumlah server; dulu dijumlah di browser (`sumEnergyMonths`,
+  dihapus) dari ±18 permintaan per PLTA. Di bawah judul tertulis berapa PLTA
+  yang mengisi target, prediksi, dan realisasi pada bulan terakhir berdata
+  (`n_plta`), jingga bila belum semua. Isinya pencapaian seluruh PLTA, rata-rata antar-PLTA,
   status per PLTA, dan cakupan. **Pemilih bulan/tahun tetap di kepala halaman**
   (`FleetSummaryControls`), **bersama rentang ("Sampai") dan Unduh laporan
   Excel sejak 23 Okt 2026** — dulu keduanya di kaki kartu. Sejak 27 Okt 2026

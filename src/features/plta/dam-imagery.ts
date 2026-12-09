@@ -226,6 +226,50 @@ export function fitDamViewBox(
 }
 
 /**
+ * Batas tinggi wadah citra, dalam piksel layar. `min` 260 → 380 px (2 Des
+ * 2026): 260 px dinilai tim terlalu pendek untuk membaca citranya. 380 px masih
+ * di bawah tinggi lama Soedirman (±443 px) yang dulu menyembunyikan panel angka.
+ */
+export const DAM_FIGURE_HEIGHT = { min: 380, max: 480, narrowMin: 220 } as const;
+
+/**
+ * Tinggi wadah citra (px) untuk lebar wadah tertentu: **serendah mungkin tanpa
+ * memunculkan bilah gelap di kiri-kanan**, paling rendah `min`.
+ *
+ * Dulu wadah selalu setinggi rasio citranya (maks. 480 px). Di laptop
+ * 1366×768 citra Soedirman memakan ±440 px dan angka pertama panel baru
+ * terlihat setelah menggulir (tinjauan UI 14 Nov 2026). Memendekkan wadah
+ * begitu saja tidak bisa: `fitDamViewBox` memperkecil citra supaya ketiga
+ * penanda tetap masuk, dan untuk bendungan yang penandanya tersebar tegak
+ * (Garung, Timo, Wonogiri, …) itu menyisakan bilah gelap sampai separuh
+ * lebar. Karena itu tingginya dihitung per bendungan dari sebaran tegak
+ * penandanya: Soedirman, Kedungombo, Tulis, Sidorejo, Klambu, Wadaslintang,
+ * dan Pejengkolan memakai tinggi minimum (380 px sejak 2 Des 2026, dulu 260),
+ * sedangkan yang tersebar tegak tetap setinggi semula.
+ *
+ * Bilah tidak muncul selama tinggi citra yang dibutuhkan penanda, diskalakan ke
+ * lebar wadah, masih muat: `sebaranY × lebar ÷ lebarBingkai + 2 × padding`.
+ * Hasilnya tidak pernah melebihi rasio asli citra, jadi di layar sempit
+ * perilakunya sama dengan sebelumnya. `null` sebelum lebar wadah terukur.
+ */
+export function fitDamFigureHeight(
+	frame: DamImageryFrame,
+	points: readonly { x: number; y: number }[],
+	containerWidth: number,
+	paddingPx = 28
+): number | null {
+	if (containerWidth <= 0 || points.length === 0) return null;
+
+	const ys = points.map((point) => point.y);
+	const spread = Math.max(...ys) - Math.min(...ys);
+	const needed = Math.ceil((spread * containerWidth) / frame.width + 2 * paddingPx);
+	const natural = (containerWidth * frame.height) / frame.width;
+
+	const target = Math.min(Math.max(needed, DAM_FIGURE_HEIGHT.min), DAM_FIGURE_HEIGHT.max);
+	return Math.round(Math.max(DAM_FIGURE_HEIGHT.narrowMin, Math.min(target, natural)));
+}
+
+/**
  * Bentuk arsiran bawaan, dipakai bila anchor tidak menyebutkannya sendiri.
  *
  * Bendungan dibuat paling kecil karena bangunannya memang satu titik,

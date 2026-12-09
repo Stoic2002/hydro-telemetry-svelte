@@ -251,13 +251,13 @@
 </script>
 
 <div class="flex flex-1 flex-col gap-6">
-	<PageHeader title="Forecasting" description={`Prediksi otomatis terbaru untuk PLTA ${plantName}`}>
+	<PageHeader title="Forecasting" description={`Prediksi otomatis terbaru untuk ${plantName}`}>
 		{#snippet actions()}
 			<span
 				class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border-subtle bg-surface-raised px-3 text-sm font-medium text-text-primary"
 			>
 				<IconCalendar class="size-4 shrink-0 text-text-muted" />
-				PLTA {plantName}
+				{plantName}
 			</span>
 		{/snippet}
 	</PageHeader>

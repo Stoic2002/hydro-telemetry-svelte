@@ -311,7 +311,7 @@
 
 <Sheet {isOpen} title="Input Data Harian" isDismissible={!isPending} {isDirty} {onClose}>
 	{#snippet description()}
-		Input {target.label} untuk PLTA {plantName}.
+		Input {target.label} untuk {plantName}.
 	{/snippet}
 
 	<form
@@ -677,7 +677,7 @@
 	{#snippet description()}
 		Seluruh data manual {target.label}
 		{#if target.stations.length > 1}station <strong>{selectedStation?.label}</strong>{/if}
-		di PLTA {plantName} dari <strong>{formatBoundary(deleteFrom)}</strong> sampai
+		di {plantName} dari <strong>{formatBoundary(deleteFrom)}</strong> sampai
 		<strong>{formatBoundary(deleteTo)}</strong> akan dihapus dan tidak dapat dikembalikan. Penghapusan
 		tercatat di riwayat unggah.
 	{/snippet}

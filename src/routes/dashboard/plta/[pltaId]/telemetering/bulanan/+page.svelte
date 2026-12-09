@@ -26,8 +26,8 @@
 	import { parseReportMonth, parseReportYear } from '../../../../hydrology-report';
 	import { createObjectUrl } from '$shared/lib/object-url.svelte';
 	import ForecastMapCard from '../ForecastMapCard.svelte';
-	import MonthlyEnergyChart from '../MonthlyEnergyChart.svelte';
-	import { buildEnergyMonths } from '../energy-chart';
+	import MonthlyEnergyChart from '../../../../MonthlyEnergyChart.svelte';
+	import { buildEnergyMonths } from '../../../../energy-chart';
 	import MonthlyComparisonTable from '../MonthlyComparisonTable.svelte';
 	import { MONTHS, buildMonthlyComparison } from '../presentation';
 
@@ -218,7 +218,8 @@
 							<span>
 								Kolom <strong class="font-medium text-surface-raised">Prediksi</strong> pada energi adalah
 								prognosa ketersediaan energi primer; target dan realisasi adalah produksi energi listrik.
-								Prognosa pencapaian = prognosa ÷ target.
+								Prosentase pencapaian terhadap target = prognosa ÷ target di kolom Prediksi, dan realisasi
+								÷ target di kolom Realisasi, masing-masing dengan kesimpulan Tercapai / Tidak tercapai.
 							</span>
 							<span>
 								Prediksi hidrologi belum mempertimbangkan kebutuhan alokasi air, kesiapan unit
@@ -301,6 +302,9 @@
 					</div>
 				{/each}
 			</div>
+
+			<!-- Review klien 13 Nov 2026: sumber gambar tertulis, bukan hanya di tooltip. -->
+			<p class="mt-2 text-xs text-text-muted">Sumber: laporan BMKG</p>
 
 			{#if canUploadImage}
 				<a

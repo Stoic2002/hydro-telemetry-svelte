@@ -22,12 +22,14 @@
 		 */
 		zoneControl?: Snippet;
 		/**
-		 * Kunci metrik tempat `zoneControl` ditempelkan, tepat di bawah barisnya —
-		 * mis. pemilih unit beban di bawah Service Hour Full Load. Bila baris itu
+		 * Kunci metrik tempat `zoneControl` ditempelkan, tepat di atas barisnya —
+		 * mis. pemilih unit beban di atas Service Hour Full Load (review klien 13
+		 * Nov 2026; dulu di bawahnya). Kontrol ikut berpindah bila baris itu
+		 * diurutkan ulang operator. Bila baris itu
 		 * tidak tampil (disembunyikan operator atau terlipat di balik "Lihat
 		 * semua"), kontrolnya kembali ke bawah header supaya tidak hilang.
 		 */
-		zoneControlAfterKey?: string;
+		zoneControlBeforeKey?: string;
 		/** Aksi kecil di sebelah judul zona, mis. ikon pengatur tampilan panel itu. */
 		headerAction?: Snippet;
 		/** Diikat pemanggil supaya kartu bisa difokuskan saat zonanya dipilih di peta. */
@@ -51,7 +53,7 @@
 		sections,
 		onUpload,
 		zoneControl,
-		zoneControlAfterKey,
+		zoneControlBeforeKey,
 		headerAction,
 		element = $bindable(null),
 		isFiltered = false,
@@ -96,8 +98,10 @@
 	);
 
 	const isControlAnchored = $derived(
-		zoneControlAfterKey !== undefined &&
-			visibleSections.some((section) => section.rows.some((row) => row.key === zoneControlAfterKey))
+		zoneControlBeforeKey !== undefined &&
+			visibleSections.some((section) =>
+				section.rows.some((row) => row.key === zoneControlBeforeKey)
+			)
 	);
 </script>
 
@@ -143,12 +147,12 @@
 	{/if}
 
 	{#snippet metricRow(row: MetricSection['rows'][number])}
-		<MetricRowItem {row} {onUpload} />
-		{#if zoneControl && isControlAnchored && row.key === zoneControlAfterKey}
+		{#if zoneControl && isControlAnchored && row.key === zoneControlBeforeKey}
 			<div class="py-2.5">
 				{@render zoneControl()}
 			</div>
 		{/if}
+		<MetricRowItem {row} {onUpload} />
 	{/snippet}
 
 	{#each visibleSections as section (section.title)}

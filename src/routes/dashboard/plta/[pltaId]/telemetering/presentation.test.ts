@@ -53,7 +53,9 @@ const monthlyRecord: MonthlyHydrology = {
 	targetAccumulatedMwh: 7800,
 	actualAccumulatedMwh: 6400,
 	monthlyAchievement: { percentage: 92.35, status: 'not-achieved' },
-	accumulatedAchievement: { percentage: 97.44, status: 'not-achieved' }
+	accumulatedAchievement: { percentage: 97.44, status: 'not-achieved' },
+	actualMonthlyAchievement: { percentage: 90.77, status: 'not-achieved' },
+	actualAccumulatedAchievement: { percentage: null, status: null }
 };
 
 function monitoringReading(
@@ -117,7 +119,9 @@ describe('telemetering presentation', () => {
 		expect(hydrology.cells.prediction).toMatchObject({ value: 'Normal', sourceType: 'api' });
 		expect(hydrology.cells.actual).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
 
-		expect(production.unit).toBe('MWh');
+		expect(production.unit).toBe('GWh');
+		expect(hydrology.kind).toBe('condition');
+		expect(production.kind).toBeUndefined();
 		expect(production.cells.target).toMatchObject({ value: '1.300', sourceType: 'input' });
 		expect(production.cells.prediction).toMatchObject({ value: '1.200,5', sourceType: 'api' });
 		expect(production.cells.actual).toMatchObject({ value: '1.180', sourceType: 'api' });
@@ -134,15 +138,32 @@ describe('telemetering presentation', () => {
 		).rows;
 
 		expect(hydrology.achievement).toBeUndefined();
-		expect(production.achievement).toEqual({
+		// Server yang belum mengirim realisasi ÷ target (prod): kolomnya absen → "—".
+		expect(production.achievement?.prediction).toEqual({
 			value: '92,4',
 			status: 'not-achieved',
 			isAvailable: true
 		});
-		expect(cumulative.achievement).toEqual({
+		expect(cumulative.achievement?.prediction).toEqual({
 			value: '97,4',
 			status: 'not-achieved',
 			isAvailable: true
+		});
+	});
+
+	it('mengisi kolom Realisasi dengan realisasi ÷ target beserta status server', () => {
+		const [, production, cumulative] = buildMonthlyComparison(monthlyRecord, 'Agustus').rows;
+
+		expect(production.achievement?.actual).toEqual({
+			value: '90,8',
+			status: 'not-achieved',
+			isAvailable: true
+		});
+		// Dikirim tetapi kosong (realisasi belum diisi) = N/A, bukan tanda hubung.
+		expect(cumulative.achievement?.actual).toEqual({
+			value: 'N/A',
+			status: null,
+			isAvailable: false
 		});
 	});
 
@@ -155,7 +176,10 @@ describe('telemetering presentation', () => {
 			'Agustus'
 		).rows;
 
-		expect(production.achievement).toMatchObject({ value: '100', status: 'not-achieved' });
+		expect(production.achievement?.prediction).toMatchObject({
+			value: '100',
+			status: 'not-achieved'
+		});
 	});
 
 	it('menandai sel yang seharusnya ada tetapi belum terisi sebagai tidak tersedia', () => {
@@ -163,7 +187,11 @@ describe('telemetering presentation', () => {
 
 		expect(rows[1].cells.target).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
 		expect(rows[2].cells.actual).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
-		expect(rows[1].achievement).toMatchObject({ value: 'N/A', status: null, isAvailable: false });
+		expect(rows[1].achievement?.prediction).toMatchObject({
+			value: 'N/A',
+			status: null,
+			isAvailable: false
+		});
 	});
 
 	it('calculates the calendar date in WIB deterministically', () => {

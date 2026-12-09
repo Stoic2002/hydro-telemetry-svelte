@@ -52,6 +52,8 @@ export const hydrologyQueryKeys = {
 		[...hydrologyQueryKeys.dashboardRoot(pltaId), 'monthly', year, month] as const,
 	monthly: (pltaId: string, year: number) =>
 		[...hydrologyQueryKeys.all, 'monthly', pltaId, year] as const,
+	// Di bawah `all`: impor Excel dan isian bulanan PLTA mana pun menginvalidasi `all`.
+	monthlyTotal: (year: number) => [...hydrologyQueryKeys.all, 'monthly-total', year] as const,
 	// Tidak bersarang di bawah pltaId: satu gambar dipakai seluruh PLTA, jadi
 	// berpindah PLTA tidak boleh memicu pengambilan ulang gambar yang sama.
 	monthlyImage: (year: number, month: number, kind: MonthlyHydrologyImageKind) =>
@@ -143,6 +145,25 @@ export function createMonthlyHydrologyQuery(pltaId: () => string, year: () => nu
 			queryFn: ({ signal }: { signal: AbortSignal }) =>
 				hydrologyRepository.listMonthly(id, y, { signal }),
 			enabled: Boolean(id),
+			staleTime: HYDROLOGY_STALE_TIME,
+			refetchOnWindowFocus: false
+		};
+	});
+}
+
+/**
+ * Total seluruh PLTA per bulan untuk satu tahun, satu permintaan — grafik
+ * energi seluruh PLTA di Overview (Swagger 8 Des 2026; dulu dijumlah di
+ * browser dari `GET /hydrology/monthly` per PLTA).
+ */
+export function createMonthlyHydrologyTotalQuery(year: () => number) {
+	return createQuery(() => {
+		const y = year();
+
+		return {
+			queryKey: hydrologyQueryKeys.monthlyTotal(y),
+			queryFn: ({ signal }: { signal: AbortSignal }) =>
+				hydrologyRepository.listMonthlyTotal(y, { signal }),
 			staleTime: HYDROLOGY_STALE_TIME,
 			refetchOnWindowFocus: false
 		};

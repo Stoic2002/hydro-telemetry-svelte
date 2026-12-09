@@ -13,6 +13,7 @@ export {
 	createMonthlyHydrologyOverviewQuery,
 	createMonthlyHydrologyPanelQuery,
 	createMonthlyHydrologyQuery,
+	createMonthlyHydrologyTotalQuery,
 	createSetDailyLabelsMutation,
 	createSetDailyVisibilityMutation,
 	createUploadDailyHydrologyExcelMutation,
@@ -25,6 +26,8 @@ export {
 	getMonthlyExcelErrorMessage,
 	getMonthlyExcelRowErrors
 } from './error';
+export { hydrologyConditionTone, type HydrologyConditionTone } from './condition';
+export { ENERGY_UNIT } from './energy-unit';
 export { LABEL_MAX_LENGTH, labelChanges } from './labels';
 export { MONTHLY_IMAGE_KIND_LABEL } from './monthly-image';
 export type {
@@ -52,7 +55,10 @@ export type {
 	MonthlyHydrologyExcelRowError,
 	MonthlyHydrologyImageKind,
 	MonthlyHydrologyOverview,
+	MonthlyHydrologyTotal,
+	MonthlyHydrologyTotalRow,
 	NullableMetric,
 	OverviewAchievement,
+	OverviewActualAchievement,
 	OverviewAverageKey
 } from './model';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MonthlyHydrology } from '$features/hydrology';
-import { buildEnergyMonths, hasEnergyValue } from './energy-chart';
+import { buildEnergyMonths, hasEnergyValue, latestReportedTotalRow } from './energy-chart';
 
 function record(month: number, values: Partial<MonthlyHydrology> = {}): MonthlyHydrology {
 	return {
@@ -58,5 +58,29 @@ describe('buildEnergyMonths', () => {
 
 		expect(hasEnergyValue(months, 'monthly')).toBe(false);
 		expect(hasEnergyValue(months, 'accumulated')).toBe(true);
+	});
+});
+
+describe('latestReportedTotalRow', () => {
+	const row = (month: number, counts: Record<string, number>, year = 2026) => ({
+		year,
+		month,
+		plantCounts: counts
+	});
+
+	it('melewati bulan yang barisnya ada tetapi tidak diisi PLTA mana pun', () => {
+		// Bentuk respons staging 8 Des 2026: November dikirim dengan n_plta nol semua.
+		const rows = [
+			row(8, { targetProductionMwh: 13 }),
+			row(9, { targetProductionMwh: 12, actualAccumulatedMwh: 12 }),
+			row(11, { targetProductionMwh: 0, actualProductionMwh: 0 })
+		];
+
+		expect(latestReportedTotalRow(rows, 2026)?.month).toBe(9);
+	});
+
+	it('null bila tidak ada bulan berisi pada tahun itu', () => {
+		expect(latestReportedTotalRow([row(11, { targetProductionMwh: 0 })], 2026)).toBeNull();
+		expect(latestReportedTotalRow([row(9, { targetProductionMwh: 4 }, 2025)], 2026)).toBeNull();
 	});
 });

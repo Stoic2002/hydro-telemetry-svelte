@@ -305,7 +305,7 @@
 		title="Laporan"
 		description={activeTab === 'hidrologi'
 			? 'Laporan Excel hidrologi seluruh PLTA dalam satu periode'
-			: `Laporan time series bulanan PLTA ${displayName}`}
+			: `Laporan time series bulanan ${displayName}`}
 	>
 		{#snippet actions()}
 			{#if activeTab === 'hidrologi'}
@@ -482,7 +482,7 @@
 		onClose={() => (isQuerySheetOpen = false)}
 	>
 		{#snippet description()}
-			Laporan time series · PLTA {displayName}
+			Laporan time series · {displayName}
 		{/snippet}
 
 		<form

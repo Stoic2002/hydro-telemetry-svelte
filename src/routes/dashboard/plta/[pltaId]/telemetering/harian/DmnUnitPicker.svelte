@@ -75,7 +75,8 @@
 		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 			<span class="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
 				<IconGauge class="size-3.5 shrink-0 text-text-muted" aria-hidden="true" />
-				Unit beban penuh
+				<!-- Redaksi review klien 13 Nov 2026; dulu "Unit beban penuh". -->
+				Pilih Beban Unit untuk Perkiraan Service Hour
 			</span>
 			<span class="font-mono text-xs text-text-muted">
 				<span class="font-medium text-text-primary">{formatNumber(activeDmn, 1)} MW</span>

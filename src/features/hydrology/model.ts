@@ -118,6 +118,33 @@ export interface MonthlyHydrology {
 	monthlyAchievement: MonthlyAchievement;
 	/** Pasangan akumulasi: prediksi akumulasi ÷ target akumulasi. */
 	accumulatedAchievement: MonthlyAchievement;
+	/**
+	 * Pasangan realisasi ÷ target, bulan berjalan dan akumulasi, beserta status
+	 * dari server (Swagger 8 Des 2026; dulu hanya persentase). Status `null` =
+	 * realisasi atau targetnya belum diisi.
+	 */
+	actualMonthlyAchievement: MonthlyAchievement;
+	actualAccumulatedAchievement: MonthlyAchievement;
+}
+
+/**
+ * Satu bulan TOTAL seluruh PLTA (`GET /hydrology/monthly/total`). Persentase
+ * dan statusnya dihitung server atas PLTA yang dapat dinilai saja, bukan dari
+ * kedua total — total realisasi dan target bisa berasal dari PLTA berbeda.
+ */
+export type MonthlyHydrologyTotalRow = Omit<
+	MonthlyHydrology,
+	'id' | 'pltaId' | 'hydrologyPrediction' | 'hydrologyActual'
+> & {
+	/** Jumlah PLTA penyumbang tiap angka energi, per kunci model (`targetProductionMwh`, …). */
+	plantCounts: Partial<Record<MonthlyEnergyKey, number>>;
+};
+
+export interface MonthlyHydrologyTotal {
+	/** PLTA terdaftar — pembanding `plantCounts`. */
+	registeredPlantCount: number | null;
+	/** Hanya bulan yang pernah diisi di PLTA mana pun, terurut bulan. */
+	rows: MonthlyHydrologyTotalRow[];
 }
 
 export interface OverviewAverage {
@@ -148,7 +175,29 @@ export interface OverviewAchievement {
 	 */
 	periodStart: string | null;
 	periodEnd: string | null;
+	/** Realisasi ÷ target. */
+	actual: OverviewActualAchievement;
 }
+
+/**
+ * Pencapaian realisasi terhadap target seluruh PLTA. Penyebutnya target PLTA
+ * yang realisasinya sudah terisi (`totalTargetMwh` di sini), bukan seluruh
+ * target — realisasi biasanya baru terisi sebagian PLTA.
+ */
+export interface OverviewActualAchievement {
+	averagePercent: OverviewAverage;
+	aggregatePercent: number | null;
+	totalActualMwh: number;
+	totalTargetMwh: number;
+	/** Hitungan status realisasi per baris PLTA, dinilai server. */
+	achievedCount: number;
+	notAchievedCount: number;
+	/** Realisasi atau targetnya belum diisi. Bukan "tidak tercapai". */
+	unassessedCount: number;
+}
+
+/** Keenam angka energi bulanan. */
+export type MonthlyEnergyKey = OverviewAverageKey;
 
 /** Keenam angka energi yang dirata-ratakan overview. */
 export type OverviewAverageKey =

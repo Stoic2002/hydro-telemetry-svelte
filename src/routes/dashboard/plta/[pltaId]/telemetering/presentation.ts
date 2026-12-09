@@ -14,6 +14,7 @@ import type {
 // Langsung dari berkasnya, bukan barrel: barrel ikut memuat query dan aliran
 // realtime, sedangkan berkas ini fungsi murni yang diuji di lingkungan node.
 import { sensorProblemKey } from '$features/monitoring/sensor-health';
+import { ENERGY_UNIT } from '$features/hydrology/energy-unit';
 import type {
 	DailyTelemetryUploadStation,
 	DailyTelemetryUploadTarget
@@ -497,9 +498,16 @@ export const MONTHLY_COLUMNS: { key: MonthlyColumn; label: string }[] = [
 export interface MonthlyComparisonRow {
 	label: string;
 	unit?: string;
+	/** `condition` = isian kondisi hidrologi, dirender sebagai teks berbingkai warna. */
+	kind?: 'condition';
 	cells: Partial<Record<MonthlyColumn, MonthlyCell>>;
-	/** Prediksi ÷ target pasangan ini; hanya baris yang punya target dan prediksi angka. */
-	achievement?: MonthlyAchievementView;
+	/**
+	 * Baris "Prosentase pencapaian terhadap target" di bawah baris energi, per
+	 * kolom yang dibandingkan dengan target: prediksi ÷ target dan realisasi ÷
+	 * target, masing-masing dengan status dari server (status realisasi sejak
+	 * Swagger 8 Des 2026).
+	 */
+	achievement?: Partial<Record<MonthlyColumn, MonthlyAchievementView>>;
 }
 
 /**
@@ -561,6 +569,13 @@ function achievementView(achievement: MonthlyAchievement | undefined): MonthlyAc
 	};
 }
 
+function achievementCells(
+	prediction: MonthlyAchievement | undefined,
+	actual: MonthlyAchievement | undefined
+): MonthlyComparisonRow['achievement'] {
+	return { prediction: achievementView(prediction), actual: achievementView(actual) };
+}
+
 export function buildMonthlyComparison(
 	record: MonthlyHydrology | undefined,
 	monthLabel: string
@@ -569,6 +584,7 @@ export function buildMonthlyComparison(
 		rows: [
 			{
 				label: 'Kondisi hidrologi',
+				kind: 'condition',
 				cells: {
 					prediction: monthlyTextCell(record?.hydrologyPrediction),
 					actual: monthlyTextCell(record?.hydrologyActual)
@@ -576,23 +592,26 @@ export function buildMonthlyComparison(
 			},
 			{
 				label: `Energi ${monthLabel}`,
-				unit: 'MWh',
+				unit: ENERGY_UNIT,
 				cells: {
 					target: monthlyCell(record?.targetProductionMwh ?? null, 'input'),
 					prediction: monthlyCell(record?.predictedProductionMwh ?? null, 'api'),
 					actual: monthlyCell(record?.actualProductionMwh ?? null, 'api')
 				},
-				achievement: achievementView(record?.monthlyAchievement)
+				achievement: achievementCells(record?.monthlyAchievement, record?.actualMonthlyAchievement)
 			},
 			{
 				label: `Energi akumulasi s.d. ${monthLabel}`,
-				unit: 'MWh',
+				unit: ENERGY_UNIT,
 				cells: {
 					target: monthlyCell(record?.targetAccumulatedMwh ?? null, 'input'),
 					prediction: monthlyCell(record?.predictedAccumulatedMwh ?? null, 'api'),
 					actual: monthlyCell(record?.actualAccumulatedMwh ?? null, 'api')
 				},
-				achievement: achievementView(record?.accumulatedAchievement)
+				achievement: achievementCells(
+					record?.accumulatedAchievement,
+					record?.actualAccumulatedAchievement
+				)
 			}
 		]
 	};

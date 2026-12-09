@@ -3,6 +3,7 @@
 	import JavaMap from '$components/map/JavaMap.svelte';
 	import PageHeader from '$components/ui/PageHeader.svelte';
 	import { createPlantCatalogQuery, getPLTADashboardPath } from '$features/plta';
+	import FleetEnergyChart from './FleetEnergyChart.svelte';
 	import FleetSummary from './FleetSummary.svelte';
 	import FleetSummaryControls from './FleetSummaryControls.svelte';
 
@@ -20,26 +21,25 @@
 <div class="flex flex-1 flex-col gap-6">
 	<PageHeader title="Overview" description="Peta sebaran PLTA di Jawa Tengah">
 		{#snippet actions()}
-			<!-- Pemilih periode ringkasan; angka dan detailnya di kartu dasar peta. -->
+			<!-- Pemilih periode ringkasan; angka dan grafiknya di bawah peta. -->
 			<FleetSummaryControls {registeredPlantCount} />
 		{/snippet}
 	</PageHeader>
 
-	<div class="mx-auto flex w-full max-w-[1480px] min-w-0 flex-col gap-3">
+	<!--
+		Peta berdiri sendiri di atas; ringkasan dan grafik energi seluruh PLTA di
+		bawahnya (review klien 13 Nov 2026). Dulu kartu ringkasan menempel di
+		dasar peta dan keduanya terbaca sebagai satu tampilan.
+	-->
+	<div class="mx-auto flex w-full max-w-[1480px] min-w-0 flex-col gap-6">
 		<div class="flex min-w-0 items-center justify-center overflow-hidden">
 			<JavaMap
 				onPLTAClick={(pltaId) => void goto(getPLTADashboardPath(pltaId, 'telemetering'))}
 				projectionConfig={OVERVIEW_MAP_PROJECTION}
 				showPrecipitation
-			>
-				{#snippet bottomOverlay()}
-					<FleetSummary {registeredPlantCount} />
-				{/snippet}
-			</JavaMap>
+			/>
 		</div>
-		<!-- Di layar sempit kartu melayang menutupi peta, jadi turun ke bawahnya. -->
-		<div class="lg:hidden">
-			<FleetSummary {registeredPlantCount} />
-		</div>
+		<FleetSummary {registeredPlantCount} />
+		<FleetEnergyChart {registeredPlantCount} />
 	</div>
 </div>

@@ -32,6 +32,15 @@ if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
 	});
 }
 
+// jsdom tidak punya kanvas: `getContext` mengembalikan `null` sambil mencetak
+// "Not implemented" di setiap pemanggilan. Peta mengukur lebar nama PLTA
+// dengan kanvas dan sudah jatuh ke perkiraan bila `null`, jadi cukup dibuat
+// diam dengan hasil yang sama.
+if (typeof HTMLCanvasElement !== 'undefined') {
+	HTMLCanvasElement.prototype.getContext = (() =>
+		null) as typeof HTMLCanvasElement.prototype.getContext;
+}
+
 afterEach(() => {
 	cleanup();
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { MonthlyHydrologyOverview, OverviewAchievement } from '$features/hydrology';
 import {
 	isFleetAchieved,
+	isFleetActualAchieved,
 	missingPlantCount,
 	MAX_RANGE_MONTHS,
 	NO_RANGE,
@@ -31,6 +32,15 @@ function achievement(patch: Partial<OverviewAchievement> = {}): OverviewAchievem
 		unassessedCount: 0,
 		periodStart: '2026-09',
 		periodEnd: '2026-09',
+		actual: {
+			averagePercent: { value: 91.3, count: 9 },
+			aggregatePercent: 88.4,
+			totalActualMwh: 30120.5,
+			totalTargetMwh: 34072.1,
+			achievedCount: 3,
+			notAchievedCount: 6,
+			unassessedCount: 5
+		},
 		...patch
 	};
 }
@@ -198,6 +208,24 @@ describe('status gabungan', () => {
 
 	it('tidak menilai periode yang belum punya angka', () => {
 		expect(isFleetAchieved(overview({}, { aggregatePercent: null }))).toBeNull();
+	});
+
+	it('realisasi dinilai dari total mentahnya terhadap target PLTA yang realisasinya terisi', () => {
+		const actual = achievement().actual;
+		const hampir = overview(
+			{},
+			{ actual: { ...actual, aggregatePercent: 100, totalActualMwh: 99.996, totalTargetMwh: 100 } }
+		);
+
+		expect(isFleetActualAchieved(hampir)).toBe(false);
+		expect(
+			isFleetActualAchieved(
+				overview({}, { actual: { ...actual, totalActualMwh: 100, totalTargetMwh: 100 } })
+			)
+		).toBe(true);
+		expect(
+			isFleetActualAchieved(overview({}, { actual: { ...actual, aggregatePercent: null } }))
+		).toBeNull();
 	});
 });
 

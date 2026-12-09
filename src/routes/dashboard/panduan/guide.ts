@@ -128,9 +128,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Membaca peta',
 				notes: [
-					'Titik berwarna cyan adalah PLTA aktif; titik abu-abu adalah PLTA yang tidak aktif.',
+					'Titik berwarna cyan adalah PLTA aktif; titik abu-abu adalah PLTA yang tidak aktif. Pencapaian tiap PLTA dibaca di kartu **Ringkasan hidrologi seluruh PLTA** di bawah peta.',
 					'Garis biru adalah aliran sungai — semakin tebal, semakin besar sungainya.',
-					'Arahkan kursor ke sebuah titik untuk melihat ringkasan PLTA tersebut.'
+					'Arahkan kursor ke sebuah titik untuk melihat ringkasan PLTA tersebut.',
+					'Penunjuk **U** di pojok kiri bawah menandai arah utara; utara selalu di atas peta.'
 				]
 			},
 			{
@@ -140,7 +141,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Awan hujan',
 				steps: [
-					'Gunakan sakelar **Awan Hujan** di kanan atas peta untuk menampilkan atau menyembunyikan sebaran awan hujan.',
+					'Gunakan sakelar **Awan Hujan** di samping kanan peta (di bawah peta pada layar sempit) untuk menampilkan atau menyembunyikan sebaran awan hujan.',
 					'Waktu citra terakhir tertulis di baris **Citra terakhir**.'
 				],
 				notes: [
@@ -161,15 +162,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Ringkasan hidrologi seluruh PLTA',
 				steps: [
-					'Kartu **Ringkasan hidrologi seluruh PLTA** menempel di dasar peta Overview — di layar kecil, di bawah peta. Bawaannya bulan berjalan.',
+					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya bulan berjalan.',
 					'Pilih bulan — atau **Sepanjang tahun** — dan tahun di kanan atas halaman. Bila bulan itu belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
-					'Di kaki kartu yang sama tampil **Rata-rata per PLTA** dalam MWh — prognosa, target, dan realisasi untuk bulan itu dan akumulasinya.',
+					'Di kaki kartu yang sama tampil **Rata-rata per PLTA** dalam GWh — prognosa, target, dan realisasi untuk bulan itu dan akumulasinya.',
 					'Isi **Sampai** di kanan atas halaman, di sebelah pemilih bulan dan tahun, untuk merangkum beberapa bulan sekaligus, misalnya Januari sampai September. Kosongkan (—) untuk satu periode saja; tekan tanda silang di sebelahnya untuk menghapus rentang.',
-					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di bawah pemilih periode.'
+					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di bawah pemilih periode.',
+					'Grafik **Energi seluruh PLTA** memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu, untuk target, prediksi, dan realisasi.'
 				],
 				notes: [
-					'**Pencapaian seluruh PLTA** adalah total prediksi dibagi total target seluruh PLTA — angka yang dipakai untuk melaporkan kinerja gabungan. **Rata-rata antar-PLTA** memberi bobot sama pada setiap PLTA, besar maupun kecil.',
+					'**Pencapaian seluruh PLTA** adalah total prediksi dibagi total target seluruh PLTA — angka yang dipakai untuk melaporkan kinerja gabungan. **Realisasi seluruh PLTA** adalah total realisasi dibagi target PLTA yang realisasinya sudah diisi. **Rata-rata antar-PLTA** memberi bobot sama pada setiap PLTA, besar maupun kecil.',
+					'**Status per PLTA** menghitung PLTA yang **Tercapai** dan **Tidak tercapai** dalam dua baris: **Prognosa** (prediksi dibandingkan target) dan **Realisasi** (realisasi dibandingkan target).',
 					'Data yang prediksi atau targetnya belum diisi tidak dihitung sebagai "tidak tercapai" dan tidak ikut angka gabungan.',
+					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di bawah judul grafik. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',
 					'Rentang maksimal 60 bulan, dan akhirnya tidak boleh sebelum awal. Bila tidak memenuhi, kartu ringkasan menampilkan "Rentang periode tidak valid" dan tidak meminta data ke server.',
 					'Angka **Cakupan** yang berwarna jingga berarti ringkasan belum mencakup seluruh PLTA.'
 				]
@@ -187,7 +191,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'Buka **Telemetering › Hidrologi Bulanan**.',
 					'Pilih bulan dan tahun di kanan atas, di sebelah pemilih PLTA.',
 					'Baca tabel di bagian **Ringkasan**: tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. Tanda hubung (—) berarti parameter itu tidak punya nilai untuk kolom tersebut; **N/A** berarti seharusnya ada tetapi belum diisi.',
-					'Pada baris energi, kolom **Prediksi** adalah **prognosa ketersediaan energi primer**, sedangkan target dan realisasi adalah produksi energi listrik. **Prognosa pencapaian** adalah prognosa dibagi target, dan badge **Tercapai** / **Belum tercapai** adalah kesimpulannya.',
+					'Pada baris energi, kolom **Prediksi** adalah **prognosa ketersediaan energi primer**, sedangkan target dan realisasi adalah produksi energi listrik. Energi ditulis dalam **GWh**. Baris **Prosentase pencapaian terhadap target** di bawahnya berisi prognosa dibagi target (di kolom **Prediksi**) dan realisasi dibagi target (di kolom **Realisasi**); keduanya diberi badge **Tercapai** / **Tidak tercapai** (bertanda seru), atau tanpa badge bila nilainya belum diisi.',
+					'Kondisi hidrologi tampil sebagai teks berbingkai warna: merah **Kering**, jingga **Normal Kering**, hijau **Normal**, biru muda **Normal Basah**, dan biru **Basah**.',
 					'Lihat juga peta **Curah Hujan** dan **Sifat Hujan** di bagian **Gambar Hujan**: baris **Prediksi** di atas, **Realisasi** di bawahnya. Klik gambar untuk memperbesar.'
 				],
 				notes: [
@@ -202,12 +207,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				access: 'dataTools',
 				steps: [
 					'Pada bagian **Ringkasan**, tekan **Input data** — atau **Edit data** bila periode itu sudah terisi.',
-					'Pilih kondisi hidrologi (prediksi dan realisasi) — **Kering**, **Normal Kering**, **Normal**, **Normal Basah**, atau **Basah** — lalu isi energi bulan ini dan energi akumulasi (dalam MWh): target, prognosa ketersediaan energi primer, dan realisasi.',
+					'Pilih kondisi hidrologi (prediksi dan realisasi) — **Kering**, **Normal Kering**, **Normal**, **Normal Basah**, atau **Basah** — lalu isi energi bulan ini dan energi akumulasi (dalam GWh): target, prognosa ketersediaan energi primer, dan realisasi.',
 					'Tekan **Simpan Data**.'
 				],
 				notes: [
 					'Angka energi yang dikosongkan tidak menimpa data yang sudah tersimpan. Kondisi hidrologi yang diubah ke **Belum diisi** dikosongkan.',
-					'Prognosa pencapaian beserta kesimpulan **Tercapai** / **Belum tercapai** dihitung otomatis oleh server.',
+					'Prosentase pencapaian terhadap target beserta kesimpulan **Tercapai** / **Tidak tercapai** dihitung otomatis oleh server.',
 					'Untuk mengisi seluruh PLTA sekaligus, gunakan menu **Upload** tab **Excel Bulanan**.'
 				]
 			},
@@ -264,7 +269,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Mengatur unit beban penuh',
 				example: 'dmn-picker',
 				steps: [
-					'Di zona hulu, cari bagian **Unit beban penuh** — tepat di bawah baris **Service Hour Full Load**. Bila baris itu disembunyikan atau terlipat, bagian ini ada di bawah judul **Hulu**.',
+					'Di zona hulu, cari bagian **Pilih Beban Unit untuk Perkiraan Service Hour** — tepat di atas baris **Service Hour Full Load**, dan ikut berpindah bila baris itu diurutkan ulang. Bila baris itu disembunyikan atau terlipat, bagian ini ada di bawah judul **Hulu**.',
 					'Klik unit untuk menyalakan atau mematikannya. Nilai DMN di kanan menyesuaikan.',
 					'Untuk nilai tertentu, buka **DMN manual**, isi nilai dalam MW, lalu tekan **Terapkan**.'
 				],

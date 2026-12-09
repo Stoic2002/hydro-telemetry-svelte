@@ -10,8 +10,10 @@ import type {
 	MonthlyHydrology,
 	MonthlyHydrologyExcelResult,
 	MonthlyHydrologyOverview,
+	MonthlyHydrologyTotalRow,
 	DailyHydrologyExcelResult,
 	OverviewAchievement,
+	OverviewActualAchievement,
 	OverviewAverageKey
 } from '../model';
 import type { HydrologyRepository } from './hydrology-repository';
@@ -23,6 +25,8 @@ import {
 	apiMonthlyHydrologyExcelResultSchema,
 	apiMonthlyHydrologySchema,
 	apiMonthlyHydrologyPageSchema,
+	apiMonthlyHydrologyTotalPageSchema,
+	type ApiMonthlyHydrologyTotal,
 	apiPLTADailyDashboardSchema,
 	apiPLTAMonthlyDashboardSchema,
 	type ApiDailyHydrology,
@@ -61,14 +65,11 @@ function mapAchievementStatus(status: 'tercapai' | 'tidak_tercapai' | null): Ach
 	return status === 'tercapai' ? 'achieved' : 'not-achieved';
 }
 
-function mapMonthly(item: ApiMonthlyHydrology): MonthlyHydrology {
+/** Bagian yang sama di baris per PLTA dan baris total armada. */
+function mapMonthlyFigures(item: ApiMonthlyHydrology | ApiMonthlyHydrologyTotal) {
 	return {
-		id: item.id,
-		pltaId: item.plta_id,
 		year: item.tahun,
 		month: item.bulan,
-		hydrologyPrediction: item.prediksi_hidrologi,
-		hydrologyActual: item.realisasi_hidrologi,
 		images: {
 			prediksi_sifat_hujan: item.image_prediksi_sifat_hujan,
 			prediksi_curah_hujan: item.image_prediksi_curah_hujan,
@@ -90,8 +91,45 @@ function mapMonthly(item: ApiMonthlyHydrology): MonthlyHydrology {
 			percentage:
 				item.prosentase_prediksi_akumulasi_ketersediaan_energi_primer_vs_target_akumulasi_produksi_energi_listrik,
 			status: mapAchievementStatus(item.status_pencapaian_target_akumulasi_produksi_energi_listrik)
+		},
+		actualMonthlyAchievement: {
+			percentage:
+				item.prosentase_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik,
+			status: mapAchievementStatus(
+				item.status_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik
+			)
+		},
+		actualAccumulatedAchievement: {
+			percentage:
+				item.prosentase_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik,
+			status: mapAchievementStatus(
+				item.status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik
+			)
 		}
 	};
+}
+
+function mapMonthly(item: ApiMonthlyHydrology): MonthlyHydrology {
+	return {
+		id: item.id,
+		pltaId: item.plta_id,
+		hydrologyPrediction: item.prediksi_hidrologi,
+		hydrologyActual: item.realisasi_hidrologi,
+		...mapMonthlyFigures(item)
+	};
+}
+
+/** `n_plta` berkunci nama field API; dipetakan ke kunci model, kunci lain dibuang. */
+function mapMonthlyTotalRow(item: ApiMonthlyHydrologyTotal): MonthlyHydrologyTotalRow {
+	const plantCounts: MonthlyHydrologyTotalRow['plantCounts'] = {};
+	for (const [key, apiKey] of Object.entries(OVERVIEW_AVERAGE_KEYS) as [
+		OverviewAverageKey,
+		string
+	][]) {
+		const count = item.n_plta[apiKey];
+		if (count !== undefined) plantCounts[key] = count;
+	}
+	return { ...mapMonthlyFigures(item), plantCounts };
 }
 
 /** Kunci query rentang; kosong dibuang supaya server memakai aturan bawaannya. */
@@ -188,7 +226,25 @@ function mapOverviewAchievement(
 		notAchievedCount: block.jumlah_tidak_tercapai,
 		unassessedCount: block.jumlah_belum_dinilai,
 		periodStart: block.periode_awal,
-		periodEnd: block.periode_akhir
+		periodEnd: block.periode_akhir,
+		actual: mapOverviewActual(block)
+	};
+}
+
+function mapOverviewActual(
+	block: ApiMonthlyHydrologyOverview['bulanan']
+): OverviewActualAchievement {
+	return {
+		averagePercent: {
+			value: block.prosentase_realisasi_rata2,
+			count: block.prosentase_realisasi_rata2_n
+		},
+		aggregatePercent: block.prosentase_realisasi_agregat,
+		totalActualMwh: block.total_realisasi,
+		totalTargetMwh: block.total_target_realisasi,
+		achievedCount: block.jumlah_realisasi_tercapai,
+		notAchievedCount: block.jumlah_realisasi_tidak_tercapai,
+		unassessedCount: block.jumlah_realisasi_belum_dinilai
 	};
 }
 
@@ -352,6 +408,22 @@ export const httpHydrologyRepository: HydrologyRepository = {
 		const page = parseResponse(payload, apiMonthlyHydrologyPageSchema, endpoint);
 
 		return page.items.map(mapMonthly);
+	},
+
+	async listMonthlyTotal(year, options) {
+		const endpoint = '/api/v1/hydrology/monthly/total';
+		const payload = await apiRequest<unknown>(endpoint, {
+			method: 'GET',
+			cache: 'no-store',
+			signal: options?.signal,
+			query: { tahun: year, page: 1, limit: 12 }
+		});
+		const page = parseResponse(payload, apiMonthlyHydrologyTotalPageSchema, endpoint);
+
+		return {
+			registeredPlantCount: page.items[0]?.jumlah_plta ?? null,
+			rows: page.items.map(mapMonthlyTotalRow)
+		};
 	},
 
 	async getMonthlyImage(year, month, kind, options) {

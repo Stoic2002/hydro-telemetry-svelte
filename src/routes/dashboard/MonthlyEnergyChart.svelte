@@ -3,6 +3,7 @@
 	import { Axis, Bars, Chart, Highlight, Points, Spline, Svg, Tooltip } from 'layerchart';
 
 	import InfoTip from '$components/ui/InfoTip.svelte';
+	import { ENERGY_UNIT } from '$features/hydrology/energy-unit';
 	import { axisMapping, chartValueDomain, valueAxisTicks } from '$shared/utils/chart';
 	import { formatNumber } from '$shared/utils/number';
 	import {
@@ -74,7 +75,7 @@
 		<div class="flex items-baseline justify-between gap-4">
 			<dt class="text-text-on-inverse-muted">{item.label}</dt>
 			<dd class="font-mono text-sm text-text-on-inverse tabular-nums">
-				{value === null ? 'belum diisi' : `${formatNumber(value, 1)} MWh`}
+				{value === null ? 'belum diisi' : `${formatNumber(value, 1)} ${ENERGY_UNIT}`}
 			</dd>
 		</div>
 	{/each}
@@ -209,7 +210,7 @@
 				</span>
 			</div>
 			<span class="flex items-center gap-1.5">
-				Satuan MWh
+				Satuan {ENERGY_UNIT}
 				<InfoTip
 					label="Keterangan grafik energi"
 					text="Batang = energi bulan itu. Garis = akumulasi Januari s.d. bulan itu. Bulan yang belum diisi tidak diberi batang dan memutus garis, supaya tidak terbaca sebagai produksi nol."

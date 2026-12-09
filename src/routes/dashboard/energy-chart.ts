@@ -1,5 +1,18 @@
 import type { MonthlyHydrology } from '$features/hydrology';
-import { MONTHS } from './presentation';
+import { MONTHS } from './plta/[pltaId]/telemetering/presentation';
+
+/** Bidang yang dibaca grafik — sama di baris per PLTA dan baris total seluruh PLTA. */
+type EnergyRecord = Pick<
+	MonthlyHydrology,
+	| 'year'
+	| 'month'
+	| 'targetProductionMwh'
+	| 'predictedProductionMwh'
+	| 'actualProductionMwh'
+	| 'targetAccumulatedMwh'
+	| 'predictedAccumulatedMwh'
+	| 'actualAccumulatedMwh'
+>;
 
 /** Tiga seri energi, urutannya sama dengan kolom tabel ringkasan. */
 export type EnergySeriesKey = 'target' | 'prediction' | 'actual';
@@ -32,7 +45,8 @@ export interface EnergyMonth {
 const EMPTY: EnergyValues = { target: null, prediction: null, actual: null };
 
 /**
- * Dua belas bulan tahun terpilih dari `GET /hydrology/monthly?tahun=`. Server
+ * Dua belas bulan tahun terpilih dari `GET /hydrology/monthly?tahun=` (per
+ * PLTA) atau `GET /hydrology/monthly/total?tahun=` (seluruh PLTA). Server
  * hanya mengirim bulan yang pernah diisi, jadi bulan lain diisi `null` — bukan
  * 0, yang terbaca sebagai produksi nol. Sumbu X tetap Januari–Desember.
  *
@@ -40,10 +54,7 @@ const EMPTY: EnergyValues = { target: null, prediction: null, actual: null };
  * prediksi. Respons bulanan memuat keenam nilai, jadi kedua grafik kini
  * berbagi satu sumber (permintaan tim 9 Nov 2026).
  */
-export function buildEnergyMonths(
-	records: readonly MonthlyHydrology[],
-	year: number
-): EnergyMonth[] {
+export function buildEnergyMonths(records: readonly EnergyRecord[], year: number): EnergyMonth[] {
 	const byMonth = new Map(
 		records.filter((record) => record.year === year).map((record) => [record.month, record])
 	);
@@ -75,4 +86,21 @@ export function buildEnergyMonths(
 
 export function hasEnergyValue(months: readonly EnergyMonth[], scope: 'monthly' | 'accumulated') {
 	return months.some((month) => ENERGY_SERIES.some((series) => month[scope][series.key] !== null));
+}
+
+/**
+ * Baris total seluruh PLTA terakhir yang benar-benar berisi angka energi, untuk
+ * keterangan cakupan grafik. `GET /hydrology/monthly/total` juga mengirim
+ * bulan yang barisnya ada tetapi kosong semua (staging 8 Des 2026: November,
+ * `n_plta` nol semua) — menyebut bulan itu akan menulis "dari 0 PLTA".
+ */
+export function latestReportedTotalRow<
+	T extends { year: number; plantCounts: Partial<Record<string, number>> }
+>(rows: readonly T[], year: number): T | null {
+	for (let index = rows.length - 1; index >= 0; index -= 1) {
+		const row = rows[index];
+		if (row.year !== year) continue;
+		if (Object.values(row.plantCounts).some((count) => (count ?? 0) > 0)) return row;
+	}
+	return null;
 }

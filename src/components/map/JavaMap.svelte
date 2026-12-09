@@ -17,7 +17,7 @@
 	import { getLabelCoordinate } from './label-placement';
 	import { placeMarkerLabels } from './marker-label-placement';
 	import { spreadMarkers, type SpreadMarker } from './marker-spread';
-	import { fitAboveOverlay, horizontalShiftForWidth, pixelShiftToLongitude } from './projection';
+	import { fitAboveOverlay } from './projection';
 	import InfoTip from '$components/ui/InfoTip.svelte';
 	import { CLOUD_TIERS } from './cloud-mask';
 	import { MEASURED_RAIN_COLOR, describeMeasuredRain } from './measured-rain';
@@ -106,8 +106,9 @@
 	);
 	/**
 	 * Yang kering diringkas jadi satu baris; hanya yang hujan atau penakarnya
-	 * diam yang dirinci. Panel ini berbagi sudut kanan peta dengan legenda, dan
-	 * daftar lengkap membuatnya menimpa legenda pada layar selebar 800 px.
+	 * diam yang dirinci. Dulu karena panelnya menimpa legenda di dalam peta;
+	 * sejak keduanya di luar peta (13 Nov 2026), ringkasan tetap dipakai supaya
+	 * kolom sampingnya tidak lebih tinggi dari peta.
 	 */
 	const dryRainEntries = $derived(
 		measuredRainList.filter(({ description }) => description.tone === 'dry')
@@ -172,14 +173,12 @@
 
 	function buildProjection(scale: number, offsetY: number) {
 		const config = projectionConfig ?? DEFAULT_PROJECTION;
-		const [baseLongitude, baseLatitude] = config.center ?? DEFAULT_PROJECTION.center;
-		// Digeser ke kiri sejauh setengah lebar panel melayang di kanan, supaya
-		// daratan tidak tertutup sakelar citra awan dan legenda.
-		const centerLongitude =
-			baseLongitude + pixelShiftToLongitude(horizontalShiftForWidth(mapSize.width), scale);
+		// Tanpa geseran ke kiri: panel Awan Hujan dan legenda kini di luar peta
+		// (review klien 13 Nov 2026), jadi tidak ada daratan yang tertutup.
+		const center = config.center ?? DEFAULT_PROJECTION.center;
 
 		return geoMercator()
-			.center([centerLongitude, baseLatitude])
+			.center(center)
 			.scale(scale)
 			.translate([mapSize.width / 2, mapSize.height / 2 + offsetY]);
 	}
@@ -276,14 +275,40 @@
 		);
 	});
 
+	/**
+	 * Lebar nama PLTA terukur, dengan fonta yang sama seperti `<text>` di bawah.
+	 * Perkiraan per huruf meleset untuk nama berhuruf lebar, dan klaster
+	 * Banjarnegara masih bertempelan (review klien 13 Nov 2026). Tanpa kanvas
+	 * (mis. jsdom) kembali ke perkiraan di `marker-label-placement.ts`.
+	 */
+	let labelMeasure: CanvasRenderingContext2D | null | undefined;
+	function measureLabelWidth(text: string): number | undefined {
+		if (typeof document === 'undefined') return undefined;
+		if (labelMeasure === undefined) {
+			try {
+				labelMeasure = document.createElement('canvas').getContext('2d');
+			} catch {
+				labelMeasure = null;
+			}
+			if (labelMeasure) {
+				const family =
+					getComputedStyle(document.documentElement).getPropertyValue('--font-sans').trim() ||
+					'sans-serif';
+				labelMeasure.font = `600 10.5px ${family}`;
+			}
+		}
+		const width = labelMeasure?.measureText(text).width;
+		return width && Number.isFinite(width) ? width : undefined;
+	}
+
 	/** Sisi nama tiap penanda supaya nama tidak saling tindih (temuan QA T10). */
 	const labelPlacements = $derived(
 		placeMarkerLabels(
 			plantList.flatMap((plant) => {
 				const marker = markerPositions.get(plant.id);
-				return marker
-					? [{ id: plant.id, x: marker.x, y: marker.y, text: getPlantDisplayName(plant) }]
-					: [];
+				if (!marker) return [];
+				const text = getPlantDisplayName(plant);
+				return [{ id: plant.id, x: marker.x, y: marker.y, text, width: measureLabelWidth(text) }];
 			})
 		)
 	);
@@ -377,364 +402,395 @@
 {:else if !mapLayers || plantsQuery.isPending}
 	<MapSkeleton />
 {:else}
-	<div
-		bind:this={mapContainer}
-		class="relative flex h-[clamp(280px,55vw,560px)] w-full min-w-0 items-center justify-center overflow-hidden bg-transparent select-none"
-	>
-		<svg
-			width={mapSize.width}
-			height={mapSize.height}
-			viewBox={`0 0 ${mapSize.width} ${mapSize.height}`}
-			class="block h-full w-full"
+	<!--
+		Peta dan kolom sampingnya (Awan Hujan + Legenda). Review klien 13 Nov
+		2026: kedua panel itu di luar peta — dulu melayang di sisi kanan peta dan
+		menutupi daratan, sehingga pusat peta harus digeser ke kiri. Di bawah `lg`
+		kolomnya turun ke bawah peta.
+	-->
+	<div class="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-start">
+		<div
+			bind:this={mapContainer}
+			class="relative flex h-[clamp(280px,55vw,560px)] w-full min-w-0 flex-1 items-center justify-center overflow-hidden bg-transparent select-none"
 		>
-			{@render centralJavaShape(isCloudLayerVisible ? '#f1f1f1' : '#f9f9f9', '#c7c7c7')}
+			<svg
+				width={mapSize.width}
+				height={mapSize.height}
+				viewBox={`0 0 ${mapSize.width} ${mapSize.height}`}
+				class="block h-full w-full"
+			>
+				{@render centralJavaShape(isCloudLayerVisible ? '#f1f1f1' : '#f9f9f9', '#c7c7c7')}
 
-			{#if isCloudLayerVisible && cloudImagery && cloudImageBox}
-				<!--
+				{#if isCloudLayerVisible && cloudImagery && cloudImageBox}
+					<!--
 					Satu gambar untuk seluruh petak: petak-petaknya sudah digabung di
 					kanvas saat awannya dipisahkan dari latar, jadi tidak ada sambungan
 					antarpetak yang bisa meninggalkan garis rambut.
 				-->
-				<!--
+					<!--
 					Sengaja tidak dipotong ke batas Jawa Tengah: awan di atas laut dan
 					provinsi tetangga menunjukkan badai yang sedang mendekat.
 				-->
-				<g aria-label="Citra awan hujan Himawari terbaru" opacity={0.72} pointer-events="none">
-					<image
-						href={cloudImagery.imageUrl}
-						x={cloudImageBox.x}
-						y={cloudImageBox.y}
-						width={cloudImageBox.width}
-						height={cloudImageBox.height}
-						preserveAspectRatio="none"
-					/>
+					<g aria-label="Citra awan hujan Himawari terbaru" opacity={0.72} pointer-events="none">
+						<image
+							href={cloudImagery.imageUrl}
+							x={cloudImageBox.x}
+							y={cloudImageBox.y}
+							width={cloudImageBox.width}
+							height={cloudImageBox.height}
+							preserveAspectRatio="none"
+						/>
+					</g>
+				{/if}
+
+				<!-- Batas kabupaten/kota. -->
+				<g pointer-events="none" aria-label="Batas kabupaten dan kota di Jawa Tengah">
+					{#each mapLayers.regencies.features as feature, index (index)}
+						<path
+							d={path(feature) ?? undefined}
+							fill="transparent"
+							stroke="#6e6e6e"
+							stroke-width={0.42}
+							vector-effect="non-scaling-stroke"
+						/>
+					{/each}
 				</g>
-			{/if}
 
-			<!-- Batas kabupaten/kota. -->
-			<g pointer-events="none" aria-label="Batas kabupaten dan kota di Jawa Tengah">
-				{#each mapLayers.regencies.features as feature, index (index)}
-					<path
-						d={path(feature) ?? undefined}
-						fill="transparent"
-						stroke="#6e6e6e"
-						stroke-width={0.42}
-						vector-effect="non-scaling-stroke"
-					/>
-				{/each}
-			</g>
+				{#if riverLayers}
+					<g
+						aria-label="Jaringan aliran sungai Jawa Tengah"
+						fill="none"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						pointer-events="none"
+					>
+						<path
+							d={path(riverLayers.tributaries) ?? undefined}
+							stroke="#38bdf8"
+							stroke-opacity={0.68}
+							stroke-width={0.85}
+							vector-effect="non-scaling-stroke"
+						/>
+						<path
+							d={path(riverLayers.secondaryRivers) ?? undefined}
+							stroke="#0284c7"
+							stroke-opacity={0.86}
+							stroke-width={1.4}
+							vector-effect="non-scaling-stroke"
+						/>
+						<path
+							d={path(riverLayers.primaryRivers) ?? undefined}
+							stroke="#0369a1"
+							stroke-width={2.1}
+							vector-effect="non-scaling-stroke"
+						/>
+					</g>
+				{/if}
 
-			{#if riverLayers}
-				<g
-					aria-label="Jaringan aliran sungai Jawa Tengah"
-					fill="none"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-					pointer-events="none"
-				>
-					<path
-						d={path(riverLayers.tributaries) ?? undefined}
-						stroke="#38bdf8"
-						stroke-opacity={0.68}
-						stroke-width={0.85}
-						vector-effect="non-scaling-stroke"
-					/>
-					<path
-						d={path(riverLayers.secondaryRivers) ?? undefined}
-						stroke="#0284c7"
-						stroke-opacity={0.86}
-						stroke-width={1.4}
-						vector-effect="non-scaling-stroke"
-					/>
-					<path
-						d={path(riverLayers.primaryRivers) ?? undefined}
-						stroke="#0369a1"
-						stroke-width={2.1}
-						vector-effect="non-scaling-stroke"
-					/>
-				</g>
-			{/if}
-
-			<g aria-label="Nama kabupaten dan kota di Jawa Tengah" pointer-events="none">
-				{#each regencyLabels as label, index (`${label.name}-${index}`)}
-					{@const centroid = projection(label.coordinate)}
-					{#if centroid && Number.isFinite(centroid[0]) && Number.isFinite(centroid[1])}
-						{@const offset = CITY_LABEL_OFFSETS[label.name]}
-						{@const labelX = centroid[0] + (offset?.x ?? 0) * labelResponsiveFactor}
-						{@const labelY = centroid[1] + (offset?.y ?? 0) * labelResponsiveFactor}
-						{@const isCity = label.name.startsWith('Kota ')}
-						<g>
-							{#if offset}
-								<!-- Garis penghubung ke centroid asli, untuk label yang digeser. -->
-								<line
-									x1={centroid[0]}
-									y1={centroid[1]}
-									x2={labelX}
-									y2={labelY}
-									stroke="#6e6e6e"
-									stroke-opacity={0.72}
-									stroke-width={0.65}
-									vector-effect="non-scaling-stroke"
-								/>
-							{/if}
-							<text
-								x={labelX}
-								y={labelY}
-								text-anchor="middle"
-								dominant-baseline="central"
-								fill="#6e6e6e"
-								style:font-family="var(--font-sans)"
-								font-size={labelFontSize}
-								font-weight={500}
-								letter-spacing={0.08}
-								stroke="#ffffff"
-								stroke-opacity={0.94}
-								stroke-width={2.5}
-								stroke-linejoin="round"
-								paint-order="stroke"
-							>
-								{#if isCity}
-									<tspan x={labelX} dy={-labelFontSize * 0.42} font-size={labelFontSize * 0.72}>
-										Kota
-									</tspan>
-									<tspan x={labelX} dy={labelFontSize * 0.92}>{label.name.slice(5)}</tspan>
-								{:else}
-									{label.name}
+				<g aria-label="Nama kabupaten dan kota di Jawa Tengah" pointer-events="none">
+					{#each regencyLabels as label, index (`${label.name}-${index}`)}
+						{@const centroid = projection(label.coordinate)}
+						{#if centroid && Number.isFinite(centroid[0]) && Number.isFinite(centroid[1])}
+							{@const offset = CITY_LABEL_OFFSETS[label.name]}
+							{@const labelX = centroid[0] + (offset?.x ?? 0) * labelResponsiveFactor}
+							{@const labelY = centroid[1] + (offset?.y ?? 0) * labelResponsiveFactor}
+							{@const isCity = label.name.startsWith('Kota ')}
+							<g>
+								{#if offset}
+									<!-- Garis penghubung ke centroid asli, untuk label yang digeser. -->
+									<line
+										x1={centroid[0]}
+										y1={centroid[1]}
+										x2={labelX}
+										y2={labelY}
+										stroke="#6e6e6e"
+										stroke-opacity={0.72}
+										stroke-width={0.65}
+										vector-effect="non-scaling-stroke"
+									/>
 								{/if}
-							</text>
-						</g>
-					{/if}
-				{/each}
-			</g>
+								<text
+									x={labelX}
+									y={labelY}
+									text-anchor="middle"
+									dominant-baseline="central"
+									fill="#6e6e6e"
+									style:font-family="var(--font-sans)"
+									font-size={labelFontSize}
+									font-weight={500}
+									letter-spacing={0.08}
+									stroke="#ffffff"
+									stroke-opacity={0.94}
+									stroke-width={2.5}
+									stroke-linejoin="round"
+									paint-order="stroke"
+								>
+									{#if isCity}
+										<tspan x={labelX} dy={-labelFontSize * 0.42} font-size={labelFontSize * 0.72}>
+											Kota
+										</tspan>
+										<tspan x={labelX} dy={labelFontSize * 0.92}>{label.name.slice(5)}</tspan>
+									{:else}
+										{label.name}
+									{/if}
+								</text>
+							</g>
+						{/if}
+					{/each}
+				</g>
 
-			<!--
+				<!--
 				Garis penghubung penanda yang disebar, digambar lebih dulu supaya berada
 				di bawah seluruh penanda. Titik kecil di ujungnya = koordinat asli.
 			-->
-			<g pointer-events="none" aria-hidden="true">
-				{#each markerPositions.values() as marker (marker.id)}
-					{#if marker.isDisplaced}
-						<line
-							x1={marker.anchorX}
-							y1={marker.anchorY}
-							x2={marker.x}
-							y2={marker.y}
-							stroke="#6e6e6e"
-							stroke-opacity={0.7}
-							stroke-width={1}
-						/>
-						<circle cx={marker.anchorX} cy={marker.anchorY} r={2} fill="#6e6e6e" />
-					{/if}
-				{/each}
-			</g>
-
-			{#each plantList as plant (plant.id)}
-				{#if plant.longitude !== null && plant.latitude !== null}
-					{@const marker = markerPositions.get(plant.id)}
-					{@const position = marker ? [marker.x, marker.y] : null}
-					{#if position}
-						{@const isHighlighted = hoveredId === plant.id}
-						{@const isFocused = focusedId === plant.id}
-						{@const statusColor = plant.isActive ? '#0891b2' : '#9b9b9b'}
-						{@const plantName = getPlantDisplayName(plant)}
-						{@const rain = measuredRainByPlant.get(plant.id)}
-						{@const isRaining = rain?.status === 'raining'}
-						{@const label = labelPlacements.get(plant.id)}
-						<g
-							transform={`translate(${position[0]} ${position[1]})`}
-							role="button"
-							tabindex="0"
-							aria-label={`Buka telemetering PLTA ${plantName}${
-								rain ? `. ${describeMeasuredRain(rain).spoken}` : ''
-							}`}
-							onclick={() => onPLTAClick(plant.id)}
-							onpointerenter={() => (hoveredId = plant.id)}
-							onpointerleave={() => (hoveredId = null)}
-							onfocus={() => {
-								focusedId = plant.id;
-								hoveredId = plant.id;
-							}}
-							onblur={() => {
-								focusedId = null;
-								hoveredId = null;
-							}}
-							onkeydown={(event) => {
-								if (event.key !== 'Enter' && event.key !== ' ') return;
-								// Spasi menggulirkan halaman bila tidak dicegat.
-								event.preventDefault();
-								onPLTAClick(plant.id);
-							}}
-							class="cursor-pointer transition-all duration-300 outline-none"
-						>
-							{#if isFocused}
-								<circle
-									r={26}
-									fill="none"
-									stroke="var(--color-brand-primary-strong)"
-									stroke-width={2}
-									stroke-dasharray="4 3"
-								/>
-							{/if}
-							<circle
-								r={isHighlighted ? 20 : 12}
-								fill={statusColor}
-								fill-opacity={isHighlighted ? 0.2 : 0.1}
+				<g pointer-events="none" aria-hidden="true">
+					{#each markerPositions.values() as marker (marker.id)}
+						{#if marker.isDisplaced}
+							<line
+								x1={marker.anchorX}
+								y1={marker.anchorY}
+								x2={marker.x}
+								y2={marker.y}
+								stroke="#6e6e6e"
+								stroke-opacity={0.7}
+								stroke-width={1}
 							/>
-							{#if isRaining}
-								<!--
+							<circle cx={marker.anchorX} cy={marker.anchorY} r={2} fill="#6e6e6e" />
+						{/if}
+					{/each}
+				</g>
+
+				{#each plantList as plant (plant.id)}
+					{#if plant.longitude !== null && plant.latitude !== null}
+						{@const marker = markerPositions.get(plant.id)}
+						{@const position = marker ? [marker.x, marker.y] : null}
+						{#if position}
+							{@const isHighlighted = hoveredId === plant.id}
+							{@const isFocused = focusedId === plant.id}
+							{@const statusColor = plant.isActive ? '#0891b2' : '#9b9b9b'}
+							{@const plantName = getPlantDisplayName(plant)}
+							{@const rain = measuredRainByPlant.get(plant.id)}
+							{@const isRaining = rain?.status === 'raining'}
+							{@const label = labelPlacements.get(plant.id)}
+							<g
+								transform={`translate(${position[0]} ${position[1]})`}
+								role="button"
+								tabindex="0"
+								aria-label={`Buka telemetering ${plantName}${
+									rain ? `. ${describeMeasuredRain(rain).spoken}` : ''
+								}`}
+								onclick={() => onPLTAClick(plant.id)}
+								onpointerenter={() => (hoveredId = plant.id)}
+								onpointerleave={() => (hoveredId = null)}
+								onfocus={() => {
+									focusedId = plant.id;
+									hoveredId = plant.id;
+								}}
+								onblur={() => {
+									focusedId = null;
+									hoveredId = null;
+								}}
+								onkeydown={(event) => {
+									if (event.key !== 'Enter' && event.key !== ' ') return;
+									// Spasi menggulirkan halaman bila tidak dicegat.
+									event.preventDefault();
+									onPLTAClick(plant.id);
+								}}
+								class="cursor-pointer transition-all duration-300 outline-none"
+							>
+								{#if isFocused}
+									<circle
+										r={26}
+										fill="none"
+										stroke="var(--color-brand-primary-strong)"
+										stroke-width={2}
+										stroke-dasharray="4 3"
+									/>
+								{/if}
+								<circle
+									r={isHighlighted ? 20 : 12}
+									fill={statusColor}
+									fill-opacity={isHighlighted ? 0.2 : 0.1}
+								/>
+								{#if isRaining}
+									<!--
 									Cincin + tetes: bentuk, bukan hanya warna, yang membedakan
 									PLTA yang sedang hujan. Angkanya ada di tooltip.
 								-->
+									<circle
+										r={isHighlighted ? 13 : 10}
+										fill="none"
+										stroke={MEASURED_RAIN_COLOR}
+										stroke-width={2.5}
+									/>
+									<path
+										d="M 0 -5 C 0 -5 -4 0 -4 2.5 A 4 4 0 0 0 4 2.5 C 4 0 0 -5 0 -5 Z"
+										transform={`translate(${isHighlighted ? 12 : 10} ${isHighlighted ? -10 : -8})`}
+										fill={MEASURED_RAIN_COLOR}
+										stroke="#ffffff"
+										stroke-width={1.5}
+									/>
+								{/if}
 								<circle
-									r={isHighlighted ? 13 : 10}
-									fill="none"
-									stroke={MEASURED_RAIN_COLOR}
-									stroke-width={2.5}
-								/>
-								<path
-									d="M 0 -5 C 0 -5 -4 0 -4 2.5 A 4 4 0 0 0 4 2.5 C 4 0 0 -5 0 -5 Z"
-									transform={`translate(${isHighlighted ? 12 : 10} ${isHighlighted ? -10 : -8})`}
-									fill={MEASURED_RAIN_COLOR}
+									r={isHighlighted ? 7 : 5}
+									fill={statusColor}
 									stroke="#ffffff"
-									stroke-width={1.5}
+									stroke-width={2}
 								/>
-							{/if}
-							<circle
-								r={isHighlighted ? 7 : 5}
-								fill={statusColor}
-								stroke="#ffffff"
-								stroke-width={2}
-							/>
-							<!--
+								<!--
 								Nama PLTA lebih tegas daripada nama kabupaten (abu, 500) dan diberi
 								halo putih: dulu keduanya setara dan nama PLTA tenggelam di klaster
 								Wonosobo–Banjarnegara. Kontrasnya penuh, tanpa opacity.
 							-->
-							<!--
+								<!--
 								Sisi nama dipilih per penanda (`marker-label-placement.ts`); saat
 								disorot, nama hanya bergeser menjauh dari titik yang membesar.
 							-->
-							<text
-								text-anchor={label?.anchor ?? 'middle'}
-								x={(label?.x ?? 0) * (isHighlighted ? 1.5 : 1)}
-								y={label
-									? label.y +
-										(isHighlighted && label.side === 'top'
-											? -8
-											: isHighlighted && label.side === 'bottom'
-												? 6
-												: 0)
-									: isHighlighted
-										? -26
-										: -16}
-								aria-hidden="true"
-								stroke="#ffffff"
-								stroke-width={3}
-								stroke-linejoin="round"
-								paint-order="stroke"
-								class={`font-sans font-semibold transition-all ${
-									isHighlighted ? 'fill-text-primary text-[12px]' : 'fill-text-strong text-[10.5px]'
-								}`}
-							>
-								{plantName}
-							</text>
-						</g>
+								<text
+									text-anchor={label?.anchor ?? 'middle'}
+									x={(label?.x ?? 0) * (isHighlighted ? 1.5 : 1)}
+									y={label
+										? label.y +
+											(isHighlighted && label.side === 'top'
+												? -8
+												: isHighlighted && label.side === 'bottom'
+													? 6
+													: 0)
+										: isHighlighted
+											? -26
+											: -16}
+									aria-hidden="true"
+									stroke="#ffffff"
+									stroke-width={3}
+									stroke-linejoin="round"
+									paint-order="stroke"
+									class={`font-sans font-semibold transition-all ${
+										isHighlighted
+											? 'fill-text-primary text-[12px]'
+											: 'fill-text-strong text-[10.5px]'
+									}`}
+								>
+									{plantName}
+								</text>
+							</g>
+						{/if}
 					{/if}
-				{/if}
-			{/each}
-		</svg>
+				{/each}
+			</svg>
 
-		{#if hoveredPlant}
-			<div
-				class="pointer-events-none absolute inset-x-3 top-3 rounded-xl border border-border-subtle bg-surface-raised p-3 shadow-panel sm:inset-x-auto sm:top-4 sm:left-4 sm:min-w-[250px] sm:p-4"
-			>
-				<div class="mb-3 flex items-start justify-between gap-3">
-					<h4 class="min-w-0 font-sans text-sm font-semibold text-text-strong">
-						{hoveredPlant.name}
-					</h4>
-					<Badge tone={hoveredPlant.isActive ? 'green' : 'slate'}>
-						{hoveredPlant.isActive ? 'Aktif' : 'Tidak aktif'}
-					</Badge>
-				</div>
-				<div class="space-y-2">
-					<div class="flex items-center justify-between gap-3">
-						<span class="text-xs text-text-muted">Kode</span>
-						<span class="metric-value text-sm">{hoveredPlant.code}</span>
+			{#if hoveredPlant}
+				<div
+					class="pointer-events-none absolute inset-x-3 top-3 rounded-xl border border-border-subtle bg-surface-raised p-3 shadow-panel sm:inset-x-auto sm:top-4 sm:left-4 sm:min-w-[250px] sm:p-4"
+				>
+					<div class="mb-3 flex items-start justify-between gap-3">
+						<h4 class="min-w-0 font-sans text-sm font-semibold text-text-strong">
+							{getPlantDisplayName(hoveredPlant)}
+						</h4>
+						<Badge tone={hoveredPlant.isActive ? 'green' : 'slate'}>
+							{hoveredPlant.isActive ? 'Aktif' : 'Tidak aktif'}
+						</Badge>
 					</div>
-					<div class="flex items-center justify-between gap-3">
-						<span class="text-xs text-text-muted">Kapasitas</span>
-						<span class="metric-value text-sm">
-							{formatMetric(hoveredPlant.capacityMw, 1)}<span class="metric-unit ml-1">MW</span>
-						</span>
-					</div>
-					{#if measuredRainByPlant.get(hoveredPlant.id)}
-						{@const description = describeMeasuredRain(measuredRainByPlant.get(hoveredPlant.id)!)}
+					<div class="space-y-2">
 						<div class="flex items-center justify-between gap-3">
-							<span class="text-xs text-text-muted">Hujan terukur</span>
-							<span
-								class={`text-right text-xs font-medium ${
-									description.tone === 'stale'
-										? 'text-status-warning-strong'
-										: description.tone === 'rain'
-											? 'text-text-primary'
-											: 'text-text-secondary'
-								}`}
-							>
-								{description.text}
+							<span class="text-xs text-text-muted">Kode</span>
+							<span class="metric-value text-sm">{hoveredPlant.code}</span>
+						</div>
+						<div class="flex items-center justify-between gap-3">
+							<span class="text-xs text-text-muted">Kapasitas</span>
+							<span class="metric-value text-sm">
+								{formatMetric(hoveredPlant.capacityMw, 1)}<span class="metric-unit ml-1">MW</span>
 							</span>
 						</div>
-					{/if}
-					<div class="flex items-center justify-between gap-3">
-						<span class="text-xs text-text-muted">Koordinat</span>
-						<span class="text-right font-mono text-xs text-text-secondary">
-							{hoveredPlant.latitude?.toFixed(4)}, {hoveredPlant.longitude?.toFixed(4)}
-						</span>
+						{#if measuredRainByPlant.get(hoveredPlant.id)}
+							{@const description = describeMeasuredRain(measuredRainByPlant.get(hoveredPlant.id)!)}
+							<div class="flex items-center justify-between gap-3">
+								<span class="text-xs text-text-muted">Hujan terukur</span>
+								<span
+									class={`text-right text-xs font-medium ${
+										description.tone === 'stale'
+											? 'text-status-warning-strong'
+											: description.tone === 'rain'
+												? 'text-text-primary'
+												: 'text-text-secondary'
+									}`}
+								>
+									{description.text}
+								</span>
+							</div>
+						{/if}
+						<div class="flex items-center justify-between gap-3">
+							<span class="text-xs text-text-muted">Koordinat</span>
+							<span class="text-right font-mono text-xs text-text-secondary">
+								{hoveredPlant.latitude?.toFixed(4)}, {hoveredPlant.longitude?.toFixed(4)}
+							</span>
+						</div>
+					</div>
+					<div
+						class="mt-4 flex items-center gap-1 border-t border-surface-overlay pt-3 text-xs font-medium text-brand-primary-strong"
+					>
+						Klik untuk detail telemetering →
 					</div>
 				</div>
+			{/if}
+
+			{#if plantList.length === 0}
 				<div
-					class="mt-4 flex items-center gap-1 border-t border-surface-overlay pt-3 text-xs font-medium text-brand-primary-strong"
+					class="absolute inset-x-4 top-4 rounded-xl border border-border-subtle bg-surface-raised/95 px-4 py-3 text-center text-sm text-text-muted backdrop-blur-sm"
 				>
-					Klik untuk detail telemetering →
+					Belum ada PLTA yang dapat ditampilkan pada peta.
 				</div>
-			</div>
-		{/if}
+			{/if}
 
-		{#if plantList.length === 0}
+			<!--
+			Penunjuk utara (review klien 13 Nov 2026). Proyeksinya Mercator tanpa
+			rotasi, jadi utara selalu tepat ke atas. Pojok kiri bawah: kiri atas
+			dipakai kartu sorot PLTA.
+		-->
 			<div
-				class="absolute inset-x-4 top-4 rounded-xl border border-border-subtle bg-surface-raised/95 px-4 py-3 text-center text-sm text-text-muted backdrop-blur-sm"
+				role="img"
+				aria-label="Arah utara ke atas"
+				class={`pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col items-center sm:bottom-4 sm:left-4 ${bottomOverlay ? 'lg:hidden' : ''}`}
 			>
-				Belum ada PLTA yang dapat ditampilkan pada peta.
+				<span class="font-sans text-[11px] leading-none font-semibold text-text-strong">U</span>
+				<svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true" class="mt-0.5">
+					<path
+						d="M11 1 L19 27 L11 21 L3 27 Z"
+						fill="#ffffff"
+						stroke="var(--color-text-secondary)"
+						stroke-width="1.2"
+						stroke-linejoin="round"
+					/>
+					<path d="M11 1 L11 21 L3 27 Z" fill="var(--color-text-secondary)" />
+				</svg>
 			</div>
-		{/if}
 
-		{#if bottomOverlay}
-			<div
-				class="pointer-events-none absolute right-[calc(212px+1.5rem)] bottom-3 left-3 z-10 hidden lg:block xl:right-[calc(212px+2rem)] xl:bottom-4 xl:left-4"
-			>
-				<!--
+			{#if bottomOverlay}
+				<div
+					class="pointer-events-none absolute right-3 bottom-3 left-3 z-10 hidden lg:block xl:right-4 xl:bottom-4 xl:left-4"
+				>
+					<!--
 					Selebar isinya, rata kiri — bukan merentang sampai kolom kanan. Kartu
 					yang merentang menutupi penanda di pantai selatan (Wonogiri, x ≈ 75%
 					lebar peta); isi kartunya hanya ±640px.
 				-->
-				<div class="pointer-events-auto w-fit max-w-full" bind:clientHeight={bottomOverlayHeight}>
-					{@render bottomOverlay()}
+					<div class="pointer-events-auto w-fit max-w-full" bind:clientHeight={bottomOverlayHeight}>
+						{@render bottomOverlay()}
+					</div>
 				</div>
-			</div>
-		{/if}
+			{/if}
+		</div>
 
 		<!--
-			Panel Awan Hujan dan legenda berbagi satu kolom kanan. Dulu keduanya
-			diposisikan absolut sendiri-sendiri (atas dan bawah), dan begitu panelnya
-			bertambah tinggi — daftar hujan terukur — panel menimpa legenda di layar
-			selebar 800 px. Dalam satu kolom, legenda tetap di dasar bila ruangnya
-			cukup (`mt-auto`), dan kolomnya bergulir alih-alih bertumpuk bila tidak.
+			Kolom samping di luar peta: Awan Hujan lalu Legenda. Di `sm`–`lg` keduanya
+			berdampingan di bawah peta, di `lg` ke atas menumpuk di kanan peta.
 		-->
-		<div
-			class="pointer-events-none absolute inset-y-3 right-3 z-10 flex w-[212px] max-w-[calc(100%-1.5rem)] flex-col gap-2 overflow-y-auto sm:inset-y-4 sm:right-4"
+		<aside
+			aria-label="Lapisan dan legenda peta"
+			class="flex w-full shrink-0 flex-col gap-3 sm:flex-row sm:items-start lg:w-[232px] lg:flex-col lg:items-stretch"
 		>
 			{#if showPrecipitation}
 				<div
-					class="pointer-events-auto shrink-0 rounded-xl border border-border-subtle bg-surface-raised/95 px-3.5 py-3 shadow-overlay backdrop-blur-sm"
+					class="min-w-0 flex-1 rounded-xl border border-border-subtle bg-surface-raised px-3.5 py-3 lg:flex-none"
 				>
 					<div class="flex items-center justify-between gap-3">
 						<span class="flex items-center gap-1.5 text-sm font-medium text-text-primary">
@@ -861,7 +917,7 @@
 			{/if}
 
 			<div
-				class="pointer-events-auto mt-auto flex shrink-0 flex-col gap-2 rounded-xl border border-border-subtle bg-surface-raised/95 px-3 py-2.5 shadow-overlay backdrop-blur-sm sm:px-3.5"
+				class="flex min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border-subtle bg-surface-raised px-3 py-2.5 sm:px-3.5 lg:flex-none"
 			>
 				<span class="table-head-cell">Legenda</span>
 				<div class="flex flex-col gap-1.5">
@@ -899,7 +955,7 @@
 					{/if}
 				</div>
 				<span
-					class="hidden max-w-[210px] border-t border-surface-overlay pt-2 text-xs leading-tight text-text-muted sm:block"
+					class="hidden border-t border-surface-overlay pt-2 text-xs leading-tight text-text-muted sm:block"
 					title="Batas wilayah: BIG · Jaringan sungai: HydroRIVERS/HydroSHEDS"
 				>
 					Batas: BIG · Sungai: HydroRIVERS{showPrecipitation && cloudStatus === 'ready'
@@ -907,6 +963,6 @@
 						: ''}
 				</span>
 			</div>
-		</div>
+		</aside>
 	</div>
 {/if}

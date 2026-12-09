@@ -521,8 +521,9 @@
 		Pemilih penyebut DMN menempel pada zona Hulu, bukan di kartu tersendiri di
 		atas: seluruh metrik yang dipengaruhinya — DMN Beban Penuh, Service Hour
 		Full Load, dan keluarga "thd target" — ada di zona itu. Letaknya tepat di
-		bawah baris Service Hour Full Load (7 Okt 2026), atau di bawah judul Hulu
-		bila baris itu sedang tidak tampil.
+		atas baris Service Hour Full Load (review klien 13 Nov 2026; 7 Okt–2 Des
+		2026 di bawahnya) dan ikut berpindah bila baris itu diurutkan ulang, atau
+		di bawah judul Hulu bila baris itu sedang tidak tampil.
 	-->
 	{#snippet layoutAction(zone: HydrologyZone)}
 		{@const title = HYDROLOGY_ZONE_PRESENTATION[zone].title}
@@ -557,7 +558,7 @@
 		isFiltered={rowFilter !== 'semua'}
 		emptyMessage={rowFilter === 'semua' ? undefined : DAILY_ROW_FILTER_EMPTY_MESSAGE[rowFilter]}
 		zoneControls={{ upstream: dmnPicker }}
-		zoneControlAfterKeys={{ upstream: 'service_hour_full_load' }}
+		zoneControlBeforeKeys={{ upstream: 'service_hour_full_load' }}
 		zoneAction={canEditData ? layoutAction : undefined}
 		onUpload={canEditData ? (target) => (dailyUploadTarget = target) : undefined}
 	/>

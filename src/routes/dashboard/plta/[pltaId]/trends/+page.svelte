@@ -127,8 +127,8 @@
 	<PageHeader
 		title="Tren & Grafik"
 		description={isConfigured
-			? `Daftar tren PLTA ${displayName}`
-			: `Pilih satu parameter untuk melihat tren data PLTA ${displayName}`}
+			? `Daftar tren ${displayName}`
+			: `Pilih satu parameter untuk melihat tren data ${displayName}`}
 	>
 		{#snippet actions()}
 			{#if canConfigure}

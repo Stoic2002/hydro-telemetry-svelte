@@ -18,7 +18,7 @@
 				viewBox="0 0 1040 280"
 				class="h-[280px] w-full"
 				role="img"
-				aria-label={`Skema aliran hidrologi PLTA ${plantName}`}
+				aria-label={`Skema aliran hidrologi ${plantName}`}
 			>
 				<defs>
 					<pattern id="schematic-grid" width="24" height="24" patternUnits="userSpaceOnUse">

@@ -191,7 +191,7 @@
 
 		notificationStore.addToast({
 			type: 'success',
-			message: `Tampilan ${panelLabel} PLTA ${plantName} diperbarui`
+			message: `Tampilan ${panelLabel} ${plantName} diperbarui`
 		});
 		onClose();
 	}
@@ -205,8 +205,9 @@
 	{onClose}
 >
 	{#snippet description()}
-		Pilih metrik panel {panelLabel} PLTA {plantName} yang ditampilkan, dan seret barisnya untuk mengubah
-		urutan. Berlaku untuk semua pengguna PLTA ini.
+		Pilih metrik panel {panelLabel}
+		{plantName} yang ditampilkan, dan seret barisnya untuk mengubah urutan. Berlaku untuk semua pengguna
+		PLTA ini.
 	{/snippet}
 
 	{#if visibilityQuery.isPending}

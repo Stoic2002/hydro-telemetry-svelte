@@ -39,24 +39,30 @@ describe('kontrol zona yang ditempelkan ke sebuah baris', () => {
 		render: () => '<div data-testid="unit-picker">Unit beban penuh</div>'
 	}));
 
+	// Pembungkus kontrol bersaudara dengan baris metrik.
 	function precedingLabel() {
-		// Baris tepat sebelum kontrol: pembungkus kontrol bersaudara dengan baris metrik.
 		const wrapper = screen.getByTestId('unit-picker').parentElement;
 		return wrapper?.previousElementSibling?.textContent ?? null;
 	}
 
-	it('tampil tepat di bawah baris tujuannya bila baris itu terlihat', () => {
+	function followingLabel() {
+		const wrapper = screen.getByTestId('unit-picker').parentElement;
+		return wrapper?.nextElementSibling?.textContent ?? null;
+	}
+
+	it('tampil tepat di atas baris tujuannya bila baris itu terlihat (review 13 Nov 2026)', () => {
 		const rows = [1, 2, 3].map((index) => row(index));
 		render(HydrologyMetricCard, {
 			props: {
 				zone: 'upstream',
 				sections: [{ title: 'Hulu', rows }],
 				zoneControl: control,
-				zoneControlAfterKey: 'metric_2'
+				zoneControlBeforeKey: 'metric_2'
 			}
 		});
 
-		expect(precedingLabel()).toContain('Parameter 2');
+		expect(followingLabel()).toContain('Parameter 2');
+		expect(precedingLabel()).toContain('Parameter 1');
 	});
 
 	it('kembali ke bawah judul bila baris tujuannya terlipat atau tidak ada', () => {
@@ -66,7 +72,7 @@ describe('kontrol zona yang ditempelkan ke sebuah baris', () => {
 				zone: 'upstream',
 				sections: [{ title: 'Hulu', rows }],
 				zoneControl: control,
-				zoneControlAfterKey: 'metric_7'
+				zoneControlBeforeKey: 'metric_7'
 			}
 		});
 

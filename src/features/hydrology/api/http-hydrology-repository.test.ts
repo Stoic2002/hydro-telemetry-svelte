@@ -220,7 +220,15 @@ describe('getMonthlyOverview', () => {
 			total_target: 4675.4,
 			jumlah_tercapai: 6,
 			jumlah_tidak_tercapai: 8,
-			jumlah_belum_dinilai: 0
+			jumlah_belum_dinilai: 0,
+			prosentase_realisasi_rata2: null,
+			prosentase_realisasi_rata2_n: 0,
+			prosentase_realisasi_agregat: null,
+			total_realisasi: 0,
+			total_target_realisasi: 0,
+			jumlah_realisasi_tercapai: 0,
+			jumlah_realisasi_tidak_tercapai: 0,
+			jumlah_realisasi_belum_dinilai: 14
 		},
 		akumulasi: {
 			prediksi: 'prediksi_akumulasi_ketersediaan_energi_primer',
@@ -232,7 +240,15 @@ describe('getMonthlyOverview', () => {
 			total_target: 45371.46,
 			jumlah_tercapai: 4,
 			jumlah_tidak_tercapai: 10,
-			jumlah_belum_dinilai: 0
+			jumlah_belum_dinilai: 0,
+			prosentase_realisasi_rata2: null,
+			prosentase_realisasi_rata2_n: 0,
+			prosentase_realisasi_agregat: null,
+			total_realisasi: 0,
+			total_target_realisasi: 0,
+			jumlah_realisasi_tercapai: 0,
+			jumlah_realisasi_tidak_tercapai: 0,
+			jumlah_realisasi_belum_dinilai: 14
 		},
 		rerata: {
 			prediksi_ketersediaan_energi_primer: { rata2: 329.05, n: 14 },
@@ -311,6 +327,35 @@ describe('getMonthlyOverview', () => {
 		const overview = await httpHydrologyRepository.getMonthlyOverview({ year: 2026 });
 
 		expect(overview.averages.targetProductionMwh).toEqual({ value: null, count: 0 });
+	});
+
+	it('memetakan realisasi ÷ target beserta hitungan statusnya', async () => {
+		apiRequestMock.mockResolvedValue({
+			...YEAR_OVERVIEW,
+			akumulasi: {
+				...YEAR_OVERVIEW.akumulasi,
+				prosentase_realisasi_rata2: 91.3,
+				prosentase_realisasi_rata2_n: 9,
+				prosentase_realisasi_agregat: 88.4,
+				total_realisasi: 30120.5,
+				total_target_realisasi: 34072.1,
+				jumlah_realisasi_tercapai: 3,
+				jumlah_realisasi_tidak_tercapai: 6,
+				jumlah_realisasi_belum_dinilai: 5
+			}
+		});
+
+		const overview = await httpHydrologyRepository.getMonthlyOverview({ year: 2026 });
+
+		expect(overview.accumulated.actual).toEqual({
+			averagePercent: { value: 91.3, count: 9 },
+			aggregatePercent: 88.4,
+			totalActualMwh: 30120.5,
+			totalTargetMwh: 34072.1,
+			achievedCount: 3,
+			notAchievedCount: 6,
+			unassessedCount: 5
+		});
 	});
 
 	it('menolak bentuk respons lama sebagai galat kontrak, bukan diam-diam kosong', async () => {
@@ -472,6 +517,12 @@ describe('upsertMonthly', () => {
 			status_pencapaian_target_produksi_energi_listrik: 'tidak_tercapai',
 			prosentase_prediksi_akumulasi_ketersediaan_energi_primer_vs_target_akumulasi_produksi_energi_listrik: 102.5,
 			status_pencapaian_target_akumulasi_produksi_energi_listrik: 'tercapai',
+			prosentase_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik: 88.91,
+			status_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik: 'tidak_tercapai',
+			prosentase_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
+				null,
+			status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
+				null,
 			...patch
 		};
 	}
@@ -509,6 +560,78 @@ describe('upsertMonthly', () => {
 
 		expect(record.monthlyAchievement).toEqual({ percentage: 94.06, status: 'not-achieved' });
 		expect(record.accumulatedAchievement).toEqual({ percentage: 102.5, status: 'achieved' });
+	});
+
+	it('memetakan realisasi ÷ target beserta statusnya; null = realisasi belum diisi', async () => {
+		apiRequestMock.mockResolvedValue(monthlyResponse());
+
+		const record = await httpHydrologyRepository.upsertMonthly({
+			pltaId: PLTA_ID,
+			year: 2026,
+			month: 9
+		});
+
+		expect(record.actualMonthlyAchievement).toEqual({ percentage: 88.91, status: 'not-achieved' });
+		expect(record.actualAccumulatedAchievement).toEqual({ percentage: null, status: null });
+	});
+
+	it('menolak respons tanpa status realisasi sebagai galat kontrak', async () => {
+		const response = monthlyResponse();
+		delete (response as Record<string, unknown>)
+			.status_realisasi_produksi_energi_listrik_vs_target_produksi_energi_listrik;
+		apiRequestMock.mockResolvedValue(response);
+
+		await expect(
+			httpHydrologyRepository.upsertMonthly({ pltaId: PLTA_ID, year: 2026, month: 9 })
+		).rejects.toThrow();
+	});
+
+	it('membaca total seluruh PLTA per bulan beserta jumlah PLTA penyumbangnya', async () => {
+		apiRequestMock.mockResolvedValue({
+			items: [
+				monthlyResponse({
+					id: null,
+					plta_id: null,
+					prediksi_hidrologi: null,
+					jumlah_plta: 18,
+					n_plta: {
+						target_produksi_energi_listrik: 13,
+						prediksi_ketersediaan_energi_primer: 12,
+						realisasi_produksi_energi_listrik: 10,
+						bidang_lain: 4
+					}
+				})
+			],
+			total: 1,
+			page: 1,
+			limit: 12,
+			pages: 1
+		});
+
+		const total = await httpHydrologyRepository.listMonthlyTotal(2026);
+
+		expect(apiRequestMock).toHaveBeenCalledWith(
+			'/api/v1/hydrology/monthly/total',
+			expect.objectContaining({ query: { tahun: 2026, page: 1, limit: 12 } })
+		);
+		expect(total.registeredPlantCount).toBe(18);
+		expect(total.rows).toHaveLength(1);
+		expect(total.rows[0]).toMatchObject({
+			year: 2026,
+			month: 9,
+			targetProductionMwh: 160,
+			actualMonthlyAchievement: { percentage: 88.91, status: 'not-achieved' },
+			plantCounts: { targetProductionMwh: 13, predictedProductionMwh: 12, actualProductionMwh: 10 }
+		});
+		expect(total.rows[0].plantCounts).not.toHaveProperty('bidang_lain');
+	});
+
+	it('total tanpa baris: jumlah PLTA terdaftar belum diketahui', async () => {
+		apiRequestMock.mockResolvedValue({ items: [], total: 0, page: 1, limit: 12, pages: 0 });
+
+		const total = await httpHydrologyRepository.listMonthlyTotal(2026);
+
+		expect(total).toEqual({ registeredPlantCount: null, rows: [] });
 	});
 
 	it('mengirim nama field baru dan tidak lagi mengirim nama lama', async () => {

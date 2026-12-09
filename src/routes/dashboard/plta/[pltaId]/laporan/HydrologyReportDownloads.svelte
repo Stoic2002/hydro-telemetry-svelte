@@ -86,9 +86,7 @@
 	let panel = $state<DailyReportPanel | typeof ALL_PANELS>(ALL_PANELS);
 
 	const periodLabel = $derived(reportPeriodLabel(year, month));
-	const scopeLabel = $derived(
-		selectedPlant ? `PLTA ${getPlantDisplayName(selectedPlant)}` : 'seluruh PLTA'
-	);
+	const scopeLabel = $derived(selectedPlant ? getPlantDisplayName(selectedPlant) : 'seluruh PLTA');
 	const plantOptions = $derived([
 		{ value: ALL_PLANTS, label: 'Seluruh PLTA' },
 		...plants.map((plant) => ({

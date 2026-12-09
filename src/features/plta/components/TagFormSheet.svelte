@@ -155,7 +155,7 @@
 				tag.parameter;
 			notificationStore.addToast({
 				type: 'success',
-				message: `${name}${tag.station ? ` · ${tag.station}` : ''} ditambahkan ke PLTA ${plantName}`
+				message: `${name}${tag.station ? ` · ${tag.station}` : ''} ditambahkan ke ${plantName}`
 			});
 			onClose();
 		} catch (error) {
@@ -166,7 +166,7 @@
 
 <Sheet {isOpen} title="Tambah parameter" isDismissible={!isPending} {isDirty} {onClose}>
 	{#snippet description()}
-		Sumber data baru untuk PLTA {plantName}.
+		Sumber data baru untuk {plantName}.
 	{/snippet}
 
 	<form id="tag-form" onsubmit={save} class="flex flex-col gap-6" novalidate>

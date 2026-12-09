@@ -7,6 +7,7 @@ import {
 	formatReportMonthKey,
 	hasReportRange,
 	isFleetAchieved,
+	isFleetActualAchieved,
 	missingPlantCount,
 	monthlyPeriodLabel,
 	nextReportSearch,
@@ -50,6 +51,7 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 	const overview = $derived(query.data);
 
 	const fleetAchieved = $derived(overview ? isFleetAchieved(overview) : null);
+	const fleetActualAchieved = $derived(overview ? isFleetActualAchieved(overview) : null);
 	/**
 	 * Bulan yang benar-benar diwakili angka utama. Angkanya dari blok akumulasi,
 	 * dan blok itu memakai SATU bulan — yang terakhir berdata dalam rentang —
@@ -133,6 +135,9 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 		},
 		get fleetAchieved() {
 			return fleetAchieved;
+		},
+		get fleetActualAchieved() {
+			return fleetActualAchieved;
 		},
 		get accumulatedThrough() {
 			return accumulatedThrough;

@@ -18,7 +18,7 @@
 		/** Kontrol tambahan pada zona tertentu; zona lain tidak terpengaruh. */
 		zoneControls?: Partial<Record<HydrologyZone, Snippet>>;
 		/** Kunci metrik tempat kontrol zona ditempelkan; lihat `HydrologyMetricCard`. */
-		zoneControlAfterKeys?: Partial<Record<HydrologyZone, string>>;
+		zoneControlBeforeKeys?: Partial<Record<HydrologyZone, string>>;
 		/** Aksi di sebelah judul tiap kartu zona; menerima zona kartunya. */
 		zoneAction?: Snippet<[HydrologyZone]>;
 		/** Zona yang ditampilkan (mode tampilan); bawaannya ketiganya. */
@@ -37,7 +37,7 @@
 		downstreamSections,
 		onUpload,
 		zoneControls,
-		zoneControlAfterKeys,
+		zoneControlBeforeKeys,
 		zoneAction,
 		zones = HYDROLOGY_ZONES,
 		isFiltered = false,
@@ -94,7 +94,7 @@
 			onHighlightChange={(isHighlighted) => changeHighlight(zone, isHighlighted)}
 			sections={sectionsByZone[zone]}
 			zoneControl={zoneControls?.[zone]}
-			zoneControlAfterKey={zoneControlAfterKeys?.[zone]}
+			zoneControlBeforeKey={zoneControlBeforeKeys?.[zone]}
 			headerAction={zoneAction ? headerAction : undefined}
 			{onUpload}
 			{isFiltered}

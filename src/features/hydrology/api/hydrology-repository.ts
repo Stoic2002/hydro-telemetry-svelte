@@ -14,6 +14,7 @@ import type {
 	MonthlyHydrologyOverview,
 	DailyHydrologyParams,
 	MonthlyHydrology,
+	MonthlyHydrologyTotal,
 	MonthlyHydrologyExcelResult,
 	MonthlyHydrologyImageKind,
 	UpsertMonthlyHydrologyInput,
@@ -66,6 +67,8 @@ export interface HydrologyRepository {
 		year: number,
 		options?: HydrologyRequestOptions
 	): Promise<MonthlyHydrology[]>;
+	/** Total seluruh PLTA per bulan untuk satu tahun (`GET /hydrology/monthly/total`). */
+	listMonthlyTotal(year: number, options?: HydrologyRequestOptions): Promise<MonthlyHydrologyTotal>;
 	/** Gambar prakiraan hujan berlaku lintas-PLTA, jadi tidak ter-scope `pltaId`. */
 	getMonthlyImage(
 		year: number,

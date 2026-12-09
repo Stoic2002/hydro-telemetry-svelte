@@ -227,6 +227,18 @@ export function isFleetAchieved(overview: MonthlyHydrologyOverview): boolean | n
 }
 
 /**
+ * Status realisasi seluruh PLTA, dengan aturan yang sama: **realisasi ≥
+ * target** dari total mentahnya. Penyebutnya target PLTA yang realisasinya
+ * sudah terisi (`total_target_realisasi`), sama dengan persentase agregatnya.
+ */
+export function isFleetActualAchieved(overview: MonthlyHydrologyOverview): boolean | null {
+	const { aggregatePercent, totalActualMwh, totalTargetMwh } = overview.accumulated.actual;
+	if (aggregatePercent === null) return null;
+
+	return totalActualMwh >= totalTargetMwh;
+}
+
+/**
  * Berapa PLTA terdaftar yang belum punya data periode ini. Backend meminta
  * cakupan diperiksa sebelum angkanya dibaca sebagai angka gabungan.
  */

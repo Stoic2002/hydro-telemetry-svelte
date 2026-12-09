@@ -2,7 +2,9 @@ import { existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
 	DEFAULT_DAM_FRAME,
+	DAM_FIGURE_HEIGHT,
 	HYDROLOGY_ZONES,
+	fitDamFigureHeight,
 	fitDamViewBox,
 	getDamImagery,
 	projectDamAnchor,
@@ -359,5 +361,82 @@ describe('fitDamViewBox', () => {
 			width: 1600,
 			height: 667
 		});
+	});
+});
+
+describe('fitDamFigureHeight', () => {
+	function imageryPoints(name: string) {
+		const imagery = getDamImagery({ code: '', name: `PLTA ${name}` });
+		if (!imagery) throw new Error(`Citra ${name} tidak ditemukan`);
+		return {
+			frame: imagery.frame,
+			points: HYDROLOGY_ZONES.map((zone) => projectDamAnchor(imagery.anchors[zone], imagery.frame))
+		};
+	}
+
+	/** Bagian lebar wadah yang kosong (bilah gelap) pada tinggi tertentu. */
+	function sideBars(name: string, width: number, height: number): number {
+		const { frame, points } = imageryPoints(name);
+		const box = fitDamViewBox(frame, points, width, height);
+		return Math.max(0, (box.width - frame.width) / box.width);
+	}
+
+	// 1062 px = lebar isi halaman di laptop 1366×768 dengan sidebar terbuka.
+	it('memendekkan citra Soedirman di laptop ke tinggi minimum (380 px sejak 2 Des 2026)', () => {
+		const { frame, points } = imageryPoints('Soedirman');
+
+		expect(fitDamFigureHeight(frame, points, 1062)).toBe(DAM_FIGURE_HEIGHT.min);
+	});
+
+	it('tidak pernah menambah bilah gelap dibanding tinggi lama, untuk semua bendungan', () => {
+		const names = [
+			'Soedirman',
+			'Wonogiri',
+			'Wadaslintang',
+			'Sempor',
+			'Kedungombo',
+			'Garung',
+			'Jelok',
+			'Timo',
+			'Ketenger',
+			'Tulis',
+			'Sidorejo',
+			'Klambu',
+			'Pejengkolan'
+		];
+
+		for (const width of [1062, 1480]) {
+			for (const name of names) {
+				const { frame, points } = imageryPoints(name);
+				const previous = Math.min(
+					DAM_FIGURE_HEIGHT.max,
+					Math.max(DAM_FIGURE_HEIGHT.narrowMin, (width * frame.height) / frame.width)
+				);
+				const height = fitDamFigureHeight(frame, points, width);
+
+				expect(height, name).not.toBeNull();
+				if (height === null) continue;
+				expect(height, name).toBeLessThanOrEqual(previous);
+				expect(sideBars(name, width, height), `${name} @ ${width}`).toBeLessThanOrEqual(
+					sideBars(name, width, previous) + 1e-6
+				);
+			}
+		}
+	});
+
+	it('membiarkan bendungan yang penandanya tersebar tegak setinggi semula', () => {
+		const { frame, points } = imageryPoints('Garung');
+
+		expect(fitDamFigureHeight(frame, points, 1062)).toBe(DAM_FIGURE_HEIGHT.max);
+	});
+
+	it('di layar sempit sama dengan perilaku lama (rasio citra, minimal 220 px)', () => {
+		const { frame, points } = imageryPoints('Soedirman');
+
+		expect(fitDamFigureHeight(frame, points, 343)).toBe(DAM_FIGURE_HEIGHT.narrowMin);
+	});
+
+	it('null sebelum lebar wadah terukur', () => {
+		expect(fitDamFigureHeight({ width: 1600, height: 1000 }, [{ x: 1, y: 1 }], 0)).toBeNull();
 	});
 });
