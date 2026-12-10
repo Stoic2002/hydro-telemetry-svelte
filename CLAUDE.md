@@ -430,7 +430,10 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   menolak publish kurva yang titiknya identik dengan PLTA lain (`kembar`), dan
   peringatannya tampil di baris kurva. Setiap perubahan kurva menyegarkan cache
   hidrologi juga (`invalidateElevationCurves`), karena volume waduk dan
-  turunannya ikut berubah.
+  turunannya ikut berubah. **Sejak 9 Des 2026 unggah ulang tahun yang sudah
+  published tanpa Publish mengembalikannya ke draft** (dulu status lama
+  dipertahankan); panel memperingatkannya di bawah sakelar sebelum unggah
+  (`publishedCurveForYear`) dan pesan suksesnya ikut menyebutnya.
 - **Hidrologi Bulanan** menyajikan parameter berpasangan dalam satu tabel:
   kolom **Target / Prediksi / Realisasi**, satu baris per parameter
   (`buildMonthlyComparison` di `telemetering/presentation.ts`). Sel tanpa
@@ -450,9 +453,13 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   realisasi seluruh PLTA dinilai FE dari total mentah
   (`isFleetActualAchieved`), aturan yang sama dengan `isFleetAchieved`.
   **Sejak 8 Des 2026 Swagger staging dan prod identik**, jadi seluruh field
-  ini wajib di schema Zod. `satuan` dan `label_status` ("Tidak tercapai!")
-  **belum dipakai** — teks server sudah memuat "!", sedangkan `AchievementBadge`
-  menggambar ikon seru sendiri; kesimpulan **"Tidak tercapai"** merah bertanda seru
+  ini wajib di schema Zod. **Sejak Swagger 10 Des 2026 teks badge dan satuan
+  energi dirender dari server**: `label_status` (kini tanpa "!" — tanda serunya
+  ikon `AchievementBadge`; "!" di ujung tetap dibuang) dan `satuan`
+  (`resolveStatusLabels`/`resolveEnergyUnit` di `hydrology/energy-unit.ts`),
+  di tabel bulanan, kartu ringkasan Overview, dan grafik energi. Keduanya
+  `optional` di Zod dengan cadangan teks FE dan `ENERGY_UNIT`, karena hanya
+  teks tampilan. Kesimpulan **"Tidak tercapai"** merah bertanda seru
   (`AchievementBadge`, juga di Overview), bukan "Belum tercapai"; kondisi
   hidrologi berbingkai warna per kelas (`HydrologyConditionBadge`, merah Kering
   → biru Basah; isian di luar kelas tetap polos).

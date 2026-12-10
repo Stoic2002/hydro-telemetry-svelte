@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import type { Plant } from '$features/plta';
+import type { ElevationCurveSummary } from '$features/uploads';
 import {
 	MAX_DAILY_TEMPLATE_RANGE_DAYS,
 	dailyTemplateFilename,
+	publishedCurveForYear,
 	dailyTemplateRangeError,
 	formatUploadedPeriods,
 	parseUploadTab,
@@ -88,5 +90,33 @@ describe('nama berkas dan periode unggahan', () => {
 		);
 		expect(formatUploadedPeriods(['2026-09-01'])).toBe('01 Sep 2026');
 		expect(formatUploadedPeriods([])).toBe('');
+	});
+});
+
+describe('kurva EVA published yang akan kembali draft', () => {
+	const curve = (patch: Partial<ElevationCurveSummary>): ElevationCurveSummary => ({
+		id: 'c1',
+		pltaId: 'pbs',
+		plantCode: 'PBS',
+		plantName: 'Soedirman',
+		year: 2026,
+		status: 'published',
+		pointCount: 120,
+		minElevation: 200,
+		maxElevation: 231,
+		isEffective: true,
+		twins: [],
+		...patch
+	});
+
+	it('menemukan kurva published untuk PLTA dan tahun yang sama', () => {
+		const curves = [curve({ id: 'lama', year: 2024 }), curve({ id: 'kini' })];
+		expect(publishedCurveForYear(curves, 'pbs', 2026)?.id).toBe('kini');
+	});
+
+	it('mengabaikan draft, tahun lain, dan PLTA lain', () => {
+		const curves = [curve({ status: 'draft' }), curve({ year: 2025 }), curve({ pltaId: 'jelok' })];
+		expect(publishedCurveForYear(curves, 'pbs', 2026)).toBeNull();
+		expect(publishedCurveForYear(undefined, 'pbs', 2026)).toBeNull();
 	});
 });

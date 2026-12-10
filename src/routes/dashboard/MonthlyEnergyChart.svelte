@@ -25,7 +25,14 @@
 	 * akumulasi pun memang tumbuh dari nol di awal tahun. Seri yang belum diisi
 	 * **tidak diberi batang** dan **memutus garis** — bukan bernilai nol.
 	 */
-	let { months }: { months: EnergyMonth[] } = $props();
+	let {
+		months,
+		unit = ENERGY_UNIT
+	}: {
+		months: EnergyMonth[];
+		/** Satuan dari `satuan` server; cadangan `GWh`. */
+		unit?: string;
+	} = $props();
 
 	/** Gaya garis akumulasi. Warnanya sama dengan batang serinya, tetapi pekat. */
 	const LINE_CLASS: Record<EnergySeriesKey, string> = {
@@ -75,7 +82,7 @@
 		<div class="flex items-baseline justify-between gap-4">
 			<dt class="text-text-on-inverse-muted">{item.label}</dt>
 			<dd class="font-mono text-sm text-text-on-inverse tabular-nums">
-				{value === null ? 'belum diisi' : `${formatNumber(value, 1)} ${ENERGY_UNIT}`}
+				{value === null ? 'belum diisi' : `${formatNumber(value, 1)} ${unit}`}
 			</dd>
 		</div>
 	{/each}
@@ -213,7 +220,7 @@
 				</span>
 			</div>
 			<span class="flex items-center gap-1.5">
-				Satuan {ENERGY_UNIT}
+				Satuan {unit}
 				<InfoTip
 					label="Keterangan grafik energi"
 					text="Batang = energi bulan itu. Garis = akumulasi Januari s.d. bulan itu. Bulan yang belum diisi tidak diberi batang dan memutus garis, supaya tidak terbaca sebagai produksi nol."

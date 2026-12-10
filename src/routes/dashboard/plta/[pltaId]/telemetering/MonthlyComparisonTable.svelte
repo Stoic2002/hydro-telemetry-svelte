@@ -96,7 +96,7 @@
 			{view.value}{#if view.isAvailable}<span class="metric-unit ml-1">%</span>{/if}
 		</span>
 		{#if view.status}
-			<AchievementBadge achieved={view.status === 'achieved'} />
+			<AchievementBadge achieved={view.status === 'achieved'} labels={comparison.statusLabels} />
 		{/if}
 	</span>
 {/snippet}

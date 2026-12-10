@@ -14,7 +14,11 @@ import type {
 // Langsung dari berkasnya, bukan barrel: barrel ikut memuat query dan aliran
 // realtime, sedangkan berkas ini fungsi murni yang diuji di lingkungan node.
 import { sensorProblemKey } from '$features/monitoring/sensor-health';
-import { ENERGY_UNIT } from '$features/hydrology/energy-unit';
+import {
+	DEFAULT_STATUS_LABELS,
+	ENERGY_UNIT,
+	type AchievementStatusLabels
+} from '$features/hydrology/energy-unit';
 import type {
 	DailyTelemetryUploadStation,
 	DailyTelemetryUploadTarget
@@ -539,6 +543,8 @@ export interface MonthlyAchievementView {
 
 export interface MonthlyComparison {
 	rows: MonthlyComparisonRow[];
+	/** Teks badge kesimpulan, dari `label_status` server. */
+	statusLabels: AchievementStatusLabels;
 }
 
 function monthlyMetricRow(
@@ -595,7 +601,9 @@ export function buildMonthlyComparison(
 	record: MonthlyHydrology | undefined,
 	monthLabel: string
 ): MonthlyComparison {
+	const unit = record?.energyUnit ?? ENERGY_UNIT;
 	return {
+		statusLabels: record?.statusLabels ?? DEFAULT_STATUS_LABELS,
 		rows: [
 			{
 				label: 'Kondisi hidrologi',
@@ -607,7 +615,7 @@ export function buildMonthlyComparison(
 			},
 			{
 				label: `Energi ${monthLabel}`,
-				unit: ENERGY_UNIT,
+				unit,
 				cells: {
 					target: monthlyCell(record?.targetProductionMwh ?? null, 'input'),
 					prediction: monthlyCell(record?.predictedProductionMwh ?? null, 'api'),
@@ -617,7 +625,7 @@ export function buildMonthlyComparison(
 			},
 			{
 				label: `Energi akumulasi s.d. ${monthLabel}`,
-				unit: ENERGY_UNIT,
+				unit,
 				cells: {
 					target: monthlyCell(record?.targetAccumulatedMwh ?? null, 'input'),
 					prediction: monthlyCell(record?.predictedAccumulatedMwh ?? null, 'api'),

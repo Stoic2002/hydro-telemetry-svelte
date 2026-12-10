@@ -367,7 +367,7 @@
 			</div>
 		{:else}
 			<div class="mt-2.5">
-				<MonthlyEnergyChart months={energyMonths} />
+				<MonthlyEnergyChart months={energyMonths} unit={yearQuery.data?.[0]?.energyUnit} />
 			</div>
 		{/if}
 	</section>

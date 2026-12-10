@@ -3,6 +3,7 @@ import { render, screen } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { Plant } from '$features/plta';
+import { uploadsRepository } from '$features/uploads/api/repository';
 import Harness from './EvaUploadPanel.test-harness.svelte';
 
 /**
@@ -69,5 +70,35 @@ describe('berkas EVA saat PLTA diganti', () => {
 
 		expect(screen.queryByText('eva-a.xlsx')).not.toBeInTheDocument();
 		expect(screen.getByText('Tarik file Excel ke area ini')).toBeInTheDocument();
+	});
+});
+
+describe('unggah ulang kurva yang sudah published (Swagger 10 Des 2026)', () => {
+	const year = new Date().getFullYear();
+
+	it('memperingatkan bahwa kurvanya kembali draft, dan diam setelah Publish dipilih', async () => {
+		vi.mocked(uploadsRepository.listElevationCurves).mockResolvedValueOnce([
+			{
+				id: 'c1',
+				pltaId: 'a',
+				plantCode: 'A',
+				plantName: 'a',
+				year,
+				status: 'published',
+				pointCount: 10,
+				minElevation: 1,
+				maxElevation: 2,
+				isEffective: true,
+				twins: []
+			}
+		]);
+		renderPanel(PLANTS[0]);
+
+		const note = await screen.findByRole('note');
+		expect(note).toHaveTextContent(`Kurva ${year} sudah di-publish dan sedang dipakai perhitungan`);
+
+		await userEvent.setup().click(screen.getByRole('switch', { name: /Setelah diproses/ }));
+
+		expect(screen.queryByRole('note')).not.toBeInTheDocument();
 	});
 });

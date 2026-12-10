@@ -57,7 +57,9 @@ const monthlyRecord: MonthlyHydrology = {
 	monthlyAchievement: { percentage: 92.35, status: 'not-achieved' },
 	accumulatedAchievement: { percentage: 97.44, status: 'not-achieved' },
 	actualMonthlyAchievement: { percentage: 90.77, status: 'not-achieved' },
-	actualAccumulatedAchievement: { percentage: null, status: null }
+	actualAccumulatedAchievement: { percentage: null, status: null },
+	statusLabels: { achieved: 'Tercapai', notAchieved: 'Tidak tercapai' },
+	energyUnit: 'GWh'
 };
 
 function monitoringReading(

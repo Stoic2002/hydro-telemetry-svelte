@@ -12,7 +12,7 @@ Swagger staging dan prod 2 Des 2026.
 **Pembaruan 8 Des 2026**: Swagger staging dan prod kini **identik** (hanya
 judulnya berbeda). Status tiap poin ditandai di bawah:
 
-| #     | Status 8 Des 2026                                                                      |
+| #     | Status 8 Des 2026 (D3, D7: 10 Des)                                                     |
 | ----- | -------------------------------------------------------------------------------------- |
 | A4    | ✅ Selesai, termasuk status realisasi — FE sudah memakainya                            |
 | A5    | ✅ `GET /hydrology/monthly/total?tahun=` — grafik Energi seluruh PLTA sudah memakainya |
@@ -24,10 +24,10 @@ judulnya berbeda). Status tiap poin ditandai di bawah:
 | C6    | Masih `deprecated`, belum ada tanggal hapus                                            |
 | D1    | ✅ Sudah naik ke prod                                                                  |
 | D2    | ✅ Ya: `status_realisasi_*_vs_target_*` dan `jumlah_realisasi_*` di overview           |
-| D3    | ❌ `label_status` masih `Tidak tercapai!`; FE tetap memakai teksnya sendiri            |
+| D3    | ✅ (10 Des) `label_status` tanpa "!"; FE kini merender teks dan `satuan` dari server   |
 | D4    | ❌ Tetap hanya `PLTA `/`PLTM ` yang dipangkas                                          |
 | D5–D6 | ❌ Belum ada perubahan                                                                 |
-| D7    | ⚠️ `constants` tetap menimpa utuh dan khusus admin; format `swc_units` belum ditulis   |
+| D7    | ✅ (10 Des) `PATCH /plta/{id}/constants` per kunci, divalidasi; layar FE belum dibuat  |
 | D8–D9 | ❌ Belum ada perubahan                                                                 |
 
 ---

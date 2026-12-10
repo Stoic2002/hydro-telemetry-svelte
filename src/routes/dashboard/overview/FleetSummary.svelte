@@ -2,7 +2,7 @@
 	import IconArrowRight from '~icons/ph/arrow-right';
 
 	import InfoTip from '$components/ui/InfoTip.svelte';
-	import { ENERGY_UNIT, type MonthlyHydrologyOverview } from '$features/hydrology';
+	import type { MonthlyHydrologyOverview } from '$features/hydrology';
 	import AchievementBadge from '$features/hydrology/components/AchievementBadge.svelte';
 	import { formatNumber } from '$shared/utils/number';
 	import { hasReportRange, reportPeriodLabel } from '../hydrology-report';
@@ -228,13 +228,13 @@
 										{formatPercent(row.aggregatePercent)}
 									</span>
 									{#if row.achieved !== null}
-										<AchievementBadge achieved={row.achieved} />
+										<AchievementBadge achieved={row.achieved} labels={overview.statusLabels} />
 									{/if}
 								</span>
 								<span class="mt-0.5 block text-xs text-text-muted">
 									<span class="font-mono tabular-nums">{formatNumber(row.numerator, 0)}</span> dari
 									<span class="font-mono tabular-nums">{formatNumber(row.denominator, 0)}</span>
-									{ENERGY_UNIT} target
+									{overview.energyUnit} target
 								</span>
 							</td>
 							<td class="py-3 pr-4 align-top leading-7">
@@ -273,7 +273,7 @@
 				<thead>
 					<tr>
 						<th scope="col" class="pr-4 pb-1.5 font-medium text-text-muted">
-							Rata-rata per PLTA ({ENERGY_UNIT})
+							Rata-rata per PLTA ({overview.energyUnit})
 						</th>
 						{#each AVERAGE_COLUMNS as column (column)}
 							<th scope="col" class="pr-4 pb-1.5 text-right font-medium text-text-muted">

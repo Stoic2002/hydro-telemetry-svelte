@@ -536,7 +536,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				],
 				notes: [
 					'Mengganti PLTA setelah memilih berkas akan mengosongkan pilihan berkas, supaya berkas tidak terunggah ke PLTA yang salah.',
-					'Kurva yang diunggah dengan sakelar **Draft** tersimpan sebagai **Draft** dan belum dipakai menghitung volume waduk.'
+					'Kurva yang diunggah dengan sakelar **Draft** tersimpan sebagai **Draft** dan belum dipakai menghitung volume waduk.',
+					'Mengunggah ulang tahun yang kurvanya sudah di-publish dengan sakelar **Draft** membuat kurva itu kembali draft, dan volume waduk tidak memakainya sampai di-publish lagi. Panel kanan memperingatkan hal ini sebelum Anda mengunggah.'
 				]
 			},
 			{

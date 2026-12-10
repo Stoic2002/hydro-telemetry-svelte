@@ -116,7 +116,15 @@ export const apiMonthlyHydrologySchema = z.object({
 	prosentase_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
 		requiredNullableNumberSchema,
 	status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
-		achievementStatusSchema
+		achievementStatusSchema,
+	/**
+	 * Teks status (`tercapai` → "Tercapai") dan satuan tiap bidang angka
+	 * (energi `GWh`, prosentase `%`), Swagger 10 Des 2026. Wajib di Swagger,
+	 * tetapi hanya teks tampilan: bila hilang FE memakai teksnya sendiri,
+	 * bukan menolak seluruh tabel.
+	 */
+	label_status: z.record(z.string(), z.string()).optional().default({}),
+	satuan: z.record(z.string(), z.string()).optional().default({})
 });
 
 const apiDmnUnitSchema = z.object({
@@ -244,7 +252,9 @@ const apiOverviewAchievementSchema = z.object({
 	 * backend 6–7 Okt 2026; hilang dianggap tidak diketahui.
 	 */
 	periode_awal: z.string().nullable().optional().default(null),
-	periode_akhir: z.string().nullable().optional().default(null)
+	periode_akhir: z.string().nullable().optional().default(null),
+	/** Satuan keempat `total_*` (`GWh`), Swagger 10 Des 2026. */
+	satuan: z.string().optional()
 });
 
 /**
@@ -261,7 +271,9 @@ export const apiMonthlyHydrologyOverviewSchema = z.object({
 	jumlah_plta: z.number().int().nonnegative(),
 	bulanan: apiOverviewAchievementSchema,
 	akumulasi: apiOverviewAchievementSchema,
-	rerata: z.record(z.string(), apiOverviewAverageSchema)
+	rerata: z.record(z.string(), apiOverviewAverageSchema),
+	/** Sama dengan `label_status` bulanan. */
+	label_status: z.record(z.string(), z.string()).optional().default({})
 });
 
 /** `GET /hydrology/monthly/chart`. Bulan yang belum diisi bernilai `null`, bukan 0. */

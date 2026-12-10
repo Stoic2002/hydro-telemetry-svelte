@@ -16,6 +16,7 @@ import type {
 	OverviewActualAchievement,
 	OverviewAverageKey
 } from '../model';
+import { resolveEnergyUnit, resolveStatusLabels } from '../energy-unit';
 import type { HydrologyRepository } from './hydrology-repository';
 import {
 	apiDailyVisibilitySchema,
@@ -105,7 +106,9 @@ function mapMonthlyFigures(item: ApiMonthlyHydrology | ApiMonthlyHydrologyTotal)
 			status: mapAchievementStatus(
 				item.status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik
 			)
-		}
+		},
+		statusLabels: resolveStatusLabels(item.label_status),
+		energyUnit: resolveEnergyUnit(item.satuan)
 	};
 }
 
@@ -263,7 +266,9 @@ function mapOverview(overview: ApiMonthlyHydrologyOverview): MonthlyHydrologyOve
 		plantCount: overview.jumlah_plta,
 		monthly: mapOverviewAchievement(overview.bulanan),
 		accumulated: mapOverviewAchievement(overview.akumulasi),
-		averages
+		averages,
+		statusLabels: resolveStatusLabels(overview.label_status),
+		energyUnit: resolveEnergyUnit(overview.bulanan.satuan ?? overview.akumulasi.satuan)
 	};
 }
 

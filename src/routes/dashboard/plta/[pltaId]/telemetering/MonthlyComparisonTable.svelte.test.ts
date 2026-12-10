@@ -5,6 +5,7 @@ import type { MonthlyComparison } from './presentation';
 
 /** Review klien 13 Nov 2026: GWh, label pencapaian baru, "Tidak tercapai", kondisi berbingkai. */
 const COMPARISON: MonthlyComparison = {
+	statusLabels: { achieved: 'Tercapai', notAchieved: 'Tidak tercapai' },
 	rows: [
 		{
 			label: 'Kondisi hidrologi',
@@ -51,6 +52,7 @@ describe('MonthlyComparisonTable', () => {
 		render(MonthlyComparisonTable, {
 			props: {
 				comparison: {
+					...COMPARISON,
 					rows: [
 						condition,
 						{
@@ -77,6 +79,20 @@ describe('MonthlyComparisonTable', () => {
 
 		expect(screen.getByText('Normal Kering')).toHaveClass('border-status-warning-strong');
 		expect(screen.getByText('Agak basah')).not.toHaveClass('border-2');
+	});
+
+	it('menulis teks kesimpulan dari label_status server', () => {
+		render(MonthlyComparisonTable, {
+			props: {
+				comparison: {
+					...COMPARISON,
+					statusLabels: { achieved: 'Tercapai', notAchieved: 'Belum memenuhi target' }
+				}
+			}
+		});
+
+		expect(screen.getByText('Belum memenuhi target')).toBeInTheDocument();
+		expect(screen.queryByText('Tidak tercapai')).not.toBeInTheDocument();
 	});
 
 	it('menulis satuan energi GWh', () => {

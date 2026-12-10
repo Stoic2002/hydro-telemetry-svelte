@@ -105,7 +105,7 @@
 				onRetry={() => void totalQuery.refetch()}
 			/>
 		{:else}
-			<MonthlyEnergyChart {months} />
+			<MonthlyEnergyChart {months} unit={rows[0]?.energyUnit} />
 		{/if}
 	</div>
 </section>

@@ -64,6 +64,8 @@ function overview(
 			targetAccumulatedMwh: { value: 3240.82, count: 14 },
 			actualAccumulatedMwh: { value: 3007.67, count: 14 }
 		},
+		statusLabels: { achieved: 'Tercapai', notAchieved: 'Tidak tercapai' },
+		energyUnit: 'GWh',
 		...patch
 	};
 }

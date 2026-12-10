@@ -1,5 +1,6 @@
 import { formatDayMonthYearWIB } from '$shared/lib/date';
 import type { Plant, UploadTab } from '$features/plta';
+import type { ElevationCurveSummary } from '$features/uploads';
 
 /**
  * Aturan murni halaman Upload.
@@ -110,4 +111,23 @@ export function formatUploadedPeriods(periods: string[]): string {
 	return first === last
 		? formatDayMonthYearWIB(first)
 		: `${formatDayMonthYearWIB(first)} – ${formatDayMonthYearWIB(last)}`;
+}
+
+/**
+ * Kurva **published** PLTA ini untuk tahun yang hendak diunggah. Sejak 9 Des
+ * 2026 server mengembalikan kurva seperti itu ke **draft** bila diunggah ulang
+ * tanpa Publish, sehingga kurvanya berhenti dipakai perhitungan volume sampai
+ * di-publish lagi — dulu status lamanya dipertahankan. Panel memakainya untuk
+ * memperingatkan operator sebelum menekan Unggah.
+ */
+export function publishedCurveForYear(
+	curves: ElevationCurveSummary[] | undefined,
+	pltaId: string,
+	year: number
+): ElevationCurveSummary | null {
+	return (
+		curves?.find(
+			(curve) => curve.pltaId === pltaId && curve.year === year && curve.status === 'published'
+		) ?? null
+	);
 }

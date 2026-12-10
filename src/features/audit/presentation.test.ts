@@ -9,6 +9,13 @@ describe('label aksi riwayat unggahan', () => {
 		expect(uploadAuditActionLabel('upload')).toBe('Unggah');
 	});
 
+	it('memberi nama jalur tag dan konstanta (Swagger 10 Des 2026)', () => {
+		expect(uploadAuditKindLabel('tag')).toBe('Konfigurasi tag');
+		expect(uploadAuditKindLabel('konstanta')).toBe('Konstanta PLTA');
+		expect(uploadAuditActionLabel('buat')).toBe('Buat');
+		expect(uploadAuditActionLabel('ubah')).toBe('Ubah');
+	});
+
 	it('merapikan aksi yang belum dikenal', () => {
 		expect(uploadAuditActionLabel('hapus_kurva')).toBe('Hapus kurva');
 	});

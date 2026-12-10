@@ -35,7 +35,9 @@ const RECORD: MonthlyHydrology = {
 	monthlyAchievement: { percentage: 211716, status: 'achieved' },
 	accumulatedAchievement: { percentage: 91.7, status: 'not-achieved' },
 	actualMonthlyAchievement: { percentage: null, status: null },
-	actualAccumulatedAchievement: { percentage: null, status: null }
+	actualAccumulatedAchievement: { percentage: null, status: null },
+	statusLabels: { achieved: 'Tercapai', notAchieved: 'Tidak tercapai' },
+	energyUnit: 'GWh'
 };
 
 function renderSheet(record?: MonthlyHydrology) {

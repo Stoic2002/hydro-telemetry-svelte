@@ -5,10 +5,16 @@ export type UploadAuditKind =
 	| 'monthly_excel'
 	| 'monthly_image'
 	| 'monthly_form'
-	| 'elevation_curve';
+	| 'elevation_curve'
+	/** Swagger 10 Des 2026: konfigurasi tag dan konstanta PLTA oleh admin. */
+	| 'tag'
+	| 'konstanta';
 
-/** `publish` dan `ubah_status` dicatat untuk kurva EVA (terlihat di staging 12 Okt 2026). */
-export type UploadAuditAction = 'upload' | 'hapus' | 'publish' | 'ubah_status';
+/**
+ * `publish` dan `ubah_status` dicatat untuk kurva EVA (terlihat di staging 12
+ * Okt 2026); `buat` dan `ubah` untuk tag dan konstanta (Swagger 10 Des 2026).
+ */
+export type UploadAuditAction = 'upload' | 'hapus' | 'publish' | 'ubah_status' | 'buat' | 'ubah';
 
 export interface UploadAuditEntry {
 	id: string;

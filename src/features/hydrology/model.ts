@@ -1,3 +1,5 @@
+import type { AchievementStatusLabels } from './energy-unit';
+
 export type NullableMetric = number | null;
 
 export type DashboardMetricSource = 'measured' | 'derived' | 'plan' | 'constant';
@@ -125,6 +127,10 @@ export interface MonthlyHydrology {
 	 */
 	actualMonthlyAchievement: MonthlyAchievement;
 	actualAccumulatedAchievement: MonthlyAchievement;
+	/** Teks kesimpulan dari server (`label_status`), dengan cadangan FE. */
+	statusLabels: AchievementStatusLabels;
+	/** Satuan angka energi dari server (`satuan`), cadangan `GWh`. */
+	energyUnit: string;
 }
 
 /**
@@ -222,6 +228,8 @@ export interface MonthlyHydrologyOverview {
 	monthly: OverviewAchievement;
 	accumulated: OverviewAchievement;
 	averages: Record<OverviewAverageKey, OverviewAverage>;
+	statusLabels: AchievementStatusLabels;
+	energyUnit: string;
 }
 
 /**

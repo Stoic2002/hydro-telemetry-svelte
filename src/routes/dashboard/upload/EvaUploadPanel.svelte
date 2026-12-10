@@ -10,12 +10,14 @@
 	import { getPlantDisplayName, type Plant } from '$features/plta';
 	import {
 		createDownloadElevationTemplateMutation,
+		createElevationCurvesQuery,
 		createUploadElevationExcelMutation
 	} from '$features/uploads';
 	import { downloadBlob } from '$shared/lib/download';
 	import { notificationStore } from '$shared/lib/notification.svelte';
 	import ElevationCurveList from './ElevationCurveList.svelte';
 	import ElevationStatusTable from './ElevationStatusTable.svelte';
+	import { publishedCurveForYear } from './model';
 
 	const MAX_FILE_SIZE = 5 * 1024 * 1024;
 	const CURRENT_YEAR = new Date().getFullYear();
@@ -65,6 +67,19 @@
 	let publish = $state(false);
 
 	const isUploading = $derived(elevationMutation.isPending);
+
+	/**
+	 * Kunci query sama dengan `ElevationCurveList`, jadi daftar kurvanya tidak
+	 * diminta dua kali. Unggah ulang tahun yang sudah published tanpa Publish
+	 * mengembalikannya ke draft (Swagger 10 Des 2026; dulu status lama
+	 * dipertahankan) — operator diperingatkan sebelum menekan Unggah.
+	 */
+	const curvesQuery = createElevationCurvesQuery(
+		() => pltaId,
+		() => CURRENT_YEAR
+	);
+	const publishedCurve = $derived(publishedCurveForYear(curvesQuery.data, pltaId, Number(year)));
+	const revertsToDraft = $derived(publishedCurve !== null && !publish);
 
 	/**
 	 * Berkas yang sudah dipilih milik PLTA sebelumnya. Tanpa ini, operator yang
@@ -124,6 +139,7 @@
 
 	async function uploadElevation() {
 		if (!selectedFile || selectionError) return;
+		const replacedPublished = publishedCurve !== null;
 
 		try {
 			const result = await elevationMutation.mutateAsync({
@@ -137,7 +153,9 @@
 				message:
 					result.status === 'published'
 						? `${result.points.length} titik kurva ${year} ${displayName} tersimpan dan di-publish.`
-						: `${result.points.length} titik kurva ${year} ${displayName} tersimpan sebagai draft. Publish di daftar kurva agar dipakai perhitungan.`
+						: replacedPublished
+							? `${result.points.length} titik kurva ${year} ${displayName} tersimpan. Kurva ini kembali menjadi draft dan tidak dipakai perhitungan sampai di-publish lagi.`
+							: `${result.points.length} titik kurva ${year} ${displayName} tersimpan sebagai draft. Publish di daftar kurva agar dipakai perhitungan.`
 			});
 			clearSelection();
 		} catch (error) {
@@ -249,6 +267,22 @@
 					disabled={isUploading}
 					onChange={(next) => (publish = next)}
 				/>
+
+				{#if revertsToDraft && publishedCurve}
+					<p
+						class="flex items-start gap-2 rounded-lg bg-status-warning-soft px-3 py-2.5 text-xs leading-relaxed text-status-warning-strong"
+						role="note"
+					>
+						<IconWarning class="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+						<span>
+							Kurva {year} sudah di-publish{publishedCurve.isEffective
+								? ' dan sedang dipakai perhitungan'
+								: ''}. Mengunggah ulang sebagai Draft membuatnya kembali draft, dan volume waduk
+							tidak memakai kurva ini sampai di-publish lagi. Pilih <strong>Publish</strong> bila berkasnya
+							sudah benar.
+						</span>
+					</p>
+				{/if}
 
 				<button
 					type="button"

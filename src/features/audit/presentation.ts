@@ -10,14 +10,18 @@ const KIND_LABEL: Record<UploadAuditKind, string> = {
 	monthly_excel: 'Excel bulanan',
 	monthly_image: 'Gambar hujan',
 	monthly_form: 'Form bulanan',
-	elevation_curve: 'Kurva elevasi'
+	elevation_curve: 'Kurva elevasi',
+	tag: 'Konfigurasi tag',
+	konstanta: 'Konstanta PLTA'
 };
 
 const ACTION_LABEL: Record<UploadAuditAction, string> = {
 	upload: 'Unggah',
 	hapus: 'Hapus',
 	publish: 'Publish',
-	ubah_status: 'Ubah status'
+	ubah_status: 'Ubah status',
+	buat: 'Buat',
+	ubah: 'Ubah'
 };
 
 export const UPLOAD_AUDIT_KIND_OPTIONS = [
