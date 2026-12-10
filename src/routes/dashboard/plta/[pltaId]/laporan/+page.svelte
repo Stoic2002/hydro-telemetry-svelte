@@ -49,7 +49,7 @@
 	 * langsung ke tab yang benar.
 	 */
 	const LAPORAN_TABS = [
-		{ value: 'timeseries', label: 'Laporan Time Series' },
+		{ value: 'timeseries', label: 'Laporan Parameter' },
 		{ value: 'hidrologi', label: 'Laporan Hidrologi' }
 	] as const;
 	type LaporanTab = (typeof LAPORAN_TABS)[number]['value'];
@@ -267,7 +267,7 @@
 			isQuerySheetOpen = false;
 			notificationStore.addToast({
 				type: 'success',
-				message: 'Laporan time series bulanan masuk antrean backend.'
+				message: 'Laporan parameter bulanan sedang dibuat.'
 			});
 		} catch (error) {
 			notificationStore.addToast({ type: 'error', message: errorMessage(error) });
@@ -305,7 +305,7 @@
 		title="Laporan"
 		description={activeTab === 'hidrologi'
 			? 'Laporan Excel hidrologi seluruh PLTA dalam satu periode'
-			: `Laporan time series bulanan ${displayName}`}
+			: `Laporan parameter bulanan ${displayName}`}
 	>
 		{#snippet actions()}
 			{#if activeTab === 'hidrologi'}
@@ -413,7 +413,7 @@
 										<td class="px-4 py-2.5">
 											<p class="text-sm font-medium text-text-primary">
 												{report.template === 'timeseries'
-													? 'Laporan Time Series'
+													? 'Laporan Parameter'
 													: 'Laporan Historis'}
 											</p>
 											<p class="mt-0.5 max-w-md truncate text-xs text-text-muted">
@@ -482,7 +482,7 @@
 		onClose={() => (isQuerySheetOpen = false)}
 	>
 		{#snippet description()}
-			Laporan time series · {displayName}
+			Laporan parameter · {displayName}
 		{/snippet}
 
 		<form

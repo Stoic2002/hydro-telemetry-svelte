@@ -164,18 +164,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya bulan berjalan.',
 					'Pilih bulan — atau **Sepanjang tahun** — dan tahun di kanan atas halaman. Bila bulan itu belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
-					'Di kaki kartu yang sama tampil **Rata-rata per PLTA** dalam GWh — prognosa, target, dan realisasi untuk bulan itu dan akumulasinya.',
+					'Kartu berisi tabel dua baris, **Prognosa** dan **Realisasi**, dengan kolom **Seluruh PLTA**, **Rata-rata antar-PLTA**, dan **Status per PLTA**. Di bawahnya tabel **Rata-rata per PLTA** dalam GWh — prognosa, target, dan realisasi untuk bulan itu dan akumulasinya.',
 					'Isi **Sampai** di kanan atas halaman, di sebelah pemilih bulan dan tahun, untuk merangkum beberapa bulan sekaligus, misalnya Januari sampai September. Kosongkan (—) untuk satu periode saja; tekan tanda silang di sebelahnya untuk menghapus rentang.',
 					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di bawah pemilih periode.',
 					'Grafik **Energi seluruh PLTA** memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu, untuk target, prediksi, dan realisasi.'
 				],
 				notes: [
-					'**Pencapaian seluruh PLTA** adalah total prediksi dibagi total target seluruh PLTA — angka yang dipakai untuk melaporkan kinerja gabungan. **Realisasi seluruh PLTA** adalah total realisasi dibagi target PLTA yang realisasinya sudah diisi. **Rata-rata antar-PLTA** memberi bobot sama pada setiap PLTA, besar maupun kecil.',
-					'**Status per PLTA** menghitung PLTA yang **Tercapai** dan **Tidak tercapai** dalam dua baris: **Prognosa** (prediksi dibandingkan target) dan **Realisasi** (realisasi dibandingkan target).',
+					'Kolom **Seluruh PLTA** adalah total prognosa (atau realisasi) dibagi total target — angka yang dipakai untuk melaporkan kinerja gabungan. Untuk baris Realisasi, penyebutnya hanya target PLTA yang realisasinya sudah diisi. **Rata-rata antar-PLTA** memberi bobot sama pada setiap PLTA, besar maupun kecil; angka dalam kurung adalah jumlah data yang ikut dihitung.',
+					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai, untuk prognosa (prediksi dibandingkan target) dan realisasi (realisasi dibandingkan target). Jumlah yang tidak tercapai ditulis merah.',
 					'Data yang prediksi atau targetnya belum diisi tidak dihitung sebagai "tidak tercapai" dan tidak ikut angka gabungan.',
-					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di bawah judul grafik. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',
+					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di kanan judul grafik, dan hitungan yang belum lengkap berwarna jingga. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',
 					'Rentang maksimal 60 bulan, dan akhirnya tidak boleh sebelum awal. Bila tidak memenuhi, kartu ringkasan menampilkan "Rentang periode tidak valid" dan tidak meminta data ke server.',
-					'Angka **Cakupan** yang berwarna jingga berarti ringkasan belum mencakup seluruh PLTA.'
+					'**Cakupan** di kanan judul kartu menyebut berapa PLTA yang terangkum; keterangan jingga "belum punya data" berarti ringkasan belum mencakup seluruh PLTA.'
 				]
 			}
 		]
@@ -409,14 +409,14 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 	{
 		id: 'laporan',
 		title: 'Laporan',
-		summary: 'Laporan time series per PLTA dan laporan hidrologi seluruh PLTA, dalam format Excel.',
+		summary: 'Laporan parameter per PLTA dan laporan hidrologi seluruh PLTA, dalam format Excel.',
 		blocks: [
 			{
 				title: 'Membuat laporan',
 				example: 'report-create',
 				access: 'dataTools',
 				steps: [
-					'Buka menu **Laporan**, tab **Laporan Time Series**, dan pilih PLTA di kanan atas.',
+					'Buka menu **Laporan**, tab **Laporan Parameter**, dan pilih PLTA di kanan atas.',
 					'Tekan **Buat Laporan**.',
 					'Pilih **Bulan** dan **Tahun**, lalu centang parameter yang dibutuhkan.',
 					'Tekan **Buat Laporan** pada panel.'
@@ -426,7 +426,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Unduh langsung Excel per jam',
 				steps: [
-					'Di tab **Laporan Time Series**, tekan **Excel per jam** di kanan atas daftar laporan.',
+					'Di tab **Laporan Parameter**, tekan **Excel per jam** di kanan atas daftar laporan.',
 					'Isi **Dari** dan **Sampai**, lalu tekan **Unduh Excel**.'
 				],
 				notes: [

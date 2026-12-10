@@ -24,7 +24,7 @@
 </script>
 
 <div class="flex items-center justify-between gap-2 border-t border-border-subtle pt-2.5">
-	<p class="table-head-cell flex items-center gap-1">
+	<p class="field-label flex items-center gap-1">
 		Cara mengisi
 		<InfoTip label="Cara mengisi template">
 			<ul class="flex list-disc flex-col gap-1 pl-4">

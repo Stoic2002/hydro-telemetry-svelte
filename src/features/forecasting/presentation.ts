@@ -23,12 +23,30 @@ const PARAMETER_NAMES: Record<string, string> = {
 };
 
 /**
+ * Prediksi tanpa model terlatih. Server menamainya dengan nama metodenya
+ * (`seasonal_naive` = mengulang pola hari-hari sebelumnya), dan dulu nama itu
+ * tampil mentah di kepala grafik Forecasting.
+ */
+const BASELINE_MODEL_NAMES: Record<string, string> = {
+	seasonal_naive: 'Tanpa model (pola musiman)',
+	fallback: 'Tanpa model (fallback)'
+};
+
+/** Prediksi berasal dari metode cadangan, bukan model terlatih. */
+export function isBaselineForecastModel(name: string | null | undefined): boolean {
+	return Boolean(name && BASELINE_MODEL_NAMES[name.toLowerCase()]);
+}
+
+/**
  * Nama model untuk dibaca operator. Server memberi nama teknis
  * `plta-<uuid>-<parameter>-h<jam>[-<versi>]`; UUID-nya tidak berarti apa-apa
- * bagi operator. Nama lain (mis. `fallback`) ditampilkan apa adanya.
+ * bagi operator. Nama metode tanpa model diterjemahkan; nama lain yang tidak
+ * dikenali ditampilkan apa adanya.
  */
 export function formatForecastModelName(name: string | null | undefined): string {
 	if (!name) return '';
+	const baseline = BASELINE_MODEL_NAMES[name.toLowerCase()];
+	if (baseline) return baseline;
 	const match = /^plta-[0-9a-f-]{36}-([a-z_]+)-h(\d+)(?:-(.+))?$/i.exec(name);
 	if (!match) return name;
 	const [, parameter, hours, version] = match;

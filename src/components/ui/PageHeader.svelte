@@ -35,7 +35,7 @@
 >
 	<div class="flex min-w-0 flex-col gap-1">
 		{#if eyebrow}
-			<span class="text-[11px] leading-none font-medium text-text-muted">{eyebrow}</span>
+			<span class="text-2xs leading-none font-medium text-text-muted">{eyebrow}</span>
 		{/if}
 		<h1 class="page-title">{title}</h1>
 		<p class="page-description">

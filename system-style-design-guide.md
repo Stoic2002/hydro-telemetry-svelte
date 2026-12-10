@@ -127,6 +127,19 @@ di atasnya. Jangan dibalik.
 Token `status-success`, `status-warning`, dan `status-danger` (tanpa akhiran)
 adalah warna isian terang yang masih dipakai peta dan penanda titik.
 
+### Penanda sumber dan peta
+
+| Token                                    | Nilai                 | Dipakai untuk                                |
+| ---------------------------------------- | --------------------- | -------------------------------------------- |
+| `source-formula` / `source-formula-text` | `#7c3aed` / `#6d28d9` | Penanda Formulasi dan labelnya               |
+| `source-input` / `source-input-text`     | `#d97706` / `#b45309` | Penanda Input/Konstanta dan labelnya         |
+| `zone-hulu-ink` / `zone-hilir-ink`       | `#083344` / `#022c22` | Teks di atas penanda zona terang             |
+| `map-river`                              | `#38bdf8`             | Garis sungai di peta Overview dan legendanya |
+
+Penanda Realtime memakai aksen (`brand-primary-strong`, labelnya
+`brand-primary-pressed`). Palet Tailwind mentah (`violet-600`, `amber-700`, …)
+tidak dipakai di komponen.
+
 ### Zona hidrologi
 
 Warna tetap per zona, dipakai peta bendungan dan penanda sumber data.
@@ -145,6 +158,10 @@ Warna tetap per zona, dipakai peta bendungan dan penanda sumber data.
 | `chart-grid`            | `#e8e8e8`                                                        | Garis bantu                        |
 | `chart-axis`            | `#6e6e6e`                                                        | Label sumbu, garis aktual          |
 | `chart-reference`       | `#9b9b9b`                                                        | Garis rata-rata                    |
+
+Setiap `Axis` memakai `tickMarks={false}`: garis tik 4px di samping angka sumbu
+terbaca sebagai tanda minus ("–300.000" di sumbu kanan). Garis kisi sudah cukup
+sebagai penanda posisi.
 
 LayerChart menerima nilai CSS, jadi warnanya dirujuk sebagai
 `var(--color-chart-series-1)` atau lewat kelas Tailwind `stroke-chart-series-1`.
@@ -195,6 +212,11 @@ Aturan:
   Dipasang global untuk `table` dan `kbd`.
 - Satuan selalu lebih redup daripada angkanya.
 - 83% teks di aplikasi ini `text-xs` atau `text-sm`.
+- Di luar skala Tailwind hanya ada dua ukuran: `text-2xs` (11px — keterangan,
+  tik sumbu, chip kecil) dan `text-compact` (13px — isian, menu, toast).
+  **Jangan menulis `text-[11px]` dan sejenisnya lagi.** Satu-satunya
+  pengecualian: label penanda PLTA di peta (10,5 / 12 px), karena lebarnya
+  diukur kanvas dengan angka yang sama.
 
 ---
 

@@ -40,7 +40,7 @@
 	// `layout.css`. Yang ditambahkan di sini hanya ruang untuk ikon.
 	const SIZE_CLASS = {
 		md: 'h-10',
-		sm: 'h-9 text-[13px]'
+		sm: 'h-9 text-compact'
 	} as const;
 
 	const ICON_PADDING = {

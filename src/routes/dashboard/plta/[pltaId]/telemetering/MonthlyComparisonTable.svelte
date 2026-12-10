@@ -24,7 +24,7 @@
 
 	const sourceClasses: Record<MetricSource, string> = {
 		api: 'text-brand-primary-pressed',
-		formula: 'text-violet-700',
+		formula: 'text-source-formula-text',
 		input: 'text-status-warning-strong',
 		'constant-input': 'text-status-warning-strong',
 		unavailable: 'text-text-muted'
@@ -38,7 +38,14 @@
 		title={cell.source}
 		class={`inline-flex items-center justify-end gap-[7px] ${sourceClasses[cell.sourceType]}`}
 	>
-		<SourceMarker type={cell.sourceType} />
+		<!--
+			Sel kosong tanpa penanda: garis pendek "belum tersedia" di depan N/A
+			terbaca "– N/A" (minus), dan bersanding dengan "—" (tidak berlaku) di
+			kolom sebelahnya dua tanda hubung itu tampak sama padahal artinya beda.
+		-->
+		{#if cell.sourceType !== 'unavailable'}
+			<SourceMarker type={cell.sourceType} />
+		{/if}
 		<span class="sr-only">{cell.source}</span>
 		{#if kind === 'condition' && cell.sourceType !== 'unavailable'}
 			<HydrologyConditionBadge value={cell.value} />

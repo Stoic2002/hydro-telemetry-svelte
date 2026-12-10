@@ -132,7 +132,7 @@
 					placeholder={String(totalDmn)}
 					disabled={isBusy}
 					bind:value={manualDraft}
-					class="field h-7 w-24 text-[13px]"
+					class="field h-7 w-24 text-compact"
 				/>
 				<button
 					type="button"

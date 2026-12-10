@@ -3,7 +3,9 @@
 	import { page } from '$app/state';
 	import { scaleTime } from 'd3-scale';
 	import { Area, Axis, Chart, Highlight, Spline, Svg, Tooltip } from 'layerchart';
-	import IconCalendar from '~icons/ph/calendar-blank';
+	import IconBuilding from '~icons/ph/buildings';
+	import IconCaretDown from '~icons/ph/caret-down';
+	import IconCaretUp from '~icons/ph/caret-up';
 
 	import Badge from '$components/controls/Badge.svelte';
 	import Skeleton from '$components/controls/Skeleton.svelte';
@@ -21,7 +23,8 @@
 		type ForecastParameter,
 		type ForecastPoint,
 		forecastFeasibility,
-		formatForecastModelName
+		formatForecastModelName,
+		isBaselineForecastModel
 	} from '$features/forecasting';
 	import {
 		createPlantCatalogQuery,
@@ -119,7 +122,29 @@
 
 	const series = $derived(forecastQuery.data);
 	const feasibility = $derived(forecastFeasibility(series?.accuracy));
+	/**
+	 * Status kelayakan dinilai server dari jendela pendek (`jendela_hari`, ±3
+	 * hari), sedangkan panel akurasi di dasar halaman merangkum 30 hari. Tanpa
+	 * menyebut jendelanya, "Layak" bersanding dengan "Akurasi 29%" terbaca saling
+	 * bertentangan — apalagi saat yang tersaji prediksi tanpa model.
+	 */
+	const isBaselineSeries = $derived(isBaselineForecastModel(series?.modelName));
 	const points = $derived(series?.points ?? []);
+
+	/**
+	 * Tabel titik prediksi: enam baris pertama, sisanya lewat "Lihat semua".
+	 * Dulu tabelnya bergulir sendiri (tinggi 222 px) sehingga roda mouse
+	 * tersangkut di dalamnya, dan kolom P10/P90 tampil walau server tidak
+	 * pernah mengisinya.
+	 */
+	const POINT_PREVIEW_COUNT = 6;
+	let isPointTableExpanded = $state(false);
+	const visiblePoints = $derived(
+		isPointTableExpanded ? points : points.slice(0, POINT_PREVIEW_COUNT)
+	);
+	const hasQuantiles = $derived(
+		points.some((point) => point.valueP10 !== null || point.valueP90 !== null)
+	);
 	/**
 	 * Titik yang benar-benar berisi prediksi. Statistik dan garis P50 dihitung
 	 * dari sini saja; titik `null` tetap tampil di tabel sebagai "—" supaya
@@ -253,10 +278,13 @@
 <div class="flex flex-1 flex-col gap-6">
 	<PageHeader title="Forecasting" description={`Prediksi otomatis terbaru untuk ${plantName}`}>
 		{#snippet actions()}
-			<span
-				class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border border-border-subtle bg-surface-raised px-3 text-sm font-medium text-text-primary"
-			>
-				<IconCalendar class="size-4 shrink-0 text-text-muted" />
+			<!--
+				Label polos, bukan kotak berbingkai: Forecasting tidak punya pemilih
+				PLTA, dan kotak setinggi tombol (dulu dengan ikon kalender) terbaca
+				bisa diklik.
+			-->
+			<span class="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-text-secondary">
+				<IconBuilding class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
 				{plantName}
 			</span>
 		{/snippet}
@@ -266,7 +294,7 @@
 		class="flex flex-col gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center sm:gap-6"
 	>
 		<div class="flex items-center gap-2.5">
-			<span class="table-head-cell">Parameter</span>
+			<span class="field-label">Parameter</span>
 			<SegmentedControl
 				ariaLabel="Parameter forecasting"
 				value={parameter}
@@ -276,7 +304,7 @@
 		</div>
 		<span class="hidden h-5 w-px bg-border-subtle sm:block"></span>
 		<div class="flex items-center gap-2.5">
-			<span class="table-head-cell">Horizon</span>
+			<span class="field-label">Horizon</span>
 			<SegmentedControl
 				ariaLabel="Horizon forecasting"
 				value={horizon}
@@ -368,7 +396,7 @@
 		>
 			{#each [{ label: 'Prediksi awal', value: firstPoint ? formatNumber(firstPoint.value, 2) : 'N/A', detail: firstPoint ? formatDateTime(firstPoint.time) : 'Belum ada data' }, { label: 'Prediksi maksimum', value: peakPoint ? formatNumber(peakPoint.value, 2) : 'N/A', detail: peakPoint ? formatDateTime(peakPoint.time) : 'Belum ada data' }, { label: 'Prediksi minimum', value: minimumPoint ? formatNumber(minimumPoint.value, 2) : 'N/A', detail: minimumPoint ? formatDateTime(minimumPoint.time) : 'Belum ada data' }, { label: 'Rata-rata', value: average === null ? 'N/A' : formatNumber(average, 2), detail: `${valuedPoints.length} titik · horizon ${horizon} jam` }] as item (item.label)}
 				<div class="p-4">
-					<p class="table-head-cell">{item.label}</p>
+					<p class="stat-label">{item.label}</p>
 					<p class="metric-value mt-1.5 text-xl font-semibold">
 						{item.value}{#if item.value !== 'N/A'}<span class="metric-unit ml-1">{unit}</span>{/if}
 					</p>
@@ -416,19 +444,21 @@
 							<Axis
 								placement="left"
 								rule={false}
+								tickMarks={false}
 								grid={{ class: 'stroke-chart-grid' }}
 								ticks={yAxis.ticks}
 								format={(value: number) => formatNumber(value, yAxis.fractionDigits)}
-								classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 							/>
 							<Axis
 								placement="bottom"
 								rule={false}
+								tickMarks={false}
 								format={(value: Date) =>
 									horizon === 24
 										? formatTimeWIB(value.toISOString())
 										: formatDayMonthWIB(value.toISOString())}
-								classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 							/>
 
 							{#if hasBand}
@@ -509,8 +539,21 @@
 				<div class="mt-2.5 divide-y divide-surface-overlay border-t border-border-subtle text-sm">
 					<div class="flex items-center justify-between gap-4 py-2.5">
 						<span class="text-sm text-text-secondary">Status</span>
-						<Badge tone={feasibility.tone}>{feasibility.label}</Badge>
+						<span class="flex items-center gap-2">
+							{#if series?.accuracy}
+								<span class="text-xs text-text-muted">
+									{series.accuracy.windowDays} hari terakhir
+								</span>
+							{/if}
+							<Badge tone={feasibility.tone}>{feasibility.label}</Badge>
+						</span>
 					</div>
+					{#if isBaselineSeries}
+						<p class="py-2.5 text-xs text-status-warning-strong">
+							Prediksi yang tampil memakai cadangan tanpa model (pola musiman), bukan model
+							terlatih.
+						</p>
+					{/if}
 					<div class="flex items-center justify-between gap-4 py-2.5">
 						<span class="flex items-center gap-1.5 text-sm text-text-secondary">
 							Skill score
@@ -537,34 +580,54 @@
 			</section>
 
 			<section class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-				<div class="max-h-[222px] overflow-auto">
-					<table class="w-full min-w-[480px] border-collapse text-left">
-						<thead class="sticky top-0 z-10 bg-surface-overlay">
+				<div class="overflow-x-auto">
+					<table class="w-full min-w-[360px] border-collapse text-left">
+						<thead class="bg-surface-overlay">
 							<tr>
 								<th class="table-head-cell px-3.5 py-2">Waktu</th>
 								<th class="table-head-cell px-3.5 py-2">P50</th>
-								<th class="table-head-cell px-3.5 py-2">P10</th>
-								<th class="table-head-cell px-3.5 py-2">P90</th>
+								{#if hasQuantiles}
+									<th class="table-head-cell px-3.5 py-2">P10</th>
+									<th class="table-head-cell px-3.5 py-2">P90</th>
+								{/if}
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-surface-overlay">
-							{#each points as point (point.time)}
+							{#each visiblePoints as point (point.time)}
 								<tr class="font-mono text-xs text-text-secondary hover:bg-surface-base/70">
 									<td class="px-3.5 py-2">{formatDateTime(point.time)}</td>
 									<td class="px-3.5 py-2 font-medium text-text-primary">
 										{point.value === null ? '—' : formatNumber(point.value, 2)}
 									</td>
-									<td class="px-3.5 py-2 text-text-muted">
-										{point.valueP10 === null ? '—' : formatNumber(point.valueP10, 2)}
-									</td>
-									<td class="px-3.5 py-2 text-text-muted">
-										{point.valueP90 === null ? '—' : formatNumber(point.valueP90, 2)}
-									</td>
+									{#if hasQuantiles}
+										<td class="px-3.5 py-2 text-text-muted">
+											{point.valueP10 === null ? '—' : formatNumber(point.valueP10, 2)}
+										</td>
+										<td class="px-3.5 py-2 text-text-muted">
+											{point.valueP90 === null ? '—' : formatNumber(point.valueP90, 2)}
+										</td>
+									{/if}
 								</tr>
 							{/each}
 						</tbody>
 					</table>
 				</div>
+				{#if points.length > POINT_PREVIEW_COUNT}
+					<button
+						type="button"
+						onclick={() => (isPointTableExpanded = !isPointTableExpanded)}
+						aria-expanded={isPointTableExpanded}
+						class="flex w-full cursor-pointer items-center gap-1 border-t border-surface-overlay px-3.5 py-2.5 text-left text-xs font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed"
+					>
+						{#if isPointTableExpanded}
+							<IconCaretUp class="size-3.5" aria-hidden="true" />
+							Ringkas
+						{:else}
+							<IconCaretDown class="size-3.5" aria-hidden="true" />
+							Lihat semua ({points.length})
+						{/if}
+					</button>
+				{/if}
 			</section>
 		</div>
 

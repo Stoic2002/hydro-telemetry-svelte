@@ -110,22 +110,25 @@
 					<Axis
 						placement="left"
 						rule={false}
+						tickMarks={false}
 						grid={{ class: 'stroke-chart-grid' }}
 						format={(value: number) => formatNumber(value, 0)}
-						classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+						classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 					/>
 					<Axis
 						placement="right"
 						rule={false}
+						tickMarks={false}
 						ticks={rightTicksInLeftSpace}
 						format={(value: number) =>
 							formatNumber(mapping.toRight(value), rightAxis.fractionDigits)}
-						classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+						classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 					/>
 					<Axis
 						placement="bottom"
 						rule={false}
-						classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+						tickMarks={false}
+						classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 					/>
 
 					{#each series as item (item.key)}
@@ -165,11 +168,11 @@
 						{@const month = hovered as EnergyMonth}
 						<div class="min-w-48">
 							<p class="text-xs font-medium text-text-on-inverse">{month.label}</p>
-							<p class="mt-2 text-[11px] text-text-on-inverse-muted">Bulan ini</p>
+							<p class="mt-2 text-2xs text-text-on-inverse-muted">Bulan ini</p>
 							<dl class="mt-1 flex flex-col gap-1 text-xs">
 								{@render valueRows(month.monthly)}
 							</dl>
-							<p class="mt-2 text-[11px] text-text-on-inverse-muted">
+							<p class="mt-2 text-2xs text-text-on-inverse-muted">
 								Akumulasi Januari s.d. {month.label}
 							</p>
 							<dl class="mt-1 flex flex-col gap-1 text-xs">

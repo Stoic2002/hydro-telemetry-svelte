@@ -89,7 +89,7 @@
 	]}
 	minWidthClass="min-w-[1120px]"
 	{searchInput}
-	searchPlaceholder="Cari kode, nama, atau deskripsi PLTA..."
+	searchPlaceholder="Cari kode atau nama PLTA…"
 	onSearchInputChange={(value) => (searchInput = value)}
 	onSearch={applySearch}
 	onClearSearch={search || searchInput ? clearSearch : undefined}

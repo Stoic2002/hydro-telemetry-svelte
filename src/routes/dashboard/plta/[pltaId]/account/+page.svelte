@@ -178,7 +178,7 @@
 										text="Username dan peran dikelola admin dan tidak bisa diubah dari halaman ini."
 									/>
 								</span>
-								<span class="font-mono text-[12.5px] font-medium text-text-primary">
+								<span class="font-mono text-xs font-medium text-text-primary">
 									@{user.username}
 								</span>
 							</div>

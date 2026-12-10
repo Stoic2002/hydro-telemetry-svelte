@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ErrorState from '$components/ui/ErrorState.svelte';
+	import InfoTip from '$components/ui/InfoTip.svelte';
 	import { createMonthlyHydrologyTotalQuery, getHydrologyErrorMessage } from '$features/hydrology';
 	import MonthlyEnergyChart from '../MonthlyEnergyChart.svelte';
 	import { buildEnergyMonths, latestReportedTotalRow } from '../energy-chart';
@@ -35,9 +36,9 @@
 	const coverage = $derived(
 		latest
 			? [
-					{ label: 'target', count: latest.plantCounts.targetProductionMwh ?? 0 },
-					{ label: 'prediksi', count: latest.plantCounts.predictedProductionMwh ?? 0 },
-					{ label: 'realisasi', count: latest.plantCounts.actualProductionMwh ?? 0 }
+					{ label: 'Target', count: latest.plantCounts.targetProductionMwh ?? 0 },
+					{ label: 'Prediksi', count: latest.plantCounts.predictedProductionMwh ?? 0 },
+					{ label: 'Realisasi', count: latest.plantCounts.actualProductionMwh ?? 0 }
 				]
 			: []
 	);
@@ -50,21 +51,46 @@
 	aria-label={`Energi seluruh PLTA ${summary.year}`}
 	class="rounded-xl border border-border-subtle bg-surface-raised p-4 sm:p-6"
 >
-	<h2 class="card-title">Energi seluruh PLTA {summary.year}</h2>
-	{#if totalQuery.isSuccess}
-		<p class="mt-0.5 text-xs text-text-muted">
-			{#if latest}
-				Jumlah seluruh PLTA. Pada {months[latest.month - 1]?.label}:
-				<span class={isPartial ? 'text-status-warning-strong' : ''}>
-					{coverage
-						.map((item) => `${item.label} dari ${item.count} PLTA`)
-						.join(', ')}{registered !== null ? ` (dari ${registered} PLTA terdaftar)` : ''}.
-				</span>
-			{:else}
-				Belum ada PLTA yang mengisi data {summary.year}.
-			{/if}
-		</p>
-	{/if}
+	<!--
+		Cakupan di kanan judul, sama dengan kartu Ringkasan (10 Des 2026). Dulu
+		satu kalimat jingga panjang di bawah judul ("Jumlah seluruh PLTA. Pada
+		September 2026: target dari 12 PLTA, prediksi dari 12 PLTA, …"); kini
+		hanya hitungan yang belum lengkap yang berwarna.
+	-->
+	<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+		<div>
+			<h2 class="card-title">Energi seluruh PLTA {summary.year}</h2>
+			<p class="mt-0.5 text-xs text-text-muted">Jumlah seluruh PLTA per bulan</p>
+		</div>
+		{#if totalQuery.isSuccess}
+			<p class="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
+				{#if latest}
+					<span>Terisi {months[latest.month - 1]?.label}:</span>
+					{#each coverage as item, index (item.label)}
+						<span>
+							{item.label}
+							<span
+								class={`font-mono tabular-nums ${registered !== null && item.count < registered ? 'font-medium text-status-warning-strong' : 'text-text-primary'}`}
+							>
+								{item.count}</span
+							>{index < coverage.length - 1 ? ' ·' : ''}
+						</span>
+					{/each}
+					{#if registered !== null}
+						<span>dari {registered} PLTA</span>
+					{/if}
+					{#if isPartial}
+						<InfoTip
+							label="Keterangan cakupan grafik energi"
+							text="Grafik menjumlahkan PLTA yang sudah mengisi data. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan."
+						/>
+					{/if}
+				{:else}
+					Belum ada PLTA yang mengisi data {summary.year}.
+				{/if}
+			</p>
+		{/if}
+	</div>
 
 	<div class="mt-3">
 		{#if totalQuery.isLoading}

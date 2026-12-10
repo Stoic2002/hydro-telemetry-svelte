@@ -5,7 +5,6 @@
 	import IconChart from '~icons/ph/chart-bar';
 	import IconDatabase from '~icons/ph/database';
 	import IconFileText from '~icons/ph/file-text';
-	import IconInfo from '~icons/ph/info';
 	import IconLayoutDashboard from '~icons/ph/squares-four';
 	import IconQuestion from '~icons/ph/question';
 	import IconRocket from '~icons/ph/rocket-launch';
@@ -121,7 +120,6 @@
 				/>
 			{:else}
 				{#each visibleChapters as chapter, chapterIndex (chapter.id)}
-					{@const Icon = CHAPTER_ICONS[chapter.id]}
 					{@const link = CHAPTER_LINKS[chapter.id]}
 					<section
 						id={anchorId(chapter.id)}
@@ -129,12 +127,11 @@
 						class={`scroll-mt-6 ${chapterIndex > 0 ? 'mt-8 border-t border-border-subtle pt-8' : ''}`}
 					>
 						<div class="flex flex-wrap items-start justify-between gap-3">
+							<!--
+								Tanpa kotak ikon di judul bab: ikon menu sudah ada di daftar isi,
+								dan mengulangnya di sini hanya hiasan.
+							-->
 							<div class="flex min-w-0 items-start gap-3">
-								<span
-									class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-overlay text-text-muted"
-								>
-									<Icon class="size-[18px]" aria-hidden="true" />
-								</span>
 								<div class="min-w-0">
 									<h2 id={`${anchorId(chapter.id)}-judul`} class="section-title">
 										{chapter.title}
@@ -165,7 +162,7 @@
 												<li class="flex gap-2.5 text-sm leading-relaxed text-text-secondary">
 													<span
 														aria-hidden="true"
-														class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-overlay font-mono text-[11px] font-medium text-text-subtle"
+														class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-overlay font-mono text-2xs font-medium text-text-subtle"
 													>
 														{stepIndex + 1}
 													</span>
@@ -179,10 +176,14 @@
 										<ul class={`flex flex-col gap-2 ${block.steps ? 'mt-3' : 'mt-2.5'}`}>
 											{#each block.notes as note, noteIndex (noteIndex)}
 												<li class="flex gap-2.5 text-sm leading-relaxed text-text-secondary">
-													<IconInfo
-														class="mt-1 size-3.5 shrink-0 text-text-muted"
+													<!--
+														Titik biasa, bukan ikon (i): di seluruh aplikasi (i) berarti
+														"ada tooltip di sini", dan di Panduan ia tidak bisa diklik.
+													-->
+													<span
 														aria-hidden="true"
-													/>
+														class="mt-[9px] size-1 shrink-0 rounded-full bg-text-muted"
+													></span>
 													<span class="min-w-0"><GuideText text={note} /></span>
 												</li>
 											{/each}

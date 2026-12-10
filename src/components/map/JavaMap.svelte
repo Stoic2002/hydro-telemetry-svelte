@@ -337,6 +337,18 @@
 		};
 	});
 
+	/**
+	 * Satu piksel Himawari (±2 km) tergambar belasan piksel layar. Tanpa
+	 * pelunakan, awan tampil sebagai blok-blok bersudut tajam yang menutupi
+	 * penanda dan nama PLTA. Kabur selebar setengah piksel citra membulatkan
+	 * tepinya tanpa menggeser letak awannya.
+	 */
+	const mapId = $props.id();
+	const cloudFilterId = `cloud-soften-${mapId}`;
+	const cloudBlur = $derived(
+		cloudImagery && cloudImageBox ? (cloudImageBox.width / cloudImagery.pixelWidth) * 0.5 : 0
+	);
+
 	const hasError = $derived(mapLayersQuery.isError || plantsQuery.isError);
 
 	function shapePath(
@@ -372,7 +384,7 @@
 {#snippet cloudTierSwatch(sizeClass: string)}
 	<!-- Dari tingkat teringan ke terberat, kiri ke kanan. -->
 	<div
-		class={`flex shrink-0 overflow-hidden rounded-sm opacity-70 ${sizeClass}`}
+		class={`flex shrink-0 overflow-hidden rounded-sm opacity-50 ${sizeClass}`}
 		aria-hidden="true"
 	>
 		{#each [...CLOUD_TIERS].reverse() as tier (tier.tier)}
@@ -431,8 +443,18 @@
 					Sengaja tidak dipotong ke batas Jawa Tengah: awan di atas laut dan
 					provinsi tetangga menunjukkan badai yang sedang mendekat.
 				-->
-					<g aria-label="Citra awan hujan Himawari terbaru" opacity={0.72} pointer-events="none">
+					<!--
+					Opasitas 0,5 (dulu 0,72): pada 0,72 awan oranye/ungu menenggelamkan
+					penanda, nama PLTA, dan batas kabupaten di bawahnya.
+				-->
+					<defs>
+						<filter id={cloudFilterId} x="-5%" y="-5%" width="110%" height="110%">
+							<feGaussianBlur stdDeviation={cloudBlur} />
+						</filter>
+					</defs>
+					<g aria-label="Citra awan hujan Himawari terbaru" opacity={0.5} pointer-events="none">
 						<image
+							filter={`url(#${cloudFilterId})`}
 							href={cloudImagery.imageUrl}
 							x={cloudImageBox.x}
 							y={cloudImageBox.y}
@@ -466,7 +488,7 @@
 					>
 						<path
 							d={path(riverLayers.tributaries) ?? undefined}
-							stroke="#38bdf8"
+							stroke="var(--color-map-river)"
 							stroke-opacity={0.68}
 							stroke-width={0.85}
 							vector-effect="non-scaling-stroke"
@@ -751,7 +773,7 @@
 				aria-label="Arah utara ke atas"
 				class={`pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col items-center sm:bottom-4 sm:left-4 ${bottomOverlay ? 'lg:hidden' : ''}`}
 			>
-				<span class="font-sans text-[11px] leading-none font-semibold text-text-strong">U</span>
+				<span class="font-sans text-2xs leading-none font-semibold text-text-strong">U</span>
 				<svg width="22" height="30" viewBox="0 0 22 30" aria-hidden="true" class="mt-0.5">
 					<path
 						d="M11 1 L19 27 L11 21 L3 27 Z"
@@ -930,7 +952,7 @@
 						<span class="text-xs text-text-secondary">Batas Kab/Kota</span>
 					</div>
 					<div class="flex items-center gap-2">
-						<div class="h-0.5 w-3.5 shrink-0 rounded-full bg-sky-400"></div>
+						<div class="h-0.5 w-3.5 shrink-0 rounded-full bg-map-river"></div>
 						<span class="text-xs text-text-secondary">Jaringan Sungai</span>
 					</div>
 					{#if isCloudLayerVisible}

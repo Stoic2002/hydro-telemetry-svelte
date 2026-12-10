@@ -158,6 +158,21 @@ export interface MetricRow {
 }
 
 /**
+ * Baris yang tampil di tampilan ringkas kartu zona (sebelum "Lihat semua").
+ * Isian rencana yang belum diisi (`input` tanpa nilai) mengalah ke baris lain:
+ * panel Bendungan Soedirman dulu dibuka dengan lima baris Rencana Debit Turbin
+ * yang semuanya N/A. Urutan operator (`urutan`) tetap dipakai — yang berubah
+ * hanya baris mana yang masuk pratinjau, bukan urutan tampilnya. Bila baris
+ * lain tidak cukup, isian kosong tetap mengisi sisa tempat.
+ */
+export function selectCompactRows(rows: readonly MetricRow[], limit: number): Set<MetricRow> {
+	const isEmptyPlan = (row: MetricRow) => row.sourceType === 'input' && !row.hasData;
+	const preferred = rows.filter((row) => !isEmptyPlan(row)).slice(0, limit);
+	const filler = rows.filter(isEmptyPlan).slice(0, Math.max(0, limit - preferred.length));
+	return new Set([...preferred, ...filler]);
+}
+
+/**
  * Metrik yang berubah bila penyebut DMN diganti. Menurut backend hanya SHFL
  * (ketersediaan energi thd MOL ÷ beban penuh) dan beban penuhnya sendiri;
  * ketersediaan energi F4/F5 sengaja tidak terpengaruh.
@@ -740,4 +755,24 @@ export function describeSensorProblem(
 		name: problem.station ? `${label} · ${problem.station}` : label,
 		detail
 	};
+}
+
+/**
+ * Ringkasan satu baris untuk banner sensor bermasalah: nama parameter tanpa
+ * stasiun, digabung bila berulang ("Debit Turbin (6)"), urut kemunculan.
+ * Daftar per sensor bisa delapan baris lebih dan dulu mendorong citra
+ * bendungan serta angka panel ke bawah lipatan layar laptop.
+ */
+export function summarizeSensorProblems(
+	problems: readonly SensorProblem[],
+	labelOf: (parameter: string) => string | undefined
+): string {
+	const counts = new Map<string, number>();
+	for (const problem of problems) {
+		const label = labelOf(problem.parameter) ?? problem.parameter;
+		counts.set(label, (counts.get(label) ?? 0) + 1);
+	}
+	return [...counts]
+		.map(([label, count]) => (count > 1 ? `${label} (${count})` : label))
+		.join(', ');
 }

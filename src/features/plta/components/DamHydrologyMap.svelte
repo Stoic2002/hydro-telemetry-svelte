@@ -55,9 +55,9 @@
 	};
 
 	const MARKER_TEXT_FILL: Record<HydrologyZone, string> = {
-		upstream: 'fill-cyan-950',
+		upstream: 'fill-zone-hulu-ink',
 		dam: 'fill-white',
-		downstream: 'fill-emerald-950'
+		downstream: 'fill-zone-hilir-ink'
 	};
 
 	const frame = $derived(imagery.frame);
@@ -145,7 +145,7 @@
 </script>
 
 <figure
-	class="relative max-h-[480px] min-h-[220px] w-full overflow-hidden bg-[#0f172a]"
+	class="relative max-h-[480px] min-h-[220px] w-full overflow-hidden bg-surface-inverse"
 	style={`aspect-ratio: ${frame.width} / ${frame.height}${
 		figureHeight === null ? '' : `; height: ${figureHeight}px`
 	}`}

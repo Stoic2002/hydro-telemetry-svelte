@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconCaretDown from '~icons/ph/caret-down';
 	import IconDownload from '~icons/ph/download-simple';
 	import IconInfo from '~icons/ph/info';
 
@@ -248,7 +249,7 @@
 					<div class="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-border-subtle">
 						{#each [{ label: 'Baris diproses', value: result.processedRows }, { label: 'Data baru', value: result.created }, { label: 'Data diperbarui', value: result.updated }] as item (item.label)}
 							<div class="bg-surface-raised px-4 py-3">
-								<p class="table-head-cell">{item.label}</p>
+								<p class="stat-label">{item.label}</p>
 								<p class="metric-value mt-1 text-xl font-semibold">{item.value}</p>
 							</div>
 						{/each}
@@ -295,7 +296,7 @@
 		</div>
 
 		<aside class="flex flex-col gap-3.5 rounded-xl bg-surface-overlay p-4">
-			<p class="table-head-cell">Periode</p>
+			<p class="card-title">Template</p>
 
 			<Select
 				label="Bulan"
@@ -320,14 +321,27 @@
 				{templateMutation.isPending ? 'Menyiapkan…' : 'Unduh Template'}
 			</button>
 
-			<div class="border-t border-border-subtle pt-2.5">
-				<p class="table-head-cell">Kolom template</p>
+			<!--
+				Terlipat sejak 10 Des 2026: daftar 13 kolom yang selalu terbuka
+				memanjangkan panel dan jarang dibaca — templatnya sendiri sudah
+				memuat nama kolom di baris 1.
+			-->
+			<details class="group border-t border-border-subtle pt-2.5">
+				<summary
+					class="flex cursor-pointer list-none items-center justify-between gap-2 text-xs font-medium text-text-secondary hover:text-text-primary [&::-webkit-details-marker]:hidden"
+				>
+					Kolom template ({templateColumns.length})
+					<IconCaretDown
+						class="size-3.5 text-text-muted transition-transform group-open:rotate-180"
+						aria-hidden="true"
+					/>
+				</summary>
 				<ul class="mt-1.5 flex flex-col gap-1">
 					{#each templateColumns as column (column.key)}
 						<li class="truncate text-xs text-text-secondary" title={column.key}>{column.label}</li>
 					{/each}
 				</ul>
-			</div>
+			</details>
 
 			<UploadTips
 				tips={[

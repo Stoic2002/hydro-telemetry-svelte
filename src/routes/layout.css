@@ -46,6 +46,17 @@
 	--font-weight-semibold: 600;
 	--font-weight-bold: 700;
 
+	/*
+	 * Dua ukuran di bawah `text-xs` (12px) dan di antara xs–sm. Dulu ditulis
+	 * sebagai nilai sembarang (`text-[11px]` 33 kali, ditambah 10, 10,5, 11,5,
+	 * dan 13 px). Tanpa `--line-height`, sama seperti nilai sembarang: tinggi
+	 * baris mengikuti induk atau kelas `leading-*`.
+	 * Pengecualian: label penanda PLTA di peta tetap 10,5 px karena lebarnya
+	 * diukur kanvas dengan angka yang sama (`JavaMap`, `marker-label-placement`).
+	 */
+	--text-2xs: 0.6875rem; /* 11px — keterangan, tik sumbu, chip kecil */
+	--text-compact: 0.8125rem; /* 13px — isian, menu, toast */
+
 	/* Permukaan — hierarki lewat tingkat terang, bukan bayangan. */
 	--color-surface-base: #f9f9f9;
 	--color-surface-raised: #ffffff;
@@ -106,6 +117,22 @@
 	--color-zone-hulu: #22d3ee;
 	--color-zone-dam: #f59e0b;
 	--color-zone-hilir: #34d399;
+	/* Tinta teks di atas penanda zona yang berwarna terang (peta bendungan). */
+	--color-zone-hulu-ink: #083344;
+	--color-zone-hilir-ink: #022c22;
+
+	/*
+	 * Penanda sumber data (`SourceMarker`). Dulu ditulis sebagai palet Tailwind
+	 * mentah (`violet-600`, `amber-700`) di dua komponen; sekarang satu sumber.
+	 * Realtime memakai aksen (`brand-primary-strong` / `-pressed`).
+	 */
+	--color-source-formula: #7c3aed;
+	--color-source-formula-text: #6d28d9;
+	--color-source-input: #d97706;
+	--color-source-input-text: #b45309;
+
+	/* Garis sungai di peta Overview, dipakai garis dan legendanya. */
+	--color-map-river: #38bdf8;
 
 	/* Seri grafik — urutan warna untuk parameter di Tren & Grafik. */
 	--color-chart-series-1: #0891b2;
@@ -376,6 +403,15 @@
 	}
 
 	/* Nilai telemetri — angka selalu tabular, satuan selalu lebih redup. */
+	/*
+	 * Label di atas angka besar (kartu statistik). Sama dengan header tabel
+	 * tetapi tanpa huruf kapital: `table-head-cell` khusus kepala tabel, dan
+	 * label kapital berjarak di atas angka adalah ciri dashboard templat.
+	 */
+	.stat-label {
+		@apply font-sans text-xs font-medium text-text-muted;
+	}
+
 	.metric-value {
 		@apply font-mono font-medium text-text-primary tabular-nums;
 	}

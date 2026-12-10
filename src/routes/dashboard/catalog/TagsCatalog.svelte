@@ -113,7 +113,7 @@
 	]}
 	minWidthClass={canEdit ? 'min-w-[1060px]' : 'min-w-[960px]'}
 	{searchInput}
-	searchPlaceholder="Cari parameter, stasiun, protokol, atau alamat..."
+	searchPlaceholder="Cari parameter, stasiun, alamat…"
 	onSearchInputChange={(value) => (searchInput = value)}
 	onSearch={applySearch}
 	onClearSearch={search || searchInput ? clearSearch : undefined}

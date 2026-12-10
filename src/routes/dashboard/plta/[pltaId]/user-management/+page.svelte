@@ -262,13 +262,13 @@
 											</span>
 											{#if isSelf}
 												<span
-													class="inline-flex h-[19px] shrink-0 items-center rounded-full bg-surface-overlay px-2 text-[10px] font-semibold tracking-[0.04em] text-text-subtle uppercase"
+													class="inline-flex h-[19px] shrink-0 items-center rounded-full bg-surface-overlay px-2 text-2xs font-semibold tracking-[0.04em] text-text-subtle uppercase"
 												>
 													Akun Anda
 												</span>
 											{/if}
 										</span>
-										<span class="truncate font-mono text-[11.5px] text-text-muted">
+										<span class="truncate font-mono text-2xs text-text-muted">
 											@{user.username}{user.email ? ` · ${user.email}` : ''}
 										</span>
 									</div>
@@ -304,12 +304,16 @@
 											Profil Saya
 										</Button>
 									{:else}
+										<!--
+											Ikon aksi netral; hanya Hapus yang merah. Dulu Edit/Reset cyan
+											dan Cabut sesi jingga — empat warna per baris.
+										-->
 										<button
 											type="button"
 											onclick={() => void openEditSheet(user)}
 											aria-label={`Edit pengguna ${user.username}`}
 											title="Edit pengguna"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-brand-primary-strong transition-colors hover:bg-brand-tint"
+											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-subtle transition-colors hover:bg-surface-overlay hover:text-text-primary"
 										>
 											<IconEdit class="size-3.5" aria-hidden="true" />
 										</button>
@@ -318,7 +322,7 @@
 											onclick={() => (userToResetPassword = user)}
 											aria-label={`Reset password ${user.username}`}
 											title="Reset password (untuk pengguna yang lupa password)"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-brand-primary-strong transition-colors hover:bg-brand-tint"
+											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-subtle transition-colors hover:bg-surface-overlay hover:text-text-primary"
 										>
 											<IconKey class="size-3.5" aria-hidden="true" />
 										</button>
@@ -328,7 +332,7 @@
 											onclick={() => (userToRevoke = user)}
 											aria-label={`Cabut semua sesi ${user.username}`}
 											title="Cabut semua sesi (keluarkan dari semua perangkat)"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-status-warning-strong transition-colors hover:bg-status-warning-soft disabled:cursor-not-allowed disabled:bg-surface-base disabled:text-disabled"
+											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-subtle transition-colors hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed disabled:bg-surface-base disabled:text-disabled"
 										>
 											<IconSignOut class="size-3.5" aria-hidden="true" />
 										</button>

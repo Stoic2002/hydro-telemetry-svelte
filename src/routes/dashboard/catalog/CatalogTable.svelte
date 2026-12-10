@@ -83,7 +83,7 @@
 		ariaLabel={searchPlaceholder}
 		onSubmit={onSearch}
 		onClear={onClearSearch}
-		class="lg:w-72 lg:shrink-0"
+		class="lg:w-80 lg:shrink-0"
 	/>
 
 	{#if filters}

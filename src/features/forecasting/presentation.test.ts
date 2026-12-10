@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { forecastFeasibility, formatForecastModelName } from './presentation';
+import {
+	forecastFeasibility,
+	formatForecastModelName,
+	isBaselineForecastModel
+} from './presentation';
 
 const accuracy = { skill: -62.6, sampleCount: 120, windowDays: 30, isPresentable: false };
 
@@ -27,8 +31,17 @@ describe('nama model', () => {
 		).toBe('Model TMA · 168 jam ke depan · v3');
 	});
 
-	it('nama yang tidak berpola ditampilkan apa adanya', () => {
-		expect(formatForecastModelName('fallback')).toBe('fallback');
+	it('prediksi tanpa model memakai nama ramah, bukan nama metodenya', () => {
+		expect(formatForecastModelName('seasonal_naive')).toBe('Tanpa model (pola musiman)');
+		expect(formatForecastModelName('fallback')).toBe('Tanpa model (fallback)');
+		expect(isBaselineForecastModel('seasonal_naive')).toBe(true);
+		expect(isBaselineForecastModel('plta-727c0a7e-2186-4c40-a995-62c7e4024ed5-inflow-h24')).toBe(
+			false
+		);
+	});
+
+	it('nama yang tidak dikenali ditampilkan apa adanya', () => {
+		expect(formatForecastModelName('lightgbm-eksperimen')).toBe('lightgbm-eksperimen');
 		expect(formatForecastModelName('')).toBe('');
 	});
 });

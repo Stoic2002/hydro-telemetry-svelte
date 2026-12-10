@@ -242,7 +242,7 @@
 					>
 						{#each resultTiles as item (item.label)}
 							<div class="bg-surface-raised px-4 py-3">
-								<p class="table-head-cell">{item.label}</p>
+								<p class="stat-label">{item.label}</p>
 								<p class="metric-value mt-1 text-xl font-semibold">{item.value}</p>
 							</div>
 						{/each}
@@ -289,7 +289,7 @@
 		</div>
 
 		<aside class="flex flex-col gap-3.5 rounded-xl bg-surface-overlay p-4">
-			<p class="table-head-cell">Rentang tanggal</p>
+			<p class="card-title">Template</p>
 
 			<Input
 				type="date"

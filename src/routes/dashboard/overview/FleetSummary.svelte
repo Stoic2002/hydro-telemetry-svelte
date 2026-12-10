@@ -1,7 +1,6 @@
 <script lang="ts">
 	import IconArrowRight from '~icons/ph/arrow-right';
 
-	import Badge from '$components/controls/Badge.svelte';
 	import InfoTip from '$components/ui/InfoTip.svelte';
 	import { ENERGY_UNIT, type MonthlyHydrologyOverview } from '$features/hydrology';
 	import AchievementBadge from '$features/hydrology/components/AchievementBadge.svelte';
@@ -69,22 +68,15 @@
 	 * akumulasinya. `label` hanya kunci; nama yang tampil diambil dari periode
 	 * yang dikirim server (`monthlyAverageLabel`, `accumulatedThrough`).
 	 */
-	const AVERAGE_GROUPS: { label: string; keys: [string, AverageKey][] }[] = [
+	const AVERAGE_COLUMNS = ['Prognosa', 'Target', 'Realisasi'] as const;
+	const AVERAGE_GROUPS: { label: string; keys: AverageKey[] }[] = [
 		{
 			label: 'Bulanan',
-			keys: [
-				['Prognosa', 'predictedProductionMwh'],
-				['Target', 'targetProductionMwh'],
-				['Realisasi', 'actualProductionMwh']
-			]
+			keys: ['predictedProductionMwh', 'targetProductionMwh', 'actualProductionMwh']
 		},
 		{
 			label: 'Akumulasi',
-			keys: [
-				['Prognosa', 'predictedAccumulatedMwh'],
-				['Target', 'targetAccumulatedMwh'],
-				['Realisasi', 'actualAccumulatedMwh']
-			]
+			keys: ['predictedAccumulatedMwh', 'targetAccumulatedMwh', 'actualAccumulatedMwh']
 		}
 	];
 </script>
@@ -93,12 +85,32 @@
 	aria-label={`Ringkasan seluruh PLTA ${summary.periodLabel}`}
 	class="rounded-xl border border-border-subtle bg-surface-raised p-4 sm:p-6"
 >
-	<h2 class="card-title">Ringkasan hidrologi seluruh PLTA</h2>
-	<p class="mt-0.5 text-xs text-text-muted">
-		{overview && overview.rowCount > 0
-			? `Akumulasi s.d. ${summary.accumulatedThrough}`
-			: summary.periodLabel}
-	</p>
+	<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
+		<div>
+			<h2 class="card-title">Ringkasan hidrologi seluruh PLTA</h2>
+			<p class="mt-0.5 text-xs text-text-muted">
+				{overview && overview.rowCount > 0
+					? `Akumulasi s.d. ${summary.accumulatedThrough}`
+					: summary.periodLabel}
+			</p>
+		</div>
+		{#if overview && overview.rowCount > 0}
+			<!-- Cakupan = data, bukan metrik: cukup satu baris di kanan judul. -->
+			<p class="text-xs text-text-muted">
+				Cakupan
+				<span class="metric-value font-medium text-text-primary">
+					{overview.plantCount}{#if registeredPlantCount !== null}/{registeredPlantCount}{/if}
+				</span>
+				PLTA
+				{#if summary.plantsWithoutData > 0}
+					·
+					<span class="text-status-warning-strong">
+						{summary.plantsWithoutData} belum punya data
+					</span>
+				{/if}
+			</p>
+		{/if}
+	</div>
 
 	{#if summary.query.isLoading}
 		<div role="status" class="mt-2 grid grid-cols-2 gap-x-5 gap-y-3 md:grid-cols-4">
@@ -148,126 +160,162 @@
 			{/if}
 		</p>
 	{:else if overview}
-		{@const actual = overview.accumulated.actual}
-		<dl class="mt-2 grid grid-cols-2 gap-x-5 gap-y-3 md:grid-cols-[repeat(5,auto)]">
-			<div title="Total prediksi ÷ total target seluruh PLTA">
-				<dt class="text-[11px] font-medium text-text-muted">Pencapaian seluruh PLTA</dt>
-				<dd class="mt-0.5 flex flex-wrap items-center gap-1.5">
-					<span class="metric-value text-xl font-semibold text-text-strong">
-						{formatPercent(overview.accumulated.aggregatePercent)}
-					</span>
-					{#if summary.fleetAchieved !== null}
-						<AchievementBadge achieved={summary.fleetAchieved} />
-					{/if}
-				</dd>
-				<dd class="mt-0.5 text-[11px] text-text-muted">
-					Prognosa {formatNumber(overview.accumulated.totalPredictedMwh, 0)} dari
-					{formatNumber(overview.accumulated.totalTargetMwh, 0)}
-					{ENERGY_UNIT} target
-				</dd>
-			</div>
-			<div
-				class="md:border-l md:border-border-subtle md:pl-5"
-				title="Total realisasi ÷ total target PLTA yang realisasinya sudah terisi"
-			>
-				<dt class="text-[11px] font-medium text-text-muted">Realisasi seluruh PLTA</dt>
-				<dd class="mt-0.5 flex flex-wrap items-center gap-1.5">
-					<span class="metric-value text-xl font-semibold text-text-strong">
-						{formatPercent(actual.aggregatePercent)}
-					</span>
-					{#if summary.fleetActualAchieved !== null}
-						<AchievementBadge achieved={summary.fleetActualAchieved} />
-					{/if}
-				</dd>
-				<dd class="mt-0.5 text-[11px] text-text-muted">
-					Realisasi {formatNumber(actual.totalActualMwh, 0)} dari
-					{formatNumber(actual.totalTargetMwh, 0)}
-					{ENERGY_UNIT} target
-				</dd>
-			</div>
-			<div class="md:border-l md:border-border-subtle md:pl-5">
-				<dt class="text-[11px] font-medium text-text-muted">Rata-rata antar-PLTA</dt>
-				<dd class="metric-value mt-0.5 text-xl font-semibold text-text-strong">
-					{formatPercent(overview.accumulated.averagePercent.value)}
-				</dd>
-				<dd class="mt-0.5 text-[11px] text-text-muted">
-					Bobot sama · {overview.accumulated.averagePercent.count} data
-				</dd>
-				<dd class="text-[11px] text-text-muted">
-					Realisasi
-					<span class="metric-value text-text-primary"
-						>{formatPercent(actual.averagePercent.value)}</span
-					>
-					· {actual.averagePercent.count} data
-				</dd>
-			</div>
-			<div class="md:border-l md:border-border-subtle md:pl-5">
-				<dt class="text-[11px] font-medium text-text-muted">Status per PLTA</dt>
-				{#each [{ label: 'Prognosa', counts: overview.accumulated }, { label: 'Realisasi', counts: actual }] as row (row.label)}
-					<dd class="mt-1.5 flex flex-wrap items-center gap-1.5">
-						<span class="w-14 text-[11px] text-text-muted">{row.label}</span>
-						<Badge tone="green">{row.counts.achievedCount} tercapai</Badge>
-						<Badge tone="red">{row.counts.notAchievedCount} tidak tercapai</Badge>
-						{#if row.counts.unassessedCount > 0}
-							<span class="text-[11px] text-status-warning-strong">
-								{row.counts.unassessedCount} belum dinilai
-							</span>
-						{/if}
-					</dd>
-				{/each}
-			</div>
-			<div class="md:border-l md:border-border-subtle md:pl-5">
-				<dt class="text-[11px] font-medium text-text-muted">Cakupan</dt>
-				<dd class="metric-value mt-0.5 text-xl font-semibold text-text-strong">
-					{overview.plantCount}{#if registeredPlantCount !== null}<span
-							class="text-sm font-medium text-text-muted">/{registeredPlantCount}</span
-						>{/if}
-					<span class="text-xs font-medium text-text-muted">PLTA</span>
-				</dd>
-				<dd
-					class={`mt-0.5 text-[11px] ${summary.plantsWithoutData > 0 ? 'text-status-warning-strong' : 'text-text-muted'}`}
-				>
-					{summary.plantsWithoutData > 0
-						? `${summary.plantsWithoutData} PLTA belum punya data`
-						: 'Semua PLTA sudah terisi'}
-				</dd>
-			</div>
-		</dl>
-
-		<!-- Kaki kartu: dulu isi kartu "Detail ringkasan" yang terlipat. -->
-		<div class="mt-3 border-t border-surface-overlay pt-2.5">
-			<p class="text-[11px] font-medium text-text-muted">
-				Rata-rata per PLTA <span class="font-normal">({ENERGY_UNIT})</span>
-			</p>
-			<dl class="mt-1 flex flex-wrap gap-x-5 gap-y-1">
-				{#each AVERAGE_GROUPS as group (group.label)}
-					<div class="flex flex-wrap items-baseline gap-x-2.5">
-						<dt class="flex items-center gap-1 text-xs text-text-secondary">
-							{group.label === 'Akumulasi'
-								? `Akumulasi s.d. ${summary.accumulatedThrough}`
-								: summary.monthlyAverageLabel}
-							{#if group.label === 'Akumulasi' && showsAccumulationNote}
-								<!--
-									Server merangkum blok akumulasi dari SATU bulan: yang terakhir
-									berdata. Menjumlahkan akumulasi lintas bulan menghitung bulan yang
-									sama berkali-kali.
-								-->
+		{@const rows = [
+			{
+				label: 'Prognosa',
+				aggregatePercent: overview.accumulated.aggregatePercent,
+				achieved: summary.fleetAchieved,
+				numerator: overview.accumulated.totalPredictedMwh,
+				denominator: overview.accumulated.totalTargetMwh,
+				average: overview.accumulated.averagePercent,
+				counts: overview.accumulated
+			},
+			{
+				label: 'Realisasi',
+				aggregatePercent: overview.accumulated.actual.aggregatePercent,
+				achieved: summary.fleetActualAchieved,
+				numerator: overview.accumulated.actual.totalActualMwh,
+				denominator: overview.accumulated.actual.totalTargetMwh,
+				average: overview.accumulated.actual.averagePercent,
+				counts: overview.accumulated.actual
+			}
+		]}
+		<!--
+			Tabel 2 baris (rombak 10 Des 2026): baris = Prognosa/Realisasi, kolom =
+			metrik. Dulu lima kolom yang masing-masing menyajikan pasangan itu
+			dengan cara berbeda — dua kolom terpisah, baris kecil di bawah angka,
+			dua baris pil hijau/merah — ditambah dua-tiga baris teks 11 px per kolom
+			dan penjelas di atribut `title` yang tidak terlihat.
+		-->
+		<div class="mt-3 overflow-x-auto">
+			<table class="w-full min-w-[640px] border-collapse text-left">
+				<thead>
+					<tr class="border-b border-border-subtle">
+						<th scope="col" class="w-28 py-2 pr-4"><span class="sr-only">Pembanding</span></th>
+						<th scope="col" class="table-head-cell py-2 pr-4">
+							<span class="inline-flex items-center gap-1">
+								Seluruh PLTA
 								<InfoTip
-									label="Keterangan akumulasi"
-									text={`Akumulasi = posisi ${summary.accumulatedThrough}, bukan jumlah seluruh bulan dalam rentang.`}
+									label="Keterangan pencapaian seluruh PLTA"
+									text="Total prognosa (atau realisasi) dibagi total target. Untuk realisasi, penyebutnya hanya target PLTA yang realisasinya sudah diisi. Angka inilah yang dipakai untuk melaporkan kinerja gabungan."
 								/>
-							{/if}
-						</dt>
-						{#each group.keys as [label, key] (key)}
-							{@const average = overview.averages[key]}
-							<dd class="text-xs text-text-muted" title={`${average.count} data`}>
-								{label}
-								<span class="metric-value text-text-primary">{formatNumber(average.value, 0)}</span>
-							</dd>
+							</span>
+						</th>
+						<th scope="col" class="table-head-cell py-2 pr-4">
+							<span class="inline-flex items-center gap-1">
+								Rata-rata antar-PLTA
+								<InfoTip
+									label="Keterangan rata-rata antar-PLTA"
+									text="Rata-rata persentase tiap PLTA dengan bobot sama — PLTA 1 MW dihitung sama dengan PLTA 179 MW. Angka dalam kurung = jumlah data yang ikut dihitung."
+								/>
+							</span>
+						</th>
+						<th scope="col" class="table-head-cell py-2">Status per PLTA</th>
+					</tr>
+				</thead>
+				<tbody class="divide-y divide-surface-overlay">
+					{#each rows as row (row.label)}
+						<tr>
+							<th
+								scope="row"
+								class="py-3 pr-4 align-top text-sm leading-7 font-medium text-text-secondary"
+							>
+								{row.label}
+							</th>
+							<td class="py-3 pr-4 align-top">
+								<span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+									<span class="metric-value text-lg font-semibold text-text-strong">
+										{formatPercent(row.aggregatePercent)}
+									</span>
+									{#if row.achieved !== null}
+										<AchievementBadge achieved={row.achieved} />
+									{/if}
+								</span>
+								<span class="mt-0.5 block text-xs text-text-muted">
+									<span class="font-mono tabular-nums">{formatNumber(row.numerator, 0)}</span> dari
+									<span class="font-mono tabular-nums">{formatNumber(row.denominator, 0)}</span>
+									{ENERGY_UNIT} target
+								</span>
+							</td>
+							<td class="py-3 pr-4 align-top leading-7">
+								<span class="metric-value text-sm text-text-primary">
+									{formatPercent(row.average.value)}
+								</span>
+								<span class="text-xs text-text-muted">({row.average.count})</span>
+							</td>
+							<td class="py-3 align-top text-sm leading-7 text-text-secondary">
+								<span class="font-mono tabular-nums">{row.counts.achievedCount}</span> tercapai ·
+								<span
+									class={row.counts.notAchievedCount > 0
+										? 'font-medium text-status-danger-strong'
+										: ''}
+								>
+									<span class="font-mono tabular-nums">{row.counts.notAchievedCount}</span> tidak tercapai
+								</span>
+								{#if row.counts.unassessedCount > 0}
+									<span class="text-text-muted">
+										· <span class="font-mono tabular-nums">{row.counts.unassessedCount}</span> belum dinilai
+									</span>
+								{/if}
+							</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+
+		<!--
+			Rata-rata per PLTA sebagai tabel mini, bukan deretan label-angka yang
+			menyambung satu baris (dulu terbaca seperti kalimat).
+		-->
+		<div class="mt-4 overflow-x-auto border-t border-border-subtle pt-3">
+			<table class="w-full min-w-[480px] border-collapse text-left text-xs">
+				<thead>
+					<tr>
+						<th scope="col" class="pr-4 pb-1.5 font-medium text-text-muted">
+							Rata-rata per PLTA ({ENERGY_UNIT})
+						</th>
+						{#each AVERAGE_COLUMNS as column (column)}
+							<th scope="col" class="pr-4 pb-1.5 text-right font-medium text-text-muted">
+								{column}
+							</th>
 						{/each}
-					</div>
-				{/each}
-			</dl>
+					</tr>
+				</thead>
+				<tbody>
+					{#each AVERAGE_GROUPS as group (group.label)}
+						<tr>
+							<th scope="row" class="py-1 pr-4 font-normal text-text-secondary">
+								<span class="inline-flex items-center gap-1">
+									{group.label === 'Akumulasi'
+										? `Akumulasi s.d. ${summary.accumulatedThrough}`
+										: summary.monthlyAverageLabel}
+									{#if group.label === 'Akumulasi' && showsAccumulationNote}
+										<!--
+											Server merangkum blok akumulasi dari SATU bulan: yang terakhir
+											berdata. Menjumlahkan akumulasi lintas bulan menghitung bulan yang
+											sama berkali-kali.
+										-->
+										<InfoTip
+											label="Keterangan akumulasi"
+											text={`Akumulasi = posisi ${summary.accumulatedThrough}, bukan jumlah seluruh bulan dalam rentang.`}
+										/>
+									{/if}
+								</span>
+							</th>
+							{#each group.keys as key (key)}
+								{@const average = overview.averages[key]}
+								<td
+									class="metric-value py-1 pr-4 text-right text-text-primary"
+									title={`${average.count} data`}
+								>
+									{formatNumber(average.value, 0)}
+								</td>
+							{/each}
+						</tr>
+					{/each}
+				</tbody>
+			</table>
 		</div>
 	{/if}
 </section>

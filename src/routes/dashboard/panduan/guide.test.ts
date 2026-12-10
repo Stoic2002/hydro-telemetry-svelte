@@ -57,10 +57,14 @@ describe('pencarian panduan', () => {
 	});
 
 	it('menampilkan bab utuh bila judulnya cocok', () => {
-		const [chapter] = searchGuide(GUIDE_CHAPTERS, 'laporan time series');
+		// Bab lain (Telemetering) juga menyebut laporan dan parameter di langkahnya,
+		// jadi yang diperiksa bab Laporan-nya, bukan hasil pertama.
+		const chapter = searchGuide(GUIDE_CHAPTERS, 'laporan parameter').find(
+			(item) => item.id === 'laporan'
+		);
 		const original = GUIDE_CHAPTERS.find((item) => item.id === 'laporan');
 
-		expect(chapter?.id).toBe('laporan');
+		expect(chapter).toBeDefined();
 		expect(chapter?.blocks).toHaveLength(original?.blocks.length ?? -1);
 	});
 

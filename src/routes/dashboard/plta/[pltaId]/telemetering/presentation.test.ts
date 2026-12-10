@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { DashboardMetric, MonthlyHydrology } from '$features/hydrology';
-import type { MonitoringParameterLatest } from '$features/monitoring';
+import type { MonitoringParameterLatest, SensorProblem } from '$features/monitoring';
 import {
 	buildMonthlyComparison,
 	currentWibDate,
 	dashboardMetricRows,
 	describeSensorProblem,
+	summarizeSensorProblems,
+	selectCompactRows,
 	formatReadingAge,
 	freshnessThresholdsFor,
 	HOURLY_SENSOR_FRESHNESS_MINUTES,
@@ -791,5 +793,66 @@ describe('nilai tersimpan untuk Edit data', () => {
 		});
 
 		expect(row.uploadTarget?.current).toBeUndefined();
+	});
+});
+
+describe('summarizeSensorProblems', () => {
+	const labels: Record<string, string> = { total_outflow: 'Debit Turbin', beban: 'Beban' };
+	const labelOf = (key: string) => labels[key];
+	const problem = (parameter: SensorProblem['parameter'], station: string): SensorProblem => ({
+		parameter,
+		station,
+		kind: 'impossible',
+		since: null,
+		value: 0
+	});
+
+	it('menggabung parameter yang berulang dan mempertahankan urutan kemunculan', () => {
+		expect(
+			summarizeSensorProblems(
+				[
+					problem('beban', 'U1'),
+					problem('total_outflow', 'X_PB01_AGC'),
+					problem('total_outflow', 'X_PB02_AGC'),
+					problem('water_level', 'T3')
+				],
+				labelOf
+			)
+		).toBe('Beban, Debit Turbin (2), water_level');
+	});
+});
+
+describe('selectCompactRows', () => {
+	const row = (
+		label: string,
+		sourceType: MetricRow['sourceType'],
+		hasData: boolean
+	): MetricRow => ({
+		label,
+		value: hasData ? '1' : 'N/A',
+		source: '',
+		sourceType,
+		hasData
+	});
+
+	it('isian rencana yang kosong mengalah ke baris lain', () => {
+		const rows = [
+			row('Rencana 1', 'input', false),
+			row('Rencana 2', 'input', false),
+			row('TMA', 'api', true),
+			row('Rencana 3', 'input', true),
+			row('Head', 'formula', false)
+		];
+		const selected = selectCompactRows(rows, 3);
+		expect(rows.filter((item) => selected.has(item)).map((item) => item.label)).toEqual([
+			'TMA',
+			'Rencana 3',
+			'Head'
+		]);
+	});
+
+	it('isian kosong tetap mengisi sisa tempat bila baris lain tidak cukup', () => {
+		const rows = [row('Rencana 1', 'input', false), row('TMA', 'api', true)];
+		expect(selectCompactRows(rows, 5).size).toBe(2);
 	});
 });

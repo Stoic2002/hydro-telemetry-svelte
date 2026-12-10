@@ -130,6 +130,15 @@
 	const comparison = $derived(buildMonthlyComparison(record, monthLabel));
 
 	/**
+	 * Baris gambar yang server nyatakan kosong untuk bulan ini. Dulu tiap slot
+	 * kosong tetap digambar sebagai kotak abu setinggi gambar — empat kotak
+	 * "Gambar belum tersedia" memenuhi separuh halaman saat bulan belum diisi.
+	 */
+	const isImageRowEmpty = (row: (typeof imageRows)[number]) =>
+		!panelQuery.isLoading && row.slots.every((slot) => !record?.images[slot.kind]);
+	const areAllImagesEmpty = $derived(imageRows.every(isImageRowEmpty));
+
+	/**
 	 * Pintasan ke Laporan › Laporan Hidrologi, sudah terisi PLTA dan periode yang
 	 * sedang dibuka (permintaan tim 9 Nov 2026: tautan, bukan unduhan langsung —
 	 * di sana rentang dan cakupan masih bisa diubah sebelum mengunduh).
@@ -284,21 +293,38 @@
 			</div>
 
 			<div class="mt-2.5 flex flex-col gap-3">
-				{#each imageRows as row (row.group)}
+				{#if areAllImagesEmpty}
+					<p
+						class="rounded-xl border border-dashed border-border-subtle px-4 py-6 text-center text-sm text-text-muted"
+					>
+						Belum ada gambar hujan untuk {monthLabel}
+						{year}.
+					</p>
+				{/if}
+				{#each areAllImagesEmpty ? [] : imageRows as row (row.group)}
 					<div>
 						<p class="table-head-cell mb-1.5">{row.group}</p>
-						<div class="grid grid-cols-2 gap-3">
-							{#each row.slots as slot (slot.kind)}
-								<ForecastMapCard
-									title={slot.title}
-									subtitle={`${row.group} · ${monthLabel} ${year}`}
-									imageUrl={slot.url.current}
-									isLoading={panelQuery.isLoading || slot.query.isLoading}
-									isError={slot.query.isError}
-									onRetry={() => void slot.query.refetch()}
-								/>
-							{/each}
-						</div>
+						{#if isImageRowEmpty(row)}
+							<p
+								class="rounded-xl border border-dashed border-border-subtle px-4 py-4 text-center text-sm text-text-muted"
+							>
+								Belum ada gambar {row.group.toLowerCase()} untuk {monthLabel}
+								{year}.
+							</p>
+						{:else}
+							<div class="grid grid-cols-2 gap-3">
+								{#each row.slots as slot (slot.kind)}
+									<ForecastMapCard
+										title={slot.title}
+										subtitle={`${row.group} · ${monthLabel} ${year}`}
+										imageUrl={slot.url.current}
+										isLoading={panelQuery.isLoading || slot.query.isLoading}
+										isError={slot.query.isError}
+										onRetry={() => void slot.query.refetch()}
+									/>
+								{/each}
+							</div>
+						{/if}
 					</div>
 				{/each}
 			</div>

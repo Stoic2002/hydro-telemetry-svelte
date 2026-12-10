@@ -5,7 +5,7 @@
 	import { HYDROLOGY_ZONE_PRESENTATION, type HydrologyZone } from '$features/plta';
 	import type { DailyTelemetryUploadTarget } from '$features/telemetry-upload';
 	import MetricRowItem from './MetricRowItem.svelte';
-	import type { MetricSection } from './presentation';
+	import { selectCompactRows, type MetricSection } from './presentation';
 
 	interface Props {
 		zone: HydrologyZone;
@@ -75,26 +75,25 @@
 	 * bagian memotong lima baris sendiri-sendiri, kartu dengan tiga bagian akan
 	 * menampilkan lima belas baris dan tidak lagi ringkas.
 	 *
+	 * Isian rencana yang masih kosong mengalah ke baris lain (`selectCompactRows`).
+	 *
 	 * Baris sensor yang basi tetap tampil meski di luar lima baris pertama:
 	 * sensor yang berhenti tidak boleh tersembunyi di balik "Lihat semua", dan
 	 * tautan di banner ringkasan harus selalu menemukan barisnya.
 	 */
+	const compactRows = $derived(
+		selectCompactRows(
+			sections.flatMap((section) => section.rows),
+			COMPACT_ROW_LIMIT
+		)
+	);
 	const visibleSections = $derived(
-		sections.map((section, sectionIndex) => {
-			const precedingRowCount = sections
-				.slice(0, sectionIndex)
-				.reduce((total, preceding) => total + preceding.rows.length, 0);
-			const remainingVisibleRows = Math.max(0, COMPACT_ROW_LIMIT - precedingRowCount);
-
-			return {
-				...section,
-				rows: showAllRows
-					? section.rows
-					: section.rows.filter(
-							(row, index) => index < remainingVisibleRows || row.freshness?.level === 'stale'
-						)
-			};
-		})
+		sections.map((section) => ({
+			...section,
+			rows: showAllRows
+				? section.rows
+				: section.rows.filter((row) => compactRows.has(row) || row.freshness?.level === 'stale')
+		}))
 	);
 
 	const isControlAnchored = $derived(

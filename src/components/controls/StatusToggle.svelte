@@ -57,12 +57,17 @@
 		onclick={() => onChange(!isActive)}
 		class={`flex cursor-pointer items-center gap-2 rounded-full border px-2 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
 			isActive
-				? 'border-brand-primary-strong bg-brand-primary-strong text-white'
+				? 'border-status-success-strong/25 bg-status-success-soft text-status-success-strong'
 				: 'border-border-subtle bg-surface-overlay text-text-muted'
 		}`}
 	>
+		<!--
+			Aktif = hijau lembut (status), bukan cyan pekat: di tabel User Management
+			dan Katalog setiap baris punya sakelar, dan isian cyan penuh membuat aksen
+			tersebar di seluruh tabel — melanggar "satu aksen saja".
+		-->
 		<span
-			class={`relative h-[18px] w-[34px] rounded-full ${isActive ? 'bg-surface-raised/35' : 'bg-disabled'}`}
+			class={`relative h-[18px] w-[34px] rounded-full ${isActive ? 'bg-status-success-strong' : 'bg-disabled'}`}
 		>
 			<span
 				class={`absolute top-0.5 left-0.5 size-3.5 rounded-full bg-surface-raised transition-transform ${

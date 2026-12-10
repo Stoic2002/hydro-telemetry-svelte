@@ -104,7 +104,7 @@
 
 <CatalogTable
 	columns={[
-		{ key: 'code', label: 'Kode', class: 'w-32' },
+		{ key: 'code', label: 'Kode', class: 'w-px whitespace-nowrap' },
 		{ key: 'name', label: 'Wilayah Sungai' },
 		{ key: 'description', label: 'Deskripsi', class: 'w-[38%]' },
 		{ key: 'plants', label: 'Jumlah PLTA', class: 'w-36 text-center' },
@@ -112,7 +112,7 @@
 	]}
 	minWidthClass="min-w-[760px]"
 	{searchInput}
-	searchPlaceholder="Cari kode, nama, atau deskripsi wilayah sungai..."
+	searchPlaceholder="Cari kode atau nama…"
 	onSearchInputChange={(value) => (searchInput = value)}
 	onSearch={applySearch}
 	onClearSearch={search || searchInput ? clearSearch : undefined}
@@ -150,7 +150,10 @@
 			<tr
 				class="border-b border-surface-overlay transition-colors last:border-b-0 hover:bg-surface-base/60"
 			>
-				<td class="px-3.5 py-2.5 font-mono text-xs font-medium text-text-secondary tabular-nums">
+				<!-- Kode tidak dipatah: WS-BENGAWAN-SOLO dulu terbelah di tanda hubung. -->
+				<td
+					class="px-3.5 py-2.5 font-mono text-xs font-medium whitespace-nowrap text-text-secondary tabular-nums"
+				>
 					{riverBasin.code}
 				</td>
 				<td class="px-3.5 py-2.5 text-sm font-medium text-text-primary">{riverBasin.name}</td>

@@ -92,10 +92,10 @@
 				<h2 class="card-title">{chart.title}</h2>
 				{#if chart.rightUnit}
 					<p class="mt-0.5 text-xs text-text-muted">
-						Kiri: {chart.leftUnit ?? '—'} · Kanan: {chart.rightUnit}
+						Kiri: {displayUnit(chart.leftUnit) ?? '—'} · Kanan: {displayUnit(chart.rightUnit)}
 					</p>
 				{:else if chart.leftUnit}
-					<p class="mt-0.5 text-xs text-text-muted">{chart.leftUnit}</p>
+					<p class="mt-0.5 text-xs text-text-muted">{displayUnit(chart.leftUnit)}</p>
 				{/if}
 			</div>
 
@@ -163,27 +163,30 @@
 							<Axis
 								placement="left"
 								rule={false}
+								tickMarks={false}
 								grid={{ class: 'stroke-chart-grid' }}
 								ticks={leftAxis.ticks}
 								format={(value: number) => formatNumber(value, leftAxis.fractionDigits)}
-								classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 							/>
 							{#if rightAxis && mapping}
 								<Axis
 									placement="right"
 									rule={false}
+									tickMarks={false}
 									ticks={rightTicksInLeftSpace}
 									format={(value: number) =>
 										formatNumber(mapping.toRight(value), rightAxis.fractionDigits)}
-									classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+									classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 								/>
 							{/if}
 							<Axis
 								placement="bottom"
 								rule={false}
+								tickMarks={false}
 								format={formatTimeTick}
 								ticks={6}
-								classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 							/>
 
 							{#each chart.series as view (view.id)}
@@ -255,7 +258,7 @@
 			<dl class="mt-3 grid grid-cols-3 border-t border-surface-overlay pt-3">
 				{#each [{ label: 'Rata-rata', value: stats.average }, { label: 'Minimum', value: stats.minimum }, { label: 'Maksimum', value: stats.maximum }] as statistic (statistic.label)}
 					<div class="border-surface-overlay px-1 not-first:border-l not-first:pl-3 sm:px-3">
-						<dt class="table-head-cell">{statistic.label}</dt>
+						<dt class="stat-label">{statistic.label}</dt>
 						<dd class="metric-value mt-0.5 text-sm text-text-strong">
 							{formatNumber(statistic.value, 2)}<span class="metric-unit ml-1"
 								>{displayUnit(headline.unit) ?? ''}</span

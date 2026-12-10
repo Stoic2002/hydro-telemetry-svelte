@@ -68,7 +68,7 @@
 >
 	<span
 		aria-hidden="true"
-		class={`mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full font-mono text-[11px] font-semibold ${config.marker}`}
+		class={`mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full font-mono text-2xs font-semibold ${config.marker}`}
 	>
 		{#if icon}{@render icon()}{:else}!{/if}
 	</span>

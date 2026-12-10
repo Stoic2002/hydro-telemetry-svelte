@@ -103,30 +103,42 @@
 	{:else if report}
 		<dl class="grid grid-cols-2 xl:grid-cols-4">
 			<div class="p-4">
-				<dt class="table-head-cell">Akurasi</dt>
+				<dt class="stat-label flex items-center gap-1">
+					Akurasi
+					<InfoTip label="Keterangan akurasi" text="100 dikurangi galat relatif." />
+				</dt>
 				<dd class="metric-value mt-1.5 text-xl font-semibold">
 					{metric(report.accuracyPercent, 1, '%')}
 				</dd>
-				<dd class="mt-1 text-xs text-text-muted">100 − galat relatif</dd>
 			</div>
 			<div class="p-4">
-				<dt class="table-head-cell">Galat rata-rata (MAE)</dt>
+				<dt class="stat-label flex items-center gap-1">
+					Galat rata-rata (MAE)
+					<InfoTip
+						label="Keterangan MAE"
+						text="Selisih rata-rata prediksi dari realisasi, dalam satuan aslinya."
+					/>
+				</dt>
 				<dd class="metric-value mt-1.5 text-xl font-semibold">
 					{metric(report.mae)}{#if report.mae !== null}<span class="metric-unit ml-1">{unit}</span
 						>{/if}
 				</dd>
-				<dd class="mt-1 text-xs text-text-muted">Selisih rata-rata dari realisasi</dd>
 			</div>
 			<div class="p-4">
-				<dt class="table-head-cell">RMSE</dt>
+				<dt class="stat-label flex items-center gap-1">
+					RMSE
+					<InfoTip
+						label="Keterangan RMSE"
+						text="Seperti MAE, tetapi lebih peka pada selisih besar. RMSE yang jauh di atas MAE berarti ada beberapa prediksi yang meleset jauh."
+					/>
+				</dt>
 				<dd class="metric-value mt-1.5 text-xl font-semibold">
 					{metric(report.rmse)}{#if report.rmse !== null}<span class="metric-unit ml-1">{unit}</span
 						>{/if}
 				</dd>
-				<dd class="mt-1 text-xs text-text-muted">Lebih peka pada selisih besar</dd>
 			</div>
 			<div class="p-4">
-				<dt class="table-head-cell">Titik dinilai</dt>
+				<dt class="stat-label">Titik dinilai</dt>
 				<dd class="metric-value mt-1.5 text-xl font-semibold">
 					{formatNumber(report.sampleCount, 0)}
 				</dd>

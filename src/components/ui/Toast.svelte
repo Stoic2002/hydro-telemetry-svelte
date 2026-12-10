@@ -70,7 +70,7 @@
 				<type.icon class={`mt-px size-[18px] shrink-0 ${type.color}`} aria-hidden="true" />
 
 				<div class="min-w-0 flex-1 py-px">
-					<p class="text-[13px] leading-5 font-medium text-white">{toast.message}</p>
+					<p class="text-compact leading-5 font-medium text-white">{toast.message}</p>
 					{#if toast.description}
 						<p class="mt-0.5 text-xs leading-5 text-text-on-inverse-muted">{toast.description}</p>
 					{/if}

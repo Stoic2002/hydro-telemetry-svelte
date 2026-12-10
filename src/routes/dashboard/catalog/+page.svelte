@@ -47,24 +47,26 @@
 </script>
 
 <div class="flex flex-1 flex-col gap-6">
+	<!--
+		Tab di bawah judul, sama dengan Upload dan Laporan. Dulu di kanan judul,
+		tempat yang di halaman lain dipakai pemilih PLTA dan tombol aksi.
+	-->
 	<PageHeader
 		title="Katalog Data"
-		description="Lihat struktur Wilayah Sungai, PLTA, serta tag dan parameter yang tersedia di server."
-	>
-		{#snippet actions()}
-			<Tabs
-				idPrefix="catalog"
-				ariaLabel="Jenis katalog data"
-				activeValue={activeView}
-				onChange={setView}
-				items={[
-					{ value: 'ws' as const, label: 'Wilayah Sungai' },
-					{ value: 'plta' as const, label: 'PLTA' },
-					{ value: 'tags' as const, label: 'Tag & Parameter' }
-				]}
-			/>
-		{/snippet}
-	</PageHeader>
+		description="Struktur Wilayah Sungai, PLTA, serta tag dan parameter yang tercatat"
+	/>
+
+	<Tabs
+		idPrefix="catalog"
+		ariaLabel="Jenis katalog data"
+		activeValue={activeView}
+		onChange={setView}
+		items={[
+			{ value: 'ws' as const, label: 'Wilayah Sungai' },
+			{ value: 'plta' as const, label: 'PLTA' },
+			{ value: 'tags' as const, label: 'Tag & Parameter' }
+		]}
+	/>
 
 	<div
 		id={`catalog-panel-${activeView}`}

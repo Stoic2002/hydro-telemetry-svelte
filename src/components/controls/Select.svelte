@@ -97,7 +97,7 @@
 			aria-invalid={error ? 'true' : undefined}
 			aria-describedby={error || helperText ? messageId : undefined}
 			class={`field relative flex cursor-pointer items-center ${
-				isCompact ? 'h-9 pr-8 text-[13px]' : 'h-10 pr-10'
+				isCompact ? 'h-9 pr-8 text-compact' : 'h-10 pr-10'
 			} ${leadingIcon ? (isCompact ? 'pl-9' : 'pl-10') : ''} ${
 				error ? 'field-invalid' : ''
 			} ${controlClass}`}
@@ -166,7 +166,7 @@
 	{#if error || helperText}
 		<span
 			id={messageId}
-			class={`text-[11.5px] font-medium ${error ? 'text-status-danger-strong' : 'text-text-muted'}`}
+			class={`text-2xs font-medium ${error ? 'text-status-danger-strong' : 'text-text-muted'}`}
 		>
 			{error || helperText}
 		</span>

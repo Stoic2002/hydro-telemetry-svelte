@@ -65,7 +65,7 @@
 				{#if icon}
 					{@render icon()}
 				{:else}
-					<span aria-hidden="true" class="font-mono text-[18px] leading-none font-semibold">!</span>
+					<span aria-hidden="true" class="font-mono text-lg leading-none font-semibold">!</span>
 				{/if}
 			</div>
 

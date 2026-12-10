@@ -54,10 +54,10 @@
 		{@render avatar('size-9')}
 		{#if !collapsed}
 			<div class="flex min-w-0 flex-1 flex-col">
-				<span class="truncate font-sans text-[13px] font-medium text-text-primary">
+				<span class="truncate font-sans text-compact font-medium text-text-primary">
 					{user.name}
 				</span>
-				<span class="truncate font-sans text-[11px] text-text-muted">{user.role}</span>
+				<span class="truncate font-sans text-2xs text-text-muted">{user.role}</span>
 			</div>
 			<IconCaretUpDown class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
 		{/if}

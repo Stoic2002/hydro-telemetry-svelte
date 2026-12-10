@@ -102,6 +102,8 @@ export interface CloudImagery {
 	bounds: GeoBounds;
 	/** Ada awan hujan di atas kotak batas Jawa Tengah. */
 	hasRainClouds: boolean;
+	/** Lebar gambar dalam piksel citra, untuk mengukur besar satu piksel di layar. */
+	pixelWidth: number;
 }
 
 async function fetchTile(url: string, signal: AbortSignal): Promise<Response> {
@@ -165,7 +167,8 @@ async function fetchCloudImagery(baseUrl: string, signal: AbortSignal): Promise<
 		time: timestamp,
 		imageUrl: canvas.toDataURL('image/png'),
 		bounds: grid.bounds,
-		hasRainClouds: rainPixels > 0
+		hasRainClouds: rainPixels > 0,
+		pixelWidth: canvas.width
 	};
 }
 

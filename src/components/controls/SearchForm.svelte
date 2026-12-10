@@ -44,7 +44,7 @@
 			maxlength={100}
 			{placeholder}
 			aria-label={ariaLabel}
-			class="field h-9 pl-9 text-[13px]"
+			class="field h-9 pl-9 text-compact"
 		/>
 	</div>
 	<button type="submit" class="btn btn-ghost btn-sm h-9 shrink-0">Cari</button>
@@ -52,7 +52,7 @@
 		<button
 			type="button"
 			onclick={onClear}
-			class="h-9 shrink-0 cursor-pointer rounded-lg px-2 text-[13px] font-medium text-text-muted transition-colors hover:bg-surface-overlay"
+			class="h-9 shrink-0 cursor-pointer rounded-lg px-2 text-compact font-medium text-text-muted transition-colors hover:bg-surface-overlay"
 		>
 			Bersihkan
 		</button>

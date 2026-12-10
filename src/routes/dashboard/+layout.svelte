@@ -195,10 +195,10 @@
 			>
 				<img src="/logo.png" alt="Logo" class="size-9 shrink-0 rounded-md object-contain" />
 				<div class="flex flex-col whitespace-nowrap">
-					<span class="font-sans text-[15px] leading-tight font-bold text-text-primary">
+					<span class="font-sans text-base leading-tight font-bold text-text-primary">
 						PLTA Monitoring
 					</span>
-					<span class="font-sans text-[11px] leading-normal text-text-muted">Jawa Tengah</span>
+					<span class="font-sans text-2xs leading-normal text-text-muted">Jawa Tengah</span>
 				</div>
 			</div>
 

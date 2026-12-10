@@ -33,7 +33,7 @@
 
 	const ITEM_CLASS =
 		'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-secondary outline-none data-highlighted:bg-surface-overlay data-highlighted:text-text-primary';
-	const HEADING_CLASS = 'px-3 pt-2 pb-1 text-[11px] font-medium text-text-muted';
+	const HEADING_CLASS = 'px-3 pt-2 pb-1 text-2xs font-medium text-text-muted';
 </script>
 
 <DropdownMenu.Root>

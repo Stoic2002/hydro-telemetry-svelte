@@ -142,7 +142,7 @@
 					<div
 						class="border-surface-overlay px-3 py-3 even:border-l sm:px-4 lg:border-l lg:first:border-l-0"
 					>
-						<p class="table-head-cell">{statistic.label}</p>
+						<p class="stat-label">{statistic.label}</p>
 						<p class="mt-1 text-sm font-semibold text-text-strong sm:text-base">
 							{formatNumber(statistic.value, 2)}
 							<span class="ml-1 text-xs font-medium text-text-muted">{unit}</span>
@@ -151,7 +151,7 @@
 				{/each}
 
 				<div class="border-l border-surface-overlay px-3 py-3 sm:px-4">
-					<p class="table-head-cell">Perubahan periode</p>
+					<p class="stat-label">Perubahan periode</p>
 					<p
 						class={`mt-1 flex items-center gap-1 text-sm font-semibold sm:text-base ${changeClass}`}
 					>
@@ -190,17 +190,19 @@
 							<Axis
 								placement="left"
 								rule={false}
+								tickMarks={false}
 								grid={{ class: 'stroke-chart-grid' }}
 								ticks={yAxis.ticks}
 								format={(value: number) => formatNumber(value, yAxis.fractionDigits)}
-								classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 							/>
 							<Axis
 								placement="bottom"
 								rule={false}
+								tickMarks={false}
 								format={formatTimeTick}
 								ticks={6}
-								classes={{ tickLabel: 'fill-chart-axis text-[11px]' }}
+								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 							/>
 
 							{#if chartType === 'bar'}

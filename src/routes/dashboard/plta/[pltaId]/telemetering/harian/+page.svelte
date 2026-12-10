@@ -2,6 +2,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import IconRefresh from '~icons/ph/arrow-clockwise';
+	import IconCaretDown from '~icons/ph/caret-down';
 	import IconClock from '~icons/ph/clock';
 	import IconSliders from '~icons/ph/sliders-horizontal';
 	import IconWarning from '~icons/ph/warning';
@@ -42,6 +43,7 @@
 		currentWibDate,
 		dashboardMetricRows,
 		describeSensorProblem,
+		summarizeSensorProblems,
 		filterMetricRows,
 		parseDailyRowFilter,
 		parseDailyZoneFilter,
@@ -357,6 +359,11 @@
 	const hasCommunicationProblem = $derived(
 		(sensorHealthQuery.data ?? []).some((problem) => problem.kind === 'communication')
 	);
+	const sensorProblemSummary = $derived(
+		summarizeSensorProblems(sensorHealthQuery.data ?? [], (key) => parameterLabels[key])
+	);
+	/** Rincian per sensor terlipat: daftarnya mendorong panel ke bawah lipatan layar. */
+	let isSensorProblemListOpen = $state(false);
 
 	const SENSOR_PROBLEM_DISMISS_KEY = 'hidrologi-harian:sensor-bermasalah-ditutup';
 	const sensorProblemSignature = $derived(
@@ -476,12 +483,30 @@
 			dismissLabel="Tutup peringatan sensor bermasalah"
 		>
 			<span class="flex flex-col gap-1">
-				Angkanya tidak dipakai di panel; baris yang bergantung padanya tampil N/A.
-				<ul class="flex flex-col gap-0.5">
-					{#each sensorProblemViews as view (view.key)}
-						<li><span class="font-medium">{view.name}</span> — {view.detail}</li>
-					{/each}
-				</ul>
+				<span>
+					<span class="font-medium">{sensorProblemSummary}.</span>
+					Angkanya tidak dipakai di panel; baris yang bergantung padanya tampil N/A.
+					<button
+						type="button"
+						aria-expanded={isSensorProblemListOpen}
+						aria-controls="sensor-problem-list"
+						onclick={() => (isSensorProblemListOpen = !isSensorProblemListOpen)}
+						class="ml-1 inline-flex cursor-pointer items-center gap-0.5 font-medium underline underline-offset-2"
+					>
+						{isSensorProblemListOpen ? 'Sembunyikan rincian' : 'Lihat rincian'}
+						<IconCaretDown
+							class={`size-3 transition-transform ${isSensorProblemListOpen ? 'rotate-180' : ''}`}
+							aria-hidden="true"
+						/>
+					</button>
+				</span>
+				{#if isSensorProblemListOpen}
+					<ul id="sensor-problem-list" class="flex flex-col gap-0.5">
+						{#each sensorProblemViews as view (view.key)}
+							<li><span class="font-medium">{view.name}</span> — {view.detail}</li>
+						{/each}
+					</ul>
+				{/if}
 			</span>
 			{#snippet icon()}<IconWarning class="size-3" />{/snippet}
 		</Banner>

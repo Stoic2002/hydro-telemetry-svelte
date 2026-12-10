@@ -43,19 +43,14 @@
 			}
 		}
 	});
+
+	const copyrightYear = new Date().getFullYear();
 </script>
 
 <div
 	class="flex min-h-screen w-full flex-col items-center justify-center overflow-x-hidden bg-surface-base p-6 font-sans"
 >
-	<!-- Kisi latar tipis; murni dekoratif, kontrasnya sengaja hampir tak terlihat. -->
-	<div
-		aria-hidden="true"
-		class="pointer-events-none absolute inset-0 opacity-[0.02]"
-		style="background-image: linear-gradient(#22d3ee 1px, transparent 1px), linear-gradient(90deg, #22d3ee 1px, transparent 1px); background-size: 40px 40px"
-	></div>
-
-	<div class="relative z-10 flex h-fit w-fit flex-col items-center gap-6">
+	<div class="flex h-fit w-fit flex-col items-center gap-6">
 		<div class="flex flex-col items-center gap-3">
 			<div class="flex size-14 shrink-0 items-center justify-center">
 				<img src="/logo.png" alt="Logo PLN Indonesia Power" class="size-14 object-contain" />
@@ -66,8 +61,8 @@
 				>
 					PLTA Monitoring
 				</h1>
-				<p class="text-center font-sans text-[13px] leading-normal text-text-muted">
-					Telemetering · Forecasting · Reporting
+				<p class="text-center font-sans text-compact leading-normal text-text-muted">
+					UBP Mrica · Jawa Tengah
 				</p>
 			</div>
 		</div>
@@ -83,7 +78,7 @@
 					Masuk ke akun Anda
 				</h2>
 				<p class="font-sans text-sm leading-normal text-text-muted">
-					Gunakan kredensial operator yang terdaftar.
+					Masuk dengan username dan password akun Anda.
 				</p>
 			</div>
 
@@ -154,8 +149,11 @@
 			</Button>
 		</form>
 
-		<footer class="mt-4 text-[11px] font-medium tracking-[0.14em] text-text-muted uppercase">
-			PLN Indonesia Power © 2026
-		</footer>
+		<!--
+			Huruf biasa, tahun dari jam perangkat. Dulu huruf kapital berjarak lebar
+			dengan tahun tertulis mati; tagline berbahasa Inggris dan kisi latar
+			beropasitas 2% (praktis tak terlihat) juga dihapus.
+		-->
+		<footer class="mt-4 text-xs text-text-muted">PLN Indonesia Power © {copyrightYear}</footer>
 	</div>
 </div>
