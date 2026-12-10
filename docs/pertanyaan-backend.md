@@ -12,23 +12,23 @@ Swagger staging dan prod 2 Des 2026.
 **Pembaruan 8 Des 2026**: Swagger staging dan prod kini **identik** (hanya
 judulnya berbeda). Status tiap poin ditandai di bawah:
 
-| #     | Status 8 Des 2026 (D3, D7: 10 Des)                                                     |
-| ----- | -------------------------------------------------------------------------------------- |
-| A4    | ✅ Selesai, termasuk status realisasi — FE sudah memakainya                            |
-| A5    | ✅ `GET /hydrology/monthly/total?tahun=` — grafik Energi seluruh PLTA sudah memakainya |
-| B     | ✅ Peran kini tertulis di Swagger; semuanya sama dengan keputusan FE                   |
-| C1    | ✅ Run berisi NaN tidak lagi disimpan; `value` selalu angka                            |
-| C2    | ✅ Schema `LaporanAkurasi` (ditambah `mae_naif`, `skill`)                              |
-| C3    | ✅ `409` terdokumentasi                                                                |
-| C4    | ✅ `nilai tersimpan = mentah × scale + offset`; `upload`/`derived` disimpan apa adanya |
-| C6    | Masih `deprecated`, belum ada tanggal hapus                                            |
-| D1    | ✅ Sudah naik ke prod                                                                  |
-| D2    | ✅ Ya: `status_realisasi_*_vs_target_*` dan `jumlah_realisasi_*` di overview           |
-| D3    | ✅ (10 Des) `label_status` tanpa "!"; FE kini merender teks dan `satuan` dari server   |
-| D4    | ❌ Tetap hanya `PLTA `/`PLTM ` yang dipangkas                                          |
-| D5–D6 | ❌ Belum ada perubahan                                                                 |
-| D7    | ✅ (10 Des) `PATCH /plta/{id}/constants` per kunci, divalidasi; layar FE belum dibuat  |
-| D8–D9 | ❌ Belum ada perubahan                                                                 |
+| #     | Status 8 Des 2026 (D3, D7: 10 Des)                                                        |
+| ----- | ----------------------------------------------------------------------------------------- |
+| A4    | ✅ Selesai, termasuk status realisasi — FE sudah memakainya                               |
+| A5    | ✅ `GET /hydrology/monthly/total?tahun=` — grafik Energi seluruh PLTA sudah memakainya    |
+| B     | ✅ Peran kini tertulis di Swagger; semuanya sama dengan keputusan FE                      |
+| C1    | ✅ Run berisi NaN tidak lagi disimpan; `value` selalu angka                               |
+| C2    | ✅ Schema `LaporanAkurasi` (ditambah `mae_naif`, `skill`)                                 |
+| C3    | ✅ `409` terdokumentasi                                                                   |
+| C4    | ✅ `nilai tersimpan = mentah × scale + offset`; `upload`/`derived` disimpan apa adanya    |
+| C6    | Masih `deprecated`, belum ada tanggal hapus                                               |
+| D1    | ✅ Sudah naik ke prod                                                                     |
+| D2    | ✅ Ya: `status_realisasi_*_vs_target_*` dan `jumlah_realisasi_*` di overview              |
+| D3    | ✅ (10 Des) `label_status` tanpa "!"; FE kini merender teks dan `satuan` dari server      |
+| D4    | ❌ Tetap hanya `PLTA `/`PLTM ` yang dipangkas                                             |
+| D5–D6 | ❌ Belum ada perubahan                                                                    |
+| D7    | ✅ (10 Des) `PATCH /plta/{id}/constants` per kunci, divalidasi; layar FE: sheet Konstanta |
+| D8–D9 | ❌ Belum ada perubahan                                                                    |
 
 ---
 
