@@ -5,23 +5,29 @@ export {
 	createCreateRiverBasinMutation,
 	createCreateTagMutation,
 	createDeleteRiverBasinMutation,
+	createDeleteTagMutation,
 	createPLTAListQuery,
 	createParameterCatalogQuery,
 	createPLTATagsQuery,
 	createPlantCatalogQuery,
 	createRiverBasinsQuery,
+	createUpdatePlantConstantsMutation,
 	createUpdatePlantMutation,
 	createUpdateRiverBasinMutation,
 	createUpdateTagBoundsMutation,
+	createUpdateTagMutation,
+	createProtocolCatalogQuery,
 	ensurePlantCatalog,
 	ensurePlantDetail,
 	pickDefaultPlant
 } from './api/queries';
 export { HYDROLOGY_ZONES, HYDROLOGY_ZONE_PRESENTATION, getDamImagery } from './dam-imagery';
 export {
+	getConstantsSaveErrorMessage,
 	getPLTAErrorMessage,
 	getPLTASaveErrorMessage,
 	getRiverBasinDeleteErrorMessage,
+	getTagDeleteErrorMessage,
 	getTagSaveErrorDetail
 } from './error';
 export { getPlantDisplayName, plantMatchesIdentity } from './presentation';
@@ -39,6 +45,7 @@ export type {
 	ParameterInfo,
 	Plant,
 	PlantChanges,
+	PlantConstantChanges,
 	PlantInput,
 	PlantTag,
 	PlantTagListParams,
@@ -47,7 +54,9 @@ export type {
 	RiverBasinChanges,
 	RiverBasinInput,
 	TagBounds,
+	TagChanges,
 	TagInput,
+	ProtocolInfo,
 	TagInputProtocol,
 	TagPanel
 } from './model';
@@ -75,7 +84,31 @@ export {
 	TAG_PROTOCOL_OPTIONS,
 	emptyTagForm,
 	parseHttpHeaders,
+	parseTagEdit,
 	parseTagForm,
+	tagFormFromTag,
 	tagParameterOptions
 } from './tag-form';
 export type { TagFormField, TagFormValues } from './tag-form';
+export {
+	CONSTANT_GROUPS,
+	CONSTANT_NUMBER_FIELDS,
+	INFLOW_FORMULA_OPTIONS,
+	INFLOW_PROJECTION_OPTIONS,
+	UNIT_LIST_FIELDS,
+	constantChangeLines,
+	constantLabel,
+	constantsFormFromPlant,
+	hasConstantChanges,
+	overriddenConstants,
+	formatConstantValue,
+	newUnitRow,
+	parsePlantConstantsForm
+} from './constants-form';
+export type {
+	ConstantChangeLine,
+	ConstantUnitRowValues,
+	PlantConstantsFormField,
+	PlantConstantsFormValues
+} from './constants-form';
+export { formatTagFieldValue, tagChangeLines, type TagChangeLine } from './tag-history';

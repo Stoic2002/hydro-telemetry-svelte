@@ -9,6 +9,7 @@ import type {
 	RiverBasinChanges,
 	FormulaDictionary,
 	TagFormula,
+	TagChanges,
 	TagFormulaVariable,
 	TagInput
 } from '../model';
@@ -19,6 +20,7 @@ import {
 	apiParameterCatalogSchema,
 	apiPlantSchema,
 	apiPlantTagSchema,
+	apiProtocolInfoListSchema,
 	apiRiverBasinSchema,
 	paginatedPlantTagsSchema,
 	paginatedPlantsSchema,
@@ -74,7 +76,9 @@ function mapPlantTag(tag: ApiPlantTag): PlantTag {
 		enabled: tag.enabled,
 		label: tag.label,
 		minValid: tag.min_valid,
-		maxValid: tag.max_valid
+		maxValid: tag.max_valid,
+		panel: tag.panel,
+		formula: tag.rumus ? mapFormulaDefinition(tag.rumus) : null
 	};
 }
 
@@ -164,6 +168,53 @@ function mapFormulaDictionary(
 		}
 	};
 }
+
+function mapFormulaDefinition(definition: {
+	ekspresi: string;
+	variabel: Record<string, ApiFormulaVariable>;
+}): TagFormula {
+	return {
+		expression: definition.ekspresi,
+		variables: Object.fromEntries(
+			Object.entries(definition.variabel).map(([name, variable]) => [
+				name,
+				mapFormulaVariable(variable)
+			])
+		)
+	};
+}
+
+/**
+ * Badan `PATCH /tags/{id}`. Hanya bidang yang ada di `changes` yang dikirim;
+ * bidang REST ikut dikirim `null` saat tag berpindah dari REST (aturan server),
+ * yang sudah diurus `tagChangesFrom`.
+ */
+function tagChangesBody(changes: TagChanges): Record<string, unknown> {
+	const body: Record<string, unknown> = {};
+	for (const [key, field] of Object.entries(TAG_CHANGE_FIELD) as [keyof TagChanges, string][]) {
+		if (!(key in changes) || changes[key] === undefined) continue;
+		const value = changes[key];
+		body[field] = key === 'formula' && value ? formulaBody(value as TagFormula) : value;
+	}
+	return body;
+}
+
+const TAG_CHANGE_FIELD: Record<keyof TagChanges, string> = {
+	label: 'label',
+	protocol: 'protocol',
+	address: 'address',
+	httpHeaders: 'http_headers',
+	valuePath: 'value_path',
+	timestampPath: 'timestamp_path',
+	scale: 'scale',
+	offset: 'offset',
+	unit: 'unit',
+	minValid: 'min_valid',
+	maxValid: 'max_valid',
+	enabled: 'enabled',
+	panel: 'panel',
+	formula: 'rumus'
+};
 
 /** `TagFormula` → `DefinisiRumus` Swagger. */
 export function formulaBody(formula: TagFormula) {
@@ -376,11 +427,51 @@ export const httpPltaRepository: PLTARepository = {
 		return mapPlantTag(parseResponse(payload, apiPlantTagSchema, endpoint));
 	},
 
+	async updateTag(tagId, changes) {
+		const endpoint = `/api/v1/tags/${encodeURIComponent(tagId)}`;
+		const payload = await apiRequest<unknown>(endpoint, {
+			method: 'PATCH',
+			json: tagChangesBody(changes)
+		});
+
+		return mapPlantTag(parseResponse(payload, apiPlantTagSchema, endpoint));
+	},
+
+	async deleteTag(tagId) {
+		await apiRequest<unknown>(`/api/v1/tags/${encodeURIComponent(tagId)}`, { method: 'DELETE' });
+	},
+
+	async listProtocols() {
+		const endpoint = '/api/v1/protocol';
+		const payload = await apiRequest<unknown>(endpoint, { method: 'GET' });
+
+		return parseResponse(payload, apiProtocolInfoListSchema, endpoint).map((item) => ({
+			key: item.key,
+			label: item.label,
+			description: item.deskripsi,
+			addressFormat: item.format_address,
+			addressExamples: item.contoh_address,
+			effective: item.berlaku,
+			active: item.aktif,
+			envPlaceholders: item.placeholder_env
+		}));
+	},
+
 	async updatePlant(pltaId, changes) {
 		const endpoint = `/api/v1/plta/${encodeURIComponent(pltaId)}`;
 		const payload = await apiRequest<unknown>(endpoint, {
 			method: 'PATCH',
 			json: plantBody(changes)
+		});
+
+		return mapPlant(parseResponse(payload, apiPlantSchema, endpoint));
+	},
+
+	async updatePlantConstants(pltaId, changes) {
+		const endpoint = `/api/v1/plta/${encodeURIComponent(pltaId)}/constants`;
+		const payload = await apiRequest<unknown>(endpoint, {
+			method: 'PATCH',
+			json: changes
 		});
 
 		return mapPlant(parseResponse(payload, apiPlantSchema, endpoint));

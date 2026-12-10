@@ -4,22 +4,28 @@
 	import IconPencil from '~icons/ph/pencil-line';
 	import IconPlus from '~icons/ph/plus';
 	import IconTag from '~icons/ph/tag';
+	import IconTrash from '~icons/ph/trash';
 	import Badge from '$components/controls/Badge.svelte';
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
+	import ConfirmDialog from '$components/ui/ConfirmDialog.svelte';
 	import { authStore, canEditTagBounds, canManagePlants } from '$features/auth';
 	import {
+		createDeleteTagMutation,
 		createPLTATagsQuery,
 		createPlantCatalogQuery,
 		describeTagBounds,
 		getPLTAErrorMessage,
+		getTagDeleteErrorMessage,
 		getPlantDisplayName,
 		type PlantTag,
 		type PlantTagProtocol
 	} from '$features/plta';
 	import TagBoundsSheet from '$features/plta/components/TagBoundsSheet.svelte';
 	import TagFormSheet from '$features/plta/components/TagFormSheet.svelte';
+	import { notificationStore } from '$shared/lib/notification.svelte';
 	import CatalogTable from './CatalogTable.svelte';
+	import TagHistory from './TagHistory.svelte';
 	import { PAGE_LIMIT, TAG_PROTOCOLS } from './model';
 
 	let {
@@ -38,6 +44,31 @@
 	/** Menambah parameter khusus admin (`POST /tags` menolak non-admin dengan 403). */
 	const canAddTag = $derived(canManagePlants(authStore.user));
 	let isTagFormOpen = $state(false);
+	/** Tag yang dibuka di form Ubah parameter (admin); `null` = form tambah. */
+	let tagToEdit = $state<PlantTag | null>(null);
+	let tagToDelete = $state<PlantTag | null>(null);
+	const deleteMutation = createDeleteTagMutation();
+
+	function tagDisplayName(tag: PlantTag) {
+		return [tag.label ?? tag.parameter, tag.station].filter(Boolean).join(' · ');
+	}
+
+	async function confirmDelete() {
+		const target = tagToDelete;
+		if (!target) return;
+		try {
+			await deleteMutation.mutateAsync({ tagId: target.id, pltaId: target.pltaId });
+			// Menghapus baris terakhir di halaman terakhir meninggalkan tabel kosong.
+			if (tags.length === 1 && page > 1) page -= 1;
+			notificationStore.addToast({
+				type: 'success',
+				message: `${tagDisplayName(target)} dihapus dari ${selectedPlantName}`
+			});
+			tagToDelete = null;
+		} catch (error) {
+			notificationStore.addToast({ type: 'error', message: getTagDeleteErrorMessage(error) });
+		}
+	}
 
 	const plantsCatalogQuery = createPlantCatalogQuery();
 	const plants = $derived(plantsCatalogQuery.data ?? []);
@@ -109,7 +140,7 @@
 		{ key: 'calibration', label: 'Kalibrasi', class: 'w-40' },
 		{ key: 'unit', label: 'Satuan', class: 'w-20' },
 		{ key: 'status', label: 'Status', class: 'w-24' },
-		...(canEdit ? [{ key: 'actions', label: 'Aksi', class: 'w-28' }] : [])
+		...(canEdit ? [{ key: 'actions', label: 'Aksi', class: canAddTag ? 'w-36' : 'w-28' }] : [])
 	]}
 	minWidthClass={canEdit ? 'min-w-[1060px]' : 'min-w-[960px]'}
 	{searchInput}
@@ -194,7 +225,10 @@
 			<Button
 				type="button"
 				size="sm"
-				onclick={() => (isTagFormOpen = true)}
+				onclick={() => {
+					tagToEdit = null;
+					isTagFormOpen = true;
+				}}
 				class="whitespace-nowrap"
 			>
 				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
@@ -252,7 +286,41 @@
 						{tag.enabled ? 'Aktif' : 'Nonaktif'}
 					</span>
 				</td>
-				{#if canEdit}
+				{#if canAddTag}
+					<!--
+						Admin: Ubah memuat seluruh konfigurasi, termasuk batas valid, jadi
+						"Atur batas" hanya untuk operator (Swagger 10 Des 2026).
+					-->
+					<td class="px-3.5 py-2.5">
+						<div class="flex items-center gap-1">
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								onclick={() => {
+									tagToEdit = tag;
+									isTagFormOpen = true;
+								}}
+								aria-label={`Ubah ${tagDisplayName(tag)}`}
+								class="whitespace-nowrap text-brand-primary-strong"
+							>
+								{#snippet leftIcon()}<IconPencil class="size-3" />{/snippet}
+								Ubah
+							</Button>
+							<Button
+								type="button"
+								size="sm"
+								variant="ghost"
+								onclick={() => (tagToDelete = tag)}
+								aria-label={`Hapus ${tagDisplayName(tag)}`}
+								title="Hapus"
+								class="text-status-danger-strong"
+							>
+								<IconTrash class="size-3.5" />
+							</Button>
+						</div>
+					</td>
+				{:else if canEdit}
 					<td class="px-3.5 py-2.5">
 						<Button
 							type="button"
@@ -272,6 +340,10 @@
 	{/snippet}
 </CatalogTable>
 
+{#if selectedPlantId}
+	<TagHistory pltaId={selectedPlantId} />
+{/if}
+
 {#if canEdit && editingTag}
 	<TagBoundsSheet isOpen tag={editingTag} onClose={() => (editingTag = null)} />
 {/if}
@@ -281,6 +353,25 @@
 		isOpen={isTagFormOpen}
 		pltaId={selectedPlantId}
 		plantName={selectedPlantName}
-		onClose={() => (isTagFormOpen = false)}
+		tag={tagToEdit}
+		onClose={() => {
+			isTagFormOpen = false;
+			tagToEdit = null;
+		}}
 	/>
+
+	<ConfirmDialog
+		isOpen={tagToDelete !== null}
+		title="Hapus parameter?"
+		confirmLabel="Ya, Hapus"
+		isConfirming={deleteMutation.isPending}
+		onConfirm={() => void confirmDelete()}
+		onClose={() => (tagToDelete = null)}
+	>
+		{#snippet description()}
+			<strong>{tagToDelete ? tagDisplayName(tagToDelete) : ''}</strong> berhenti dibaca dan hilang dari
+			daftar. Riwayat bacaannya tetap tersimpan, dan menambahkannya lagi dengan parameter dan station
+			yang sama melanjutkan riwayat itu. Untuk berhenti sementara, ubah statusnya menjadi Nonaktif.
+		{/snippet}
+	</ConfirmDialog>
 {/if}

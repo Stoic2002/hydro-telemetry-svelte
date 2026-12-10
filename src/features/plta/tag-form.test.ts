@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
+import type { PlantTag, TagFormula } from './model';
 import {
 	emptyTagForm,
 	parseHttpHeaders,
+	parseTagEdit,
 	parseTagForm,
+	tagFormFromTag,
 	tagParameterOptions,
-	TAG_PROTOCOL_OPTIONS
+	TAG_PROTOCOL_OPTIONS,
+	type TagFormValues
 } from './tag-form';
 
 const PLTA_ID = '11111111-1111-4111-8111-111111111111';
@@ -211,6 +215,108 @@ describe('formulasi rumus kustom', () => {
 		expect(parseTagForm(PLTA_ID, rumus())).toMatchObject({
 			ok: false,
 			errors: { formula: 'Lengkapi rumus.' }
+		});
+	});
+});
+
+describe('form Ubah parameter (PATCH /tags, Swagger 10 Des 2026)', () => {
+	const REST_TAG: PlantTag = {
+		id: 'tag-1',
+		pltaId: PLTA_ID,
+		parameter: 'water_level',
+		station: 'AWLR-MERAWU',
+		protocol: 'rest',
+		address: 'https://contoh.example/api/awlr',
+		httpHeaders: { Authorization: 'Bearer ${DATATIRTA_TOKEN}' },
+		valuePath: 'data.tma',
+		timestampPath: null,
+		scale: 1,
+		offset: 0,
+		unit: 'm',
+		enabled: true,
+		label: 'Sungai Merawu',
+		minValid: null,
+		maxValid: null,
+		panel: null,
+		formula: null
+	};
+
+	function edit(tag: PlantTag, patch: Partial<TagFormValues>, options = {}) {
+		const initial = tagFormFromTag(tag);
+		return parseTagEdit(tag, initial, { ...initial, ...patch }, options);
+	}
+
+	it('tanpa perubahan = tidak ada yang dikirim, dan identitas tidak pernah dikirim', () => {
+		expect(edit(REST_TAG, {})).toStrictEqual({ ok: true, input: {} });
+		expect(edit(REST_TAG, { station: 'LAIN', parameter: 'inflow' })).toStrictEqual({
+			ok: true,
+			input: {}
+		});
+	});
+
+	it('hanya bidang yang berubah', () => {
+		expect(edit(REST_TAG, { label: 'Merawu', enabled: false, panel: 'hulu' })).toStrictEqual({
+			ok: true,
+			input: { label: 'Merawu', enabled: false, panel: 'hulu' }
+		});
+	});
+
+	it('pindah dari REST mengirim bidang REST null', () => {
+		expect(
+			edit(REST_TAG, {
+				protocol: 'sql',
+				address: 'SELECT debit FROM kks_sensor_tide WHERE id_sensor_tide = 2'
+			})
+		).toStrictEqual({
+			ok: true,
+			input: {
+				protocol: 'sql',
+				address: 'SELECT debit FROM kks_sensor_tide WHERE id_sensor_tide = 2',
+				httpHeaders: null,
+				valuePath: null,
+				timestampPath: null
+			}
+		});
+	});
+
+	it('galat bidang yang tidak disentuh tidak menahan Simpan', () => {
+		const oldTag = { ...REST_TAG, protocol: 'opcua' as const, address: 'PLTA001.inflow' };
+		expect(edit(oldTag, { enabled: false })).toStrictEqual({
+			ok: true,
+			input: { enabled: false }
+		});
+		const touched = edit(oldTag, { address: 'masih salah' });
+		expect(!touched.ok && touched.errors.address).toBe('Node ID diawali ns=.');
+	});
+
+	it('rumus dikirim hanya bila berubah, tanpa peduli urutan variabel', () => {
+		const formula: TagFormula = {
+			expression: 'a + b',
+			variables: {
+				a: { kind: 'constant', constant: 'swc' },
+				b: { kind: 'series', parameter: 'inflow', station: '', take: 'terbaru', fallback: null }
+			}
+		};
+		const rumus: PlantTag = {
+			...REST_TAG,
+			protocol: 'derived',
+			parameter: 'rumus',
+			station: 'EFISIENSI',
+			address: 'rumus',
+			httpHeaders: {},
+			valuePath: null,
+			formula
+		};
+		const reordered: TagFormula = {
+			expression: 'a + b',
+			variables: { b: formula.variables.b, a: formula.variables.a }
+		};
+		expect(edit(rumus, {}, { formula: reordered })).toStrictEqual({ ok: true, input: {} });
+
+		const next = { ...formula, expression: 'a * b' };
+		expect(edit(rumus, {}, { formula: next })).toStrictEqual({
+			ok: true,
+			input: { formula: next }
 		});
 	});
 });

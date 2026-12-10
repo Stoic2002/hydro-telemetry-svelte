@@ -6,13 +6,16 @@ import type {
 	ParameterInfo,
 	Plant,
 	PlantChanges,
+	PlantConstantChanges,
 	PlantInput,
 	PlantTag,
 	PlantTagListParams,
 	RiverBasin,
 	RiverBasinChanges,
 	RiverBasinInput,
+	ProtocolInfo,
 	TagBounds,
+	TagChanges,
 	TagFormula,
 	TagInput
 } from '../model';
@@ -42,10 +45,29 @@ export interface PLTARepository {
 	/** Hanya bidang yang dikirim yang berubah; `constants` tidak pernah disentuh. */
 	updatePlant(pltaId: string, changes: PlantChanges): Promise<Plant>;
 	/**
+	 * Khusus admin. Hanya kunci yang dikirim yang berubah; `null` menghapusnya.
+	 * Respons = PLTA dengan konstanta DASAR (sebelum ditimpa unggahan `const_*`).
+	 * `409` bila konstanta yang tertimpa unggahan tidak dapat dicatat, `422`
+	 * bila kunci atau nilainya tidak sah.
+	 */
+	updatePlantConstants(pltaId: string, changes: PlantConstantChanges): Promise<Plant>;
+	/**
 	 * Khusus admin. `409` bila (PLTA, parameter, station) sudah terdaftar,
 	 * `400` bila konfigurasinya tak sah (`detail.masalah[]`).
 	 */
 	createTag(input: TagInput): Promise<PlantTag>;
+	/**
+	 * Khusus admin. Hanya bidang yang dikirim yang berubah; identitas tag tidak
+	 * bisa diubah. `400` membawa `detail.masalah[]` seperti `createTag`.
+	 */
+	updateTag(tagId: string, changes: TagChanges): Promise<PlantTag>;
+	/**
+	 * Khusus admin. Menghapus konfigurasinya saja; riwayat bacaan tetap. `409`
+	 * bila deretnya masih dibaca rumus kustom (pesannya menyebut kode rumus).
+	 */
+	deleteTag(tagId: string): Promise<void>;
+	/** Katalog protokol beserta aturan isian dan status kliennya di server. */
+	listProtocols(): Promise<ProtocolInfo[]>;
 	/** Bahan pembangun rumus kustom; statis per rilis server. */
 	getFormulaDictionary(): Promise<FormulaDictionary>;
 	/**

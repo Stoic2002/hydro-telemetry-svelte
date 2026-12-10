@@ -9,14 +9,18 @@ import type {
 	ListParams,
 	Plant,
 	PlantChanges,
+	PlantConstantChanges,
 	PlantInput,
 	PlantTagListParams,
 	RiverBasinChanges,
 	RiverBasinInput,
 	TagBounds,
+	TagChanges,
 	TagFormula,
 	TagInput
 } from '../model';
+import { invalidateUploadAudit } from '../../audit/api/queries';
+import { hydrologyQueryKeys } from '../../hydrology/api/queries';
 import { pltaRepository } from './repository';
 
 /**
@@ -81,6 +85,7 @@ export const pltaQueryKeys = {
 	riverBasinList: (params: ListParams) => [...pltaQueryKeys.riverBasins(), 'list', params] as const,
 	parameters: () => [...pltaQueryKeys.all, 'parameters'] as const,
 	formulaDictionary: () => [...pltaQueryKeys.all, 'formula-dictionary'] as const,
+	protocols: () => [...pltaQueryKeys.all, 'protocols'] as const,
 	lists: () => [...pltaQueryKeys.all, 'list'] as const,
 	list: (params: ListParams) => [...pltaQueryKeys.lists(), params] as const,
 	catalog: () => [...pltaQueryKeys.lists(), 'catalog'] as const,
@@ -263,6 +268,27 @@ export function createUpdatePlantMutation() {
 }
 
 /**
+ * Konstanta ikut menentukan panel Hidrologi Harian (batas TMA, SHFL, inflow,
+ * estimasi limpas) dan tercatat di riwayat audit, jadi keduanya disegarkan
+ * bersama cache PLTA.
+ */
+export function createUpdatePlantConstantsMutation() {
+	const queryClient = useQueryClient();
+
+	return createMutation(() => ({
+		mutationFn: ({ pltaId, changes }: { pltaId: string; changes: PlantConstantChanges }) =>
+			pltaRepository.updatePlantConstants(pltaId, changes),
+		onSuccess: async () => {
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: pltaQueryKeys.all }),
+				queryClient.invalidateQueries({ queryKey: hydrologyQueryKeys.all }),
+				invalidateUploadAudit(queryClient)
+			]);
+		}
+	}));
+}
+
+/**
  * Tag baru langsung tampil di katalog PLTA itu. Halaman lain (tren, input data
  * harian) membaca daftarnya dari server saat dibuka berikutnya.
  */
@@ -274,6 +300,50 @@ export function createCreateTagMutation() {
 		onSuccess: async (tag) => {
 			await queryClient.invalidateQueries({ queryKey: pltaQueryKeys.detail(tag.pltaId) });
 		}
+	}));
+}
+
+/**
+ * Mengubah atau menghapus tag menyegarkan daftar tag PLTA itu dan riwayat
+ * audit (`jenis=tag`). Panel harian dan tren membaca daftar tag dari server
+ * saat dibuka berikutnya, sama dengan tag baru.
+ */
+export function createUpdateTagMutation() {
+	const queryClient = useQueryClient();
+
+	return createMutation(() => ({
+		mutationFn: ({ tagId, changes }: { tagId: string; changes: TagChanges }) =>
+			pltaRepository.updateTag(tagId, changes),
+		onSuccess: async (tag) => {
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: pltaQueryKeys.detail(tag.pltaId) }),
+				invalidateUploadAudit(queryClient)
+			]);
+		}
+	}));
+}
+
+export function createDeleteTagMutation() {
+	const queryClient = useQueryClient();
+
+	return createMutation(() => ({
+		mutationFn: ({ tagId }: { tagId: string; pltaId: string }) => pltaRepository.deleteTag(tagId),
+		onSuccess: async (_result, { pltaId }) => {
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: pltaQueryKeys.detail(pltaId) }),
+				invalidateUploadAudit(queryClient)
+			]);
+		}
+	}));
+}
+
+/** Berubah hanya saat rilis atau konfigurasi server berubah. */
+export function createProtocolCatalogQuery(enabled: () => boolean) {
+	return createQuery(() => ({
+		queryKey: pltaQueryKeys.protocols(),
+		queryFn: () => pltaRepository.listProtocols(),
+		enabled: enabled(),
+		staleTime: CATALOG_STALE_TIME
 	}));
 }
 

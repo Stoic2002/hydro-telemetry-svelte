@@ -461,3 +461,99 @@ describe('hapus Wilayah Sungai', () => {
 		});
 	});
 });
+
+describe('konstanta PLTA (Swagger 10 Des 2026)', () => {
+	it('mengirim hanya kunci yang berubah ke PATCH /constants', async () => {
+		apiRequestMock.mockResolvedValueOnce(plant({ constants: { tma_limpas: 231.1, swc: 4.3 } }));
+
+		const result = await httpPltaRepository.updatePlantConstants(PLTA_ID, {
+			swc: 4.3,
+			tma_hilir_maks: null
+		});
+
+		const [endpoint, options] = apiRequestMock.mock.calls[0];
+		expect(endpoint).toBe(`/api/v1/plta/${PLTA_ID}/constants`);
+		expect(options?.method).toBe('PATCH');
+		expect(options?.json).toStrictEqual({ swc: 4.3, tma_hilir_maks: null });
+		expect(result.constants).toStrictEqual({ tma_limpas: 231.1, swc: 4.3 });
+	});
+});
+
+describe('ubah dan hapus tag (Swagger 10 Des 2026)', () => {
+	it('PATCH hanya membawa bidang yang dikirim, dengan nama Swagger', async () => {
+		apiRequestMock.mockResolvedValueOnce(
+			tag({ protocol: 'sql', address: 'SELECT 1', panel: 'hulu' })
+		);
+
+		const result = await httpPltaRepository.updateTag(TAG_ID, {
+			protocol: 'sql',
+			address: 'SELECT 1',
+			httpHeaders: null,
+			minValid: null
+		});
+
+		const [endpoint, options] = apiRequestMock.mock.calls[0];
+		expect(endpoint).toBe(`/api/v1/tags/${TAG_ID}`);
+		expect(options?.method).toBe('PATCH');
+		expect(options?.json).toStrictEqual({
+			protocol: 'sql',
+			address: 'SELECT 1',
+			http_headers: null,
+			min_valid: null
+		});
+		expect(result).toMatchObject({ protocol: 'sql', panel: 'hulu', formula: null });
+	});
+
+	it('memetakan rumus tag kustom', async () => {
+		apiRequestMock.mockResolvedValue({
+			items: [
+				tag({
+					protocol: 'derived',
+					parameter: 'rumus',
+					address: 'rumus',
+					rumus: { ekspresi: 'a * 2', variabel: { a: { konstanta: 'swc' } } }
+				})
+			],
+			total: 1,
+			page: 1,
+			limit: 20,
+			pages: 1
+		});
+
+		const page = await httpPltaRepository.listTags(PLTA_ID, { page: 1, limit: 20 });
+
+		expect(page.items[0].formula).toStrictEqual({
+			expression: 'a * 2',
+			variables: { a: { kind: 'constant', constant: 'swc' } }
+		});
+	});
+
+	it('DELETE ke tag yang dimaksud', async () => {
+		apiRequestMock.mockResolvedValue(undefined);
+
+		await httpPltaRepository.deleteTag(TAG_ID);
+
+		expect(apiRequestMock).toHaveBeenCalledWith(`/api/v1/tags/${TAG_ID}`, { method: 'DELETE' });
+	});
+
+	it('memetakan katalog protokol', async () => {
+		apiRequestMock.mockResolvedValue([
+			{
+				key: 'modbus',
+				label: 'Modbus TCP',
+				deskripsi: 'Dibaca tiap siklus poll.',
+				format_address: '<register>',
+				contoh_address: ['100'],
+				bidang_khusus: [],
+				cara_masuk: 'poll',
+				berlaku: 'siklus poll berikutnya',
+				aktif: false,
+				placeholder_env: []
+			}
+		]);
+
+		const [protocol] = await httpPltaRepository.listProtocols();
+
+		expect(protocol).toMatchObject({ key: 'modbus', active: false, addressExamples: ['100'] });
+	});
+});

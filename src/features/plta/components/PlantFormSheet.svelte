@@ -34,9 +34,9 @@
 	/**
 	 * Tambah atau ubah PLTA (khusus admin): identitas, Wilayah Sungai, lokasi,
 	 * kapasitas, status, dan rasio beban → outflow. Konstanta (batas TMA, SWC,
-	 * formula inflow) sengaja TIDAK di sini: server menimpa `constants` utuh, dan
-	 * daftar kuncinya belum dipastikan ke backend. Sheet ini tidak pernah
-	 * mengirimnya, jadi konstanta yang ada tetap utuh. Server tidak menyediakan
+	 * formula inflow) sengaja TIDAK di sini: `PATCH /plta` menimpa `constants`
+	 * utuh, jadi sheet ini tidak pernah mengirimnya. Konstanta diatur lewat
+	 * `PlantConstantsSheet` (`PATCH /plta/{id}/constants`, per kunci). Server tidak menyediakan
 	 * hapus PLTA; menonaktifkan memakai status.
 	 */
 	const createMutation = createCreatePlantMutation();

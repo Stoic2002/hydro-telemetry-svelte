@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconPencil from '~icons/ph/pencil-simple';
+	import IconSliders from '~icons/ph/sliders-horizontal';
 	import IconPlus from '~icons/ph/plus';
 	import Button from '$components/controls/Button.svelte';
 	import { authStore, canManagePlants } from '$features/auth';
@@ -11,6 +12,7 @@
 	} from '$features/plta';
 	import PlantFormSheet from '$features/plta/components/PlantFormSheet.svelte';
 	import CatalogTable from './CatalogTable.svelte';
+	import PlantConstantsSheet from './PlantConstantsSheet.svelte';
 	import { PAGE_LIMIT, RIVER_BASIN_LOOKUP_LIMIT, formatCoordinate } from './model';
 
 	let { onOpenTags }: { onOpenTags: (pltaId: string) => void } = $props();
@@ -22,6 +24,14 @@
 	function openForm(plant: Plant | null) {
 		editingPlant = plant;
 		isFormOpen = true;
+	}
+
+	let isConstantsOpen = $state(false);
+	let constantsPlant = $state<Plant | null>(null);
+
+	function openConstants(plant: Plant) {
+		constantsPlant = plant;
+		isConstantsOpen = true;
 	}
 
 	let page = $state(1);
@@ -85,7 +95,7 @@
 		{ key: 'capacity', label: 'Kapasitas', class: 'w-32' },
 		{ key: 'coordinates', label: 'Koordinat', class: 'min-w-52' },
 		{ key: 'status', label: 'Status', class: 'w-28' },
-		{ key: 'action', label: 'Aksi', class: canManage ? 'w-56' : 'w-36' }
+		{ key: 'action', label: 'Aksi', class: canManage ? 'w-80' : 'w-36' }
 	]}
 	minWidthClass="min-w-[1120px]"
 	{searchInput}
@@ -169,6 +179,15 @@
 								<IconPencil class="size-3.5" aria-hidden="true" />
 								Ubah
 							</button>
+							<button
+								type="button"
+								onclick={() => openConstants(plant)}
+								aria-label={`Konstanta PLTA ${plant.name}`}
+								class="btn btn-ghost btn-sm"
+							>
+								<IconSliders class="size-3.5" aria-hidden="true" />
+								Konstanta
+							</button>
 						{/if}
 					</div>
 				</td>
@@ -183,5 +202,10 @@
 		plant={editingPlant}
 		riverBasins={riverBasinsQuery.data?.items ?? []}
 		onClose={() => (isFormOpen = false)}
+	/>
+	<PlantConstantsSheet
+		isOpen={isConstantsOpen}
+		plant={constantsPlant}
+		onClose={() => (isConstantsOpen = false)}
 	/>
 {/if}

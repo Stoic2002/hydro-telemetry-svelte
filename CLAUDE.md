@@ -336,10 +336,20 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   (`parsePlantEdit`/`parseRiverBasinEdit`): sebagian PLTA tersimpan dengan
   data yang tak lolos aturan form (mis. lintang tanpa bujur), dan dulu tombol
   Simpan mati tanpa pesan saat hanya mengubah status (laporan tim 27 Okt 2026).
-  **`constants` tidak pernah dikirim**: server menimpanya utuh. Konstanta angka
-  diisi lewat `const_*`; kunci teks dan struktur (`inflow_formula`,
-  `inflow_projection_source`, `dmn_units`, `swc_units`) hanya lewat `PATCH /plta`
-  dan belum ada layarnya. **Tambah parameter** (27 Okt 2026, rapat tim: hanya
+  **`constants` tidak pernah dikirim lewat `PATCH /plta`**: server menimpanya
+  utuh. **Sejak 10 Des 2026 konstanta diatur lewat tombol Konstanta** per baris
+  PLTA (khusus admin, `PlantConstantsSheet` di `routes/dashboard/catalog`,
+  `PATCH /plta/{id}/constants`): server mengubah per kunci, `null` menghapus,
+  kunci di luar `KonstantaUbah` ditolak `422`. Logika murni di
+  `features/plta/constants-form.ts` — hanya kunci yang diubah yang dikirim dan
+  divalidasi; `swc_units`/`dmn_units` dikirim utuh, terurut nomor unit. Yang
+  tampil nilai DASAR dari `GET /plta`; `const_*` yang diunggah menimpanya di
+  panel, dan menyimpan kunci itu di sheet dicatat server sebagai unggahan
+  terbaru (kedua jalan berakhir sama). Riwayatnya (`audit jenis=konstanta`,
+  `rincian.sebelum/sesudah`) tampil ringkas di dasar sheet (`ConstantHistory`),
+  bukan `UploadHistoryPanel` yang selebar 680 px. Kunci angka yang
+  ditimpa `const_*` diberi keterangan **Berlaku** dari `plta.constants` di
+  `GET /dashboard/plta/{id}/daily` (`overriddenConstants`). **Tambah parameter** (27 Okt 2026, rapat tim: hanya
   yang bukan formulasi) ada di tab Tag & Parameter, khusus admin:
   `TagFormSheet`, `POST /tags`, validasi murni di `features/plta/tag-form.ts`.
   **Protokol Formulasi (`derived`) ditawarkan sejak 9 Nov 2026** (dulu server
@@ -356,8 +366,18 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   `GET /parameter` (`tagParameterOptions`), dengan kuncinya di samping; satuan
   terisi otomatis selama belum diisi tangan. Parameter yang belum dikenal FE dilewati di data monitoring dan
   realtime, bukan menolak seluruh snapshot. `409` = kombinasi PLTA/parameter/station
-  sudah ada; `400` membawa `detail.masalah[]`. Ubah/hapus tag dan OPC browse
-  belum.
+  sudah ada; `400` membawa `detail.masalah[]`. **Ubah dan hapus tag (10 Des
+  2026, admin)**: `TagFormSheet` dengan prop `tag` = mode Ubah
+  (`PATCH /tags/{id}`, `parseTagEdit`): parameter, station, dan jenis
+  formulasi terkunci, hanya bidang berubah yang dikirim dan divalidasi, dan
+  pindah dari REST mengirim bidang REST `null` (server menilai keadaan akhir
+  tag). Admin melihat **Ubah** + ikon hapus, bukan **Atur batas** (yang tetap
+  untuk operator). Hapus (`DELETE /tags/{id}`) lewat `ConfirmDialog`; riwayat
+  bacaan tidak ikut terhapus, `409` = masih dibaca rumus kustom (pesan server
+  menyebut kodenya). Petunjuk alamat dan peringatan "klien tidak menyala"
+  (`aktif: false`, mis. Modbus di staging) dari `GET /protocol`. **Riwayat
+  konfigurasi** (`audit jenis=tag`, `TagHistory`) di bawah tabel, semua peran.
+  OPC browse belum.
 - **Overview**: peta Jawa Tengah dengan batas kabupaten/kota, garis aliran
   sungai, dan overlay **awan hujan Himawari-9** (NASA GIBS, kanal 13
   inframerah, tertinggal ~30–40 menit). Dulu RainViewer, tetapi RainViewer

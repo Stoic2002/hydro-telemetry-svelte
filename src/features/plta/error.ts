@@ -45,6 +45,25 @@ export function getRiverBasinDeleteErrorMessage(error: unknown): string {
 }
 
 /**
+ * Galat saat menghapus tag. `409` = deretnya masih dibaca rumus kustom; pesan
+ * server menyebut kode rumusnya, jadi pesan itu yang tampil.
+ */
+export function getTagDeleteErrorMessage(error: unknown): string {
+	if (ApiError.isApiError(error) && error.status === 409) {
+		return error.message && error.message !== 'Conflict'
+			? error.message
+			: 'Parameter ini masih dipakai rumus kustom. Ubah rumusnya lebih dulu.';
+	}
+	if (ApiError.isApiError(error) && error.status === 404) {
+		return 'Parameter ini sudah terhapus. Muat ulang halaman.';
+	}
+	if (ApiError.isApiError(error) && error.status === 403) {
+		return 'Hanya admin yang dapat menghapus parameter.';
+	}
+	return getPLTASaveErrorMessage(error);
+}
+
+/**
  * Galat saat mendaftarkan tag. `400` membawa `detail.masalah[]` (satu kalimat
  * per konfigurasi yang ditolak) dan `409` berarti kombinasi PLTA, parameter,
  * dan station itu sudah terdaftar.
@@ -74,4 +93,37 @@ export function getTagSaveErrorDetail(error: unknown): { message: string; proble
 		}
 	}
 	return { message: getPLTASaveErrorMessage(error), problems: [] };
+}
+
+/**
+ * Galat saat menyimpan konstanta (`PATCH /plta/{id}/constants`). `422` dari
+ * FastAPI membawa `detail[].loc` — kunci yang ditolak disebut dengan nama di
+ * layar, bukan pesan pustaka berbahasa Inggris. `409` = konstanta yang sedang
+ * ditimpa unggahan `const_*` tidak dapat dicatat; pesan server yang tampil.
+ */
+export function getConstantsSaveErrorMessage(
+	error: unknown,
+	labelOf: (key: string) => string | undefined
+): string {
+	if (ApiError.isApiError(error)) {
+		if (error.status === 403) return 'Hanya admin yang dapat mengubah konstanta PLTA.';
+		if (error.status === 409) {
+			return error.message || 'Konstanta yang sedang ditimpa unggahan tidak dapat dicatat.';
+		}
+		if (error.status === 422 && Array.isArray(error.details)) {
+			const labels = new Set<string>();
+			for (const item of error.details as unknown[]) {
+				const loc = typeof item === 'object' && item !== null ? Reflect.get(item, 'loc') : null;
+				if (!Array.isArray(loc)) continue;
+				const key = loc.find(
+					(part): part is string => typeof part === 'string' && labelOf(part) !== undefined
+				);
+				if (key) labels.add(labelOf(key) as string);
+			}
+			if (labels.size > 0) {
+				return `Server menolak isian: ${[...labels].join(', ')}. Periksa kembali nilainya.`;
+			}
+		}
+	}
+	return getPLTASaveErrorMessage(error);
 }

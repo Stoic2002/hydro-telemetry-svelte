@@ -74,6 +74,51 @@ export interface PlantInput {
 /** Hanya bidang yang berubah; kode PLTA tidak bisa diubah setelah dibuat. */
 export type PlantChanges = Partial<Omit<PlantInput, 'code'>>;
 
+/** Cara inflow dihitung bila PLTA tidak punya sensor inflow aktif. */
+export type InflowFormula = 'water_balance_full' | 'delta_only';
+/** Inflow yang dipakai estimasi waktu limpas. */
+export type InflowProjectionSource = 'water_balance' | 'measured' | 'debit_sungai_hulu';
+
+export interface SwcUnitRow {
+	unit: number;
+	swc: number;
+}
+
+export interface DmnUnitRow {
+	unit: number;
+	dmn_mw: number;
+}
+
+/**
+ * Konstanta PLTA yang bisa diubah lewat `PATCH /plta/{id}/constants` (Swagger
+ * 10 Des 2026, skema `KonstantaUbah`). Kuncinya sengaja memakai nama server,
+ * sama dengan `Plant.constants`: ini kamus konstanta backend, bukan bidang
+ * form. `swc_units`/`dmn_units` = daftar UTUH kunci itu.
+ */
+export interface PlantConstants {
+	tma_limpas: number;
+	tma_mol: number;
+	tma_tailrace: number;
+	tma_hilir_maks: number;
+	swc: number;
+	unit_capacity_mw: number;
+	n_units: number;
+	inflow_formula: InflowFormula;
+	inflow_projection_source: InflowProjectionSource;
+	swc_units: SwcUnitRow[];
+	dmn_units: DmnUnitRow[];
+}
+
+export type PlantConstantKey = keyof PlantConstants;
+
+/**
+ * Hanya kunci yang dikirim yang berubah; `null` MENGHAPUS kuncinya. Kunci di
+ * luar daftar ini ditolak server `422`.
+ */
+export type PlantConstantChanges = {
+	[K in PlantConstantKey]?: PlantConstants[K] | null;
+};
+
 export type PlantTagProtocol = 'opcua' | 'modbus' | 'sql' | 'rest' | 'upload' | 'derived';
 
 export interface PlantTag {
@@ -95,6 +140,9 @@ export interface PlantTag {
 	/** Batas bawah kelayakan pembacaan; `null` = tanpa batas di sisi itu. */
 	minValid: number | null;
 	maxValid: number | null;
+	panel: TagPanel | null;
+	/** Rumus kustom (tag `derived` beralamat `rumus`); `null` untuk tag lain. */
+	formula: TagFormula | null;
 }
 
 /**
@@ -203,6 +251,28 @@ export interface TagInput {
 	panel: TagPanel | null;
 	/** Hanya untuk tag `derived` beralamat `rumus`; `null` untuk tag lain. */
 	formula: TagFormula | null;
+}
+
+/**
+ * Perubahan tag (`PATCH /tags/{id}`, Swagger 10 Des 2026): hanya bidang yang
+ * dikirim. Identitas (PLTA, parameter, station) tidak bisa diubah — riwayat
+ * bacaan berkunci identitas itu.
+ */
+export type TagChanges = Partial<Omit<TagInput, 'pltaId' | 'parameter' | 'station'>>;
+
+/** Satu protokol dari `GET /protocol`: aturan isian dan status kliennya di server. */
+export interface ProtocolInfo {
+	key: PlantTagProtocol;
+	label: string;
+	description: string;
+	addressFormat: string;
+	addressExamples: string[];
+	/** Kapan tag baru/diubah mulai terbaca. */
+	effective: string;
+	/** `false` = klien protokol ini tidak menyala di server: tag boleh didaftarkan tapi tak terbaca. */
+	active: boolean;
+	/** REST saja: nama `${NAMA}` yang boleh dipakai di header. */
+	envPlaceholders: string[];
 }
 
 export interface PlantTagListParams extends ListParams {

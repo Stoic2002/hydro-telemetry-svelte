@@ -324,7 +324,8 @@ export const httpHydrologyRepository: HydrologyRepository = {
 			dmnUnits: (response.plta.dmn_units ?? []).map((item) => ({
 				unit: item.unit,
 				dmnMw: item.dmn_mw
-			}))
+			})),
+			effectiveConstants: response.plta.constants
 		};
 	},
 

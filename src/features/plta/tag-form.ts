@@ -1,5 +1,13 @@
 import { MONITORING_PARAMETERS } from '../monitoring';
-import type { ParameterInfo, TagFormula, TagInput, TagInputProtocol, TagPanel } from './model';
+import type {
+	ParameterInfo,
+	PlantTag,
+	TagChanges,
+	TagFormula,
+	TagInput,
+	TagInputProtocol,
+	TagPanel
+} from './model';
 import type { FormErrors, ParsedForm } from './plant-form';
 
 /** Batas panjang dari Swagger (`TagMappingCreate`). */
@@ -358,4 +366,136 @@ function parseDerivedTagForm(
 			formula: kind.value === 'rumus' ? formula : null
 		}
 	};
+}
+
+/** Isian awal form Ubah parameter dari tag tersimpan. */
+export function tagFormFromTag(tag: PlantTag): TagFormValues {
+	return {
+		parameter: tag.parameter,
+		station: tag.station,
+		label: tag.label ?? '',
+		protocol: tag.protocol,
+		derivedKind: tag.address === 'rumus' ? 'rumus' : 'swc',
+		address: tag.address,
+		unit: tag.unit,
+		panel: tag.panel ?? '',
+		enabled: tag.enabled,
+		scale: tag.scale,
+		offset: tag.offset,
+		minValid: tag.minValid,
+		maxValid: tag.maxValid,
+		httpHeaders: Object.entries(tag.httpHeaders)
+			.map(([name, value]) => `${name}: ${value}`)
+			.join('\n'),
+		valuePath: tag.valuePath ?? '',
+		timestampPath: tag.timestampPath ?? ''
+	};
+}
+
+/** Rumus dibandingkan tanpa peduli urutan variabel. */
+export function sameFormula(left: TagFormula | null, right: TagFormula | null): boolean {
+	const canonical = (formula: TagFormula | null) =>
+		formula
+			? JSON.stringify([
+					formula.expression.trim(),
+					Object.keys(formula.variables)
+						.sort()
+						.map((name) => [name, formula.variables[name]])
+				])
+			: 'null';
+	return canonical(left) === canonical(right);
+}
+
+function sameHeaders(left: Record<string, string> | null, right: Record<string, string>): boolean {
+	const normalize = (headers: Record<string, string> | null) =>
+		JSON.stringify(Object.entries(headers ?? {}).sort(([a], [b]) => a.localeCompare(b)));
+	return normalize(left) === normalize(right);
+}
+
+/** Galat milik bidang yang disentuh; `maxValid` juga milik `minValid` (aturan pasangan). */
+function editErrorFields(initial: TagFormValues, values: TagFormValues, formulaChanged: boolean) {
+	const touched = new Set<TagFormField>(
+		(Object.keys(values) as (keyof TagFormValues)[]).filter(
+			(key) => JSON.stringify(values[key]) !== JSON.stringify(initial[key])
+		)
+	);
+	if (touched.has('minValid')) touched.add('maxValid');
+	if (formulaChanged) touched.add('formula');
+	return touched;
+}
+
+/**
+ * Isian Ubah parameter → bidang yang berubah (`PATCH /tags/{id}`, Swagger 10
+ * Des 2026). Identitas (parameter, station) tidak pernah dikirim: server
+ * menolaknya. Sama dengan `parsePlantEdit`, hanya galat bidang yang disentuh
+ * yang menahan Simpan — tag lama yang alamatnya tak lolos aturan form tetap
+ * bisa dinonaktifkan.
+ *
+ * Berpindah dari REST ke protokol lain ikut mengirim bidang REST `null`,
+ * karena server menilai keadaan AKHIR tag dan menolak bidang REST di
+ * protokol lain.
+ */
+export function parseTagEdit(
+	tag: PlantTag,
+	initial: TagFormValues,
+	values: TagFormValues,
+	options: DerivedTagOptions = {}
+): ParsedForm<TagChanges, TagFormField> {
+	const isRumus = tag.protocol === 'derived' && tag.address === 'rumus';
+	const formula = isRumus ? (options.formula ?? null) : null;
+	const formulaChanged = isRumus && !sameFormula(formula, tag.formula);
+	const full = parseTagForm(tag.pltaId, values, options);
+
+	if (!full.ok) {
+		const touched = editErrorFields(initial, values, formulaChanged);
+		const errors = Object.fromEntries(
+			Object.entries(full.errors).filter(([field]) => touched.has(field as TagFormField))
+		) as FormErrors<TagFormField>;
+		if (Object.keys(errors).length > 0) return { ok: false, errors };
+	}
+
+	const changes: TagChanges = {};
+	const label = optionalText(values.label);
+	if (label !== tag.label) changes.label = label;
+	const unit = optionalText(values.unit);
+	if ((unit ?? '') !== tag.unit) changes.unit = unit;
+	const panel = values.panel === '' ? null : values.panel;
+	if (panel !== tag.panel) changes.panel = panel;
+	if (values.enabled !== tag.enabled) changes.enabled = values.enabled;
+
+	const minValid = numberOrNull(values.minValid);
+	if (minValid !== tag.minValid) changes.minValid = minValid;
+	const maxValid = numberOrNull(values.maxValid);
+	if (maxValid !== tag.maxValid) changes.maxValid = maxValid;
+
+	if (tag.protocol !== 'derived') {
+		if (values.protocol !== tag.protocol) changes.protocol = values.protocol;
+		const address = values.address.trim();
+		if (address !== tag.address) changes.address = address;
+		const scale = numberOrNull(values.scale);
+		if (scale !== null && scale !== tag.scale) changes.scale = scale;
+		const offset = numberOrNull(values.offset);
+		if (offset !== null && offset !== tag.offset) changes.offset = offset;
+
+		const isRest = values.protocol === 'rest';
+		if (isRest) {
+			const headers = parseHttpHeaders(values.httpHeaders);
+			const nextHeaders = headers && Object.keys(headers).length > 0 ? headers : null;
+			if (!sameHeaders(nextHeaders, tag.httpHeaders) || tag.protocol !== 'rest') {
+				changes.httpHeaders = nextHeaders;
+			}
+			const valuePath = optionalText(values.valuePath);
+			if (valuePath !== tag.valuePath) changes.valuePath = valuePath;
+			const timestampPath = optionalText(values.timestampPath);
+			if (timestampPath !== tag.timestampPath) changes.timestampPath = timestampPath;
+		} else if (tag.protocol === 'rest') {
+			changes.httpHeaders = null;
+			changes.valuePath = null;
+			changes.timestampPath = null;
+		}
+	}
+
+	if (formulaChanged && formula) changes.formula = formula;
+
+	return { ok: true, input: changes };
 }

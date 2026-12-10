@@ -36,6 +36,8 @@ function makeTag(patch: Partial<PlantTag> = {}): PlantTag {
 		label: 'TMA Waduk',
 		minValid: 220,
 		maxValid: 231,
+		panel: null,
+		formula: null,
 		...patch
 	};
 }

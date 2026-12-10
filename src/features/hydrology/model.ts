@@ -69,6 +69,11 @@ export interface DailyHydrologyPanel {
 	daily: DailyHydrology | null;
 	/** Dari objek `plta`, tetap ada walau `daily` kosong. */
 	dmnUnits: DmnUnit[];
+	/**
+	 * Konstanta yang BERLAKU (`plta.constants`): nilai dasar `GET /plta` yang
+	 * ditimpa unggahan `const_*` ber-`time` terbaru. Dibaca sheet Konstanta.
+	 */
+	effectiveConstants: Record<string, unknown> | null;
 }
 
 export interface DailyHydrology {

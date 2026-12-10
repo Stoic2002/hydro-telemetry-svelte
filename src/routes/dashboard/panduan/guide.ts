@@ -587,7 +587,22 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'**Kode** ditulis huruf besar, angka, dan tanda hubung (mis. **PLTA-KTG1**); kode Wilayah Sungai diawali **WS-** (mis. **WS-SERAYU**). Kode tidak bisa diubah setelah dibuat, karena dipakai sebagai kunci di template Excel.',
 					'Wilayah Sungai yang belum membawahi PLTA bisa dihapus dengan tombol **Hapus** di barisnya — misalnya untuk membuat ulang yang salah ketik kodenya. PLTA tidak bisa dihapus; untuk menghentikannya, ubah **Status PLTA** menjadi **Nonaktif**.',
 					'**Urutan** menentukan posisi PLTA di semua daftar dan unduhan (1 = teratas). Kosongkan untuk menaruhnya paling akhir. Mengubah urutan satu PLTA tidak menggeser PLTA lain, jadi periksa kolom **Urutan** di tabel supaya tidak ada yang sama.',
-					'Konstanta PLTA (batas TMA, SWC, formula inflow) belum bisa diubah dari sini dan tidak ikut berubah saat PLTA disimpan.'
+					'Konstanta PLTA tidak ikut berubah saat PLTA disimpan; aturlah lewat tombol **Konstanta**.'
+				]
+			},
+			{
+				title: 'Mengatur konstanta PLTA',
+				access: 'userManagement',
+				steps: [
+					'Di tab **PLTA**, tekan **Konstanta** pada baris PLTA yang dimaksud.',
+					'Ubah **Batas TMA**, **Unit pembangkit**, **SWC per unit**, **DMN per unit**, atau pilihan **Inflow**. Tekan **Tambah unit** untuk menambah baris per unit.',
+					'Tekan **Simpan**.'
+				],
+				notes: [
+					'Hanya bidang yang diubah yang disimpan. Mengosongkan sebuah bidang menghapus konstantanya; mengosongkan seluruh baris SWC atau DMN per unit menghapus daftarnya.',
+					'Unit yang tidak tercantum di **SWC per unit** memakai **SWC acuan PLTA**. Bila **DMN per unit** diisi, isian itu menggantikan **Jumlah unit** × **Kapasitas per unit**.',
+					'Konstanta yang diisi lewat **Input data** di Hidrologi Harian menimpa nilai di sini pada panel; bidangnya diberi keterangan **Berlaku** dengan nilai yang sedang dipakai. Menyimpan konstanta yang sama dari sini juga langsung menjadi nilai yang berlaku.',
+					'Setiap perubahan tercatat di **Riwayat perubahan** di dasar panel, beserta nilai sebelum dan sesudahnya.'
 				]
 			},
 			{
@@ -609,9 +624,26 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
+				title: 'Mengubah dan menghapus parameter',
+				access: 'userManagement',
+				steps: [
+					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan **Ubah** pada baris parameter yang dimaksud.',
+					'Ubah **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian**, skala/offset, batas valid, status, atau rumusnya. Tekan **Simpan**.',
+					'Untuk menghapus, tekan ikon tempat sampah pada barisnya lalu **Ya, Hapus**.'
+				],
+				notes: [
+					'**Parameter** dan **Station** tidak bisa diubah. Untuk memindahkannya, tambah parameter baru lalu hapus yang lama.',
+					'Menghapus parameter menghentikan pembacaannya, tetapi riwayat bacaannya tetap tersimpan; menambahkannya lagi dengan parameter dan station yang sama melanjutkan riwayat itu. Untuk berhenti sementara, ubah statusnya menjadi Nonaktif.',
+					'Parameter yang masih dipakai rumus kustom tidak bisa dihapus; pesan galatnya menyebut kode rumusnya.',
+					'Mengubah rumus hanya berlaku untuk perhitungan berikutnya; nilai yang sudah dihitung tidak dihitung ulang.',
+					'Bila protokol yang dipilih tidak menyala di server, form memperingatkan bahwa nilainya tidak akan terbaca.',
+					'Setiap penambahan, perubahan, dan penghapusan tercatat di **Riwayat konfigurasi** di bawah tabel, beserta nilai sebelum dan sesudahnya.'
+				]
+			},
+			{
 				title: 'Mengatur batas valid tag',
 				steps: [
-					'Di tab **Tag & Parameter**, tekan **Atur batas** pada tag yang dimaksud.',
+					'Di tab **Tag & Parameter**, tekan **Atur batas** pada tag yang dimaksud. Admin mengaturnya lewat **Ubah**.',
 					'Isi **Batas bawah** dan/atau **Batas atas**. Biarkan kosong bila tidak ada batas di sisi itu.',
 					'Tekan **Simpan**.'
 				],

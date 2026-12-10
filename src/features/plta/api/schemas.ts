@@ -33,6 +33,21 @@ export const apiPlantSchema = z.object({
 	id: z.string().uuid()
 });
 
+const apiFormulaVariableSchema = z.union([
+	z.object({ konstanta: z.string() }),
+	z.object({
+		parameter: z.string(),
+		station: z.string().default(''),
+		ambil: z.enum(['terbaru', 'rata_jam', 'harian']).default('terbaru'),
+		bawaan: z.number().nullable().default(null)
+	})
+]);
+
+export const apiFormulaDefinitionSchema = z.object({
+	ekspresi: z.string(),
+	variabel: z.record(z.string(), apiFormulaVariableSchema)
+});
+
 export const apiPlantTagSchema = z.object({
 	plta_id: z.string().uuid(),
 	parameter: z.string().min(1),
@@ -53,6 +68,10 @@ export const apiPlantTagSchema = z.object({
 	label: z.string().nullable().optional().default(null),
 	min_valid: z.number().nullable().optional().default(null),
 	max_valid: z.number().nullable().optional().default(null),
+	/** Panel Hidrologi Harian; dibaca untuk form Ubah parameter. */
+	panel: z.enum(['hulu', 'dam', 'hilir']).nullable().optional().default(null),
+	/** Definisi rumus kustom; `null` untuk tag lain. */
+	rumus: apiFormulaDefinitionSchema.nullable().optional().default(null),
 	id: z.string().uuid()
 });
 
@@ -64,21 +83,6 @@ export const apiParameterCatalogSchema = z.array(
 		kelompok: z.string()
 	})
 );
-
-const apiFormulaVariableSchema = z.union([
-	z.object({ konstanta: z.string() }),
-	z.object({
-		parameter: z.string(),
-		station: z.string().default(''),
-		ambil: z.enum(['terbaru', 'rata_jam', 'harian']).default('terbaru'),
-		bawaan: z.number().nullable().default(null)
-	})
-]);
-
-export const apiFormulaDefinitionSchema = z.object({
-	ekspresi: z.string(),
-	variabel: z.record(z.string(), apiFormulaVariableSchema)
-});
 
 const apiNamedTextSchema = z.object({ nama: z.string(), keterangan: z.string() });
 
@@ -126,3 +130,19 @@ export const paginatedPlantTagsSchema = paginatedSchema(apiPlantTagSchema);
 export type ApiRiverBasin = z.infer<typeof apiRiverBasinSchema>;
 export type ApiPlant = z.infer<typeof apiPlantSchema>;
 export type ApiPlantTag = z.infer<typeof apiPlantTagSchema>;
+
+/** `GET /protocol` (`ProtocolInfo`) — katalog protokol sumber data tag. */
+export const apiProtocolInfoListSchema = z.array(
+	z.object({
+		key: plantTagProtocolSchema,
+		label: z.string(),
+		deskripsi: z.string(),
+		format_address: z.string(),
+		contoh_address: z.array(z.string()),
+		bidang_khusus: z.array(z.string()),
+		cara_masuk: z.string(),
+		berlaku: z.string(),
+		aktif: z.boolean(),
+		placeholder_env: z.array(z.string())
+	})
+);

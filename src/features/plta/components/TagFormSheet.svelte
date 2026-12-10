@@ -1,5 +1,6 @@
 <script lang="ts">
 	import IconPlus from '~icons/ph/plus';
+	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -11,17 +12,20 @@
 	import {
 		createCreateTagMutation,
 		createFormulaDictionaryQuery,
-		createParameterCatalogQuery
+		createParameterCatalogQuery,
+		createProtocolCatalogQuery,
+		createUpdateTagMutation
 	} from '../api/queries';
 	import FormulaEditor from './FormulaEditor.svelte';
 	import {
 		emptyFormulaForm,
 		formulaCodePattern,
+		formulaFormFrom,
 		parseFormulaForm,
 		type FormulaFormValues
 	} from '../formula-form';
 	import { getTagSaveErrorDetail } from '../error';
-	import type { TagInputProtocol } from '../model';
+	import type { PlantTag, TagInputProtocol } from '../model';
 	import {
 		DERIVED_KIND_OPTIONS,
 		TAG_ADDRESS_MAX_LENGTH,
@@ -32,7 +36,9 @@
 		TAG_STATION_MAX_LENGTH,
 		derivedKindConfig,
 		emptyTagForm,
+		parseTagEdit,
 		parseTagForm,
+		tagFormFromTag,
 		tagParameterOptions,
 		type DerivedKind,
 		type TagFormValues
@@ -42,40 +48,52 @@
 		isOpen: boolean;
 		pltaId: string;
 		plantName: string;
+		/** Diisi = mode Ubah (`PATCH /tags/{id}`); `null` = tambah parameter baru. */
+		tag?: PlantTag | null;
 		onClose: () => void;
 	}
 
-	let { isOpen, pltaId, plantName, onClose }: Props = $props();
+	let { isOpen, pltaId, plantName, tag = null, onClose }: Props = $props();
 
 	/**
 	 * Daftarkan parameter baru untuk satu PLTA (khusus admin, `POST /tags`).
 	 * Bidang lanjutan (skala, batas valid) berbawaan aman, jadi form inti cukup
 	 * parameter, protokol, dan alamat. Protokol **Formulasi** (`derived`, sejak
 	 * Swagger 9 Nov 2026) mengunci parameter dan alamatnya sesuai jenisnya.
+	 *
+	 * Mode **Ubah** (Swagger 10 Des 2026): parameter, station, dan jenis
+	 * formulasi terkunci — riwayat bacaan berkunci identitas itu, dan server
+	 * menolak mengubahnya. Hanya bidang yang berubah yang dikirim.
 	 */
 	const createMutation = createCreateTagMutation();
+	const updateMutation = createUpdateTagMutation();
+	const protocolsQuery = createProtocolCatalogQuery(() => isOpen);
 	const catalogQuery = createParameterCatalogQuery(() => isOpen);
 	const parameterOptions = $derived(tagParameterOptions(catalogQuery.data));
 	/** Contoh placeholder rahasia; server mengganti `${…}` dengan variabel lingkungannya. */
 	const ENV_PLACEHOLDER = '${NAMA_ENV}';
 
 	let values = $state<TagFormValues>(emptyTagForm());
+	let initialValues = $state<TagFormValues>(emptyTagForm());
 	let formulaValues = $state<FormulaFormValues>(emptyFormulaForm());
 	let showErrors = $state(false);
 	let serverProblems = $state<{ message: string; problems: string[] } | null>(null);
 	/** Satuan terakhir yang diisi otomatis; isian tangan pengguna tidak ditimpa. */
 	let autoUnit = $state('');
 
+	// Membuka sheet untuk tag lain tidak boleh membawa isian lama.
 	$effect(() => {
 		if (!isOpen) return;
 		void pltaId;
-		values = emptyTagForm();
-		formulaValues = emptyFormulaForm();
+		values = tag ? tagFormFromTag(tag) : emptyTagForm();
+		initialValues = tag ? tagFormFromTag(tag) : emptyTagForm();
+		formulaValues = tag?.formula ? formulaFormFrom(tag.formula) : emptyFormulaForm();
 		showErrors = false;
 		serverProblems = null;
 		autoUnit = '';
 	});
 
+	const isEdit = $derived(tag !== null);
 	const isDerived = $derived(values.protocol === 'derived');
 	const isSwc = $derived(isDerived && values.derivedKind === 'swc');
 	const isRumus = $derived(isDerived && values.derivedKind === 'rumus');
@@ -86,23 +104,58 @@
 	const formulaErrors = $derived(showErrors ? formulaParsed.errors : { rows: {} });
 	const formula = $derived(formulaParsed.ok ? formulaParsed.formula : null);
 
-	const parsed = $derived(
-		parseTagForm(pltaId, values, {
-			formula: isRumus ? formula : null,
-			codePattern: formulaCodePattern(dictionaryQuery.data)
-		})
-	);
-	const errors = $derived(showErrors && !parsed.ok ? parsed.errors : {});
+	const parseOptions = $derived({
+		formula: isRumus ? formula : null,
+		codePattern: formulaCodePattern(dictionaryQuery.data)
+	});
+	const parsed = $derived(parseTagForm(pltaId, values, parseOptions));
+	const edit = $derived(tag ? parseTagEdit(tag, initialValues, values, parseOptions) : null);
+	const activeResult = $derived(edit ?? parsed);
+	const errors = $derived(showErrors && !activeResult.ok ? activeResult.errors : {});
 	const isDirty = $derived(
-		JSON.stringify(values) !== JSON.stringify(emptyTagForm()) ||
-			(isRumus && JSON.stringify(formulaValues) !== JSON.stringify(emptyFormulaForm()))
+		edit
+			? !edit.ok || Object.keys(edit.input).length > 0
+			: JSON.stringify(values) !== JSON.stringify(emptyTagForm()) ||
+					(isRumus && JSON.stringify(formulaValues) !== JSON.stringify(emptyFormulaForm()))
 	);
 	/** Kode rumus seperti yang akan dikirim, untuk Uji rumus. */
 	const formulaCode = $derived(values.station.trim().toUpperCase());
-	const isPending = $derived(createMutation.isPending);
+	const isPending = $derived(createMutation.isPending || updateMutation.isPending);
 	const protocolConfig = $derived(
 		TAG_PROTOCOL_OPTIONS.find((option) => option.value === values.protocol) ??
 			TAG_PROTOCOL_OPTIONS[0]
+	);
+	/**
+	 * Aturan isian dari `GET /protocol`: format alamat, kapan mulai terbaca, dan
+	 * apakah kliennya menyala di server ini. Bila belum termuat, petunjuk
+	 * tertulis FE yang tampil.
+	 */
+	const serverProtocol = $derived(
+		protocolsQuery.data?.find((item) => item.key === values.protocol)
+	);
+	const addressHint = $derived(
+		serverProtocol
+			? `Format: ${serverProtocol.addressFormat}. Mulai terbaca: ${serverProtocol.effective}.`
+			: protocolConfig.addressHint
+	);
+	const addressPlaceholder = $derived(
+		serverProtocol?.addressExamples[0] ?? protocolConfig.addressPlaceholder
+	);
+	const envHint = $derived(
+		serverProtocol && serverProtocol.envPlaceholders.length > 0
+			? ` Tersedia: ${serverProtocol.envPlaceholders.map((name) => `\${${name}}`).join(', ')}.`
+			: ''
+	);
+	/** Tag formulasi tidak bisa berganti protokol: parameternya dikunci jenisnya. */
+	const protocolOptions = $derived(
+		TAG_PROTOCOL_OPTIONS.filter((option) => !isEdit || option.value !== 'derived').map(
+			(option) => ({ value: option.value, label: option.label })
+		)
+	);
+	const tagName = $derived(
+		tag
+			? `${tag.label ?? catalogQuery.data?.find((item) => item.key === tag.parameter)?.label ?? tag.parameter}${tag.station ? ` · ${tag.station}` : ''}`
+			: ''
 	);
 
 	function changeParameter(next: string) {
@@ -145,17 +198,31 @@
 		event.preventDefault();
 		showErrors = true;
 		serverProblems = null;
+		if (tag && edit) {
+			if (!edit.ok || Object.keys(edit.input).length === 0) return;
+			try {
+				await updateMutation.mutateAsync({ tagId: tag.id, changes: edit.input });
+				notificationStore.addToast({
+					type: 'success',
+					message: `${tagName} di ${plantName} diperbarui`
+				});
+				onClose();
+			} catch (error) {
+				serverProblems = getTagSaveErrorDetail(error);
+			}
+			return;
+		}
 		if (!parsed.ok) return;
 
 		try {
-			const tag = await createMutation.mutateAsync(parsed.input);
+			const created = await createMutation.mutateAsync(parsed.input);
 			const name =
-				tag.label ??
-				catalogQuery.data?.find((item) => item.key === tag.parameter)?.label ??
-				tag.parameter;
+				created.label ??
+				catalogQuery.data?.find((item) => item.key === created.parameter)?.label ??
+				created.parameter;
 			notificationStore.addToast({
 				type: 'success',
-				message: `${name}${tag.station ? ` · ${tag.station}` : ''} ditambahkan ke ${plantName}`
+				message: `${name}${created.station ? ` · ${created.station}` : ''} ditambahkan ke ${plantName}`
 			});
 			onClose();
 		} catch (error) {
@@ -164,9 +231,20 @@
 	}
 </script>
 
-<Sheet {isOpen} title="Tambah parameter" isDismissible={!isPending} {isDirty} {onClose}>
+<Sheet
+	{isOpen}
+	title={isEdit ? 'Ubah parameter' : 'Tambah parameter'}
+	isDismissible={!isPending}
+	{isDirty}
+	{onClose}
+>
 	{#snippet description()}
-		Sumber data baru untuk {plantName}.
+		{#if isEdit}
+			{tagName} di {plantName}. Parameter dan station tidak bisa diubah; untuk memindahkannya,
+			tambah parameter baru lalu hapus yang lama.
+		{:else}
+			Sumber data baru untuk {plantName}.
+		{/if}
 	{/snippet}
 
 	<form id="tag-form" onsubmit={save} class="flex flex-col gap-6" novalidate>
@@ -188,7 +266,7 @@
 				value={values.parameter}
 				onValueChange={changeParameter}
 				options={isRumus ? [{ value: 'rumus', label: 'Rumus kustom · rumus' }] : parameterOptions}
-				disabled={isPending || catalogQuery.isLoading || isDerived}
+				disabled={isPending || catalogQuery.isLoading || isDerived || isEdit}
 				error={errors.parameter}
 				hint={isDerived
 					? 'Ditentukan jenis formulasi yang dipilih di bawah.'
@@ -200,7 +278,7 @@
 					placeholder={isSwc ? 'mis. T1' : isRumus ? 'mis. EFISIENSI_TOTAL' : 'mis. G1, KANAN'}
 					maxlength={TAG_STATION_MAX_LENGTH}
 					bind:value={values.station}
-					disabled={isPending}
+					disabled={isPending || isEdit}
 					error={errors.station}
 					hint={isSwc
 						? 'Satu tag per unit turbin.'
@@ -237,12 +315,17 @@
 				label="Protokol"
 				value={values.protocol}
 				onValueChange={changeProtocol}
-				options={TAG_PROTOCOL_OPTIONS.map((option) => ({
-					value: option.value,
-					label: option.label
-				}))}
-				disabled={isPending}
+				options={isEdit && isDerived
+					? [{ value: 'derived', label: protocolConfig.label }]
+					: protocolOptions}
+				disabled={isPending || (isEdit && isDerived)}
 			/>
+			{#if serverProtocol && !serverProtocol.active}
+				<p class="text-xs leading-5 text-status-warning-strong">
+					Klien {serverProtocol.label} tidak menyala di server ini: parameter boleh disimpan, tetapi nilainya
+					tidak akan terbaca.
+				</p>
+			{/if}
 			{#if isDerived}
 				<Select
 					label="Jenis formulasi"
@@ -252,7 +335,7 @@
 						value: option.value,
 						label: option.label
 					}))}
-					disabled={isPending}
+					disabled={isPending || isEdit}
 					hint="Dihitung server tiap jam, mulai siklus jam berikutnya setelah disimpan. Maksimal 50 rumus per PLTA."
 				/>
 				{#if isSwc}
@@ -286,12 +369,12 @@
 			{:else}
 				<Input
 					label={protocolConfig.addressLabel}
-					placeholder={protocolConfig.addressPlaceholder}
+					placeholder={addressPlaceholder}
 					maxlength={TAG_ADDRESS_MAX_LENGTH}
 					bind:value={values.address}
 					disabled={isPending}
 					error={errors.address}
-					hint={protocolConfig.addressHint}
+					hint={addressHint}
 				/>
 
 				{#if values.protocol === 'rest'}
@@ -300,7 +383,7 @@
 							<label for="tag-http-headers" class="field-label">Header HTTP (opsional)</label>
 							<InfoTip
 								label="Keterangan Header HTTP"
-								text={`Satu per baris. Rahasia ditulis sebagai ${ENV_PLACEHOLDER} yang diizinkan server.`}
+								text={`Satu per baris. Rahasia ditulis sebagai ${ENV_PLACEHOLDER} yang diizinkan server.${envHint}`}
 							/>
 						</div>
 						<textarea
@@ -411,8 +494,10 @@
 				disabled={!isDirty}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
-				{isPending ? 'Menyimpan…' : 'Tambah'}
+				{#snippet leftIcon()}
+					{#if isEdit}<IconSave class="size-4" />{:else}<IconPlus class="size-4" />{/if}
+				{/snippet}
+				{isPending ? 'Menyimpan…' : isEdit ? 'Simpan' : 'Tambah'}
 			</Button>
 		</div>
 	{/snippet}
