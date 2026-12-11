@@ -190,7 +190,8 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   tidak ada di OpenStreetMap — posisinya dikenali dari citra di Kali Serang
   dekat Desa Ngleses, Juwangi, dan belum dikonfirmasi tim. Citra diambil dari
   endpoint `export` Esri World Imagery (utara di atas, 1600x1000), dengan posisi
-  dari OpenStreetMap — koordinat PLTA di backend kebanyakan masih `null`.
+  dari OpenStreetMap — waktu itu koordinat PLTA di backend kebanyakan masih
+  `null` (per 9 Des 2026 ke-18 PLTA di prod sudah berkoordinat).
   Berkasnya **AVIF** (total ±2,2 MB, separuh JPG dengan kualitas setara),
   di-encode dari unduhan Esri asli, bukan dari JPG yang sudah dikompresi.
   AVIF butuh Chrome 85+, Firefox 93+, Safari 16.4+, atau Edge 121+; browser
@@ -300,15 +301,17 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   (`?parameter=water_level&horizon=168`, QA T16). `points[].value` boleh `null` walau Swagger
   menyebutnya wajib: run 1 Okt 2026 00.30 WIB mengirim 24 titik kosong semua,
   dan halaman menampilkan "Prediksi terbaru belum berisi nilai", bukan galat
-  kontrak. Badge **Kelayakan Prediksi** mengikuti `layak_disajikan`: **Layak**
+  kontrak. Sejak 4 Okt 2026 server menjamin angka finit (catatan backend C1);
+  penerimaan `null` sengaja dibiarkan sebagai pengaman (keputusan 11 Des 2026). Badge **Kelayakan Prediksi** mengikuti `layak_disajikan`: **Layak**
   (hijau) / **Belum layak** (merah) / **Belum dinilai** — dulu `false` ditulis
   "Layak dengan catatan" (T27, 12 Nov 2026). Nama model teknis
   `plta-<uuid>-<parameter>-h<jam>` ditampilkan ramah (`formatForecastModelName`),
   nama aslinya di tooltip. **Akurasi prediksi yang tersaji** (`GET /forecasts/accuracy`, 9 Okt 2026) di dasar halaman: prediksi jatuh tempo 30 hari terakhir vs realisasi —
   MAE, RMSE, galat relatif, akurasi %, dan pecahan `per_versi` (kunci
-  `fallback` = tanpa model). Responsnya objek bebas di Swagger, jadi schema
-  Zod-nya toleran (metrik boleh hilang; `{n: 0, per_versi: {}}` = belum ada
-  yang jatuh tempo). Rentangnya dihitung **sekali** per halaman dan dibulatkan
+  `fallback` = tanpa model). Schema Swagger-nya kini `LaporanAkurasi` (dulu
+  objek bebas): hanya `n` yang wajib, jadi schema Zod yang toleran (metrik
+  boleh hilang; `{n: 0, per_versi: {}}` = belum ada yang jatuh tempo) sudah
+  sesuai. Rentangnya dihitung **sekali** per halaman dan dibulatkan
   ke jam (`forecastAccuracyWindow`) — rentang yang dihitung ulang tiap render
   mengubah kunci query dan memicu permintaan tanpa henti.
 - **User Management**: limit paginasi 10 item. **Reset password** (ikon kunci,
@@ -411,23 +414,29 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   PLTA dibaca di kartu ringkasan. Bila dihidupkan lagi, minta dulu endpoint
   status per PLTA ke backend supaya tidak kembali ke 18 permintaan.
   **Nomenklatur nama PLTA** (review 13 Nov 2026): nama unitnya saja, tanpa
-  PLTA/PLTM/PLTMH/PB — `getPlantDisplayName` memangkas awalan itu, dan kalimat
-  di layar tidak lagi menulis "PLTA {nama}". Laporan Excel dibuat server dari
-  nama di data, jadi di sana awalannya hilang hanya bila admin mengganti nama
-  lewat Katalog Data › Ubah.
+  PLTA/PLTM/PLTMH — `getPlantDisplayName` memangkas awalan itu, dan kalimat
+  di layar tidak lagi menulis "PLTA {nama}". Backend sudah mengganti ke-18
+  nama tersimpan (prod 6 Des 2026), jadi Excel dan layar sama. **"PB" tidak
+  dipangkas sejak 11 Des 2026**: "PB Soedirman" adalah nama di daftar client
+  16 Nov dan di Excel (catatan backend D4); dulu layar menulis "Soedirman".
   **Hujan terukur** (penakar ARR milik PLTA, `features/monitoring/rainfall.ts`)
   melengkapinya: cincin biru di penanda PLTA + daftar di panel (PLTA tanpa
   koordinat tetap masuk daftar). Per 25 Sep 2026 hanya Soedirman (4 stasiun
-  OPC), Sidorejo, dan Wadaslintang yang punya penakar. Jendelanya **bergulir 60
-  menit** dan diringkas dengan **maksimum, bukan jumlah** — nilai ARR Soedirman
-  berupa keadaan (03.56 = 0,2 · 04.00 = 0,2 · 04.06 = 0), jadi menjumlahkan
-  menghitung hujan yang sama dua kali. Penakar mengirim 0 tiap jam saat kering,
-  sehingga "tidak ada pembacaan > 3 jam" tampil **Tidak diperbarui**, bukan
-  "tidak hujan". "Masih mengirim" dinilai juga dari `/trends`, karena waktu di
-  snapshot `/monitoring/.../latest` untuk ARR Soedirman tertinggal berhari-hari.
-  **Kategori intensitas BMKG belum ditampilkan.** Swagger 2 Nov 2026: ARR PBS =
-  akumulasi mm sejak awal jam (reset tiap jam), jadi kategori harus memakai
-  `/trends?parameter=rainfall&resolution=1h|1d`.
+  OPC), Sidorejo, dan Wadaslintang yang punya penakar. **Sejak 11 Des 2026**
+  angkanya **total per jam** dari `/trends?resolution=1h` per stasiun (catatan
+  backend A3: ARR PBS = akumulasi mm sejak awal jam, reset tiap jam; `/trends`
+  1h sudah menjadikannya total). Yang tampil = yang lebih besar antara jam
+  berjalan (ditulis "11:00–sekarang", total sementara) dan jam lengkap
+  sebelumnya, beserta **kategori intensitas BMKG** per jam (`rainIntensity`:
+  Sangat ringan < 1 · Ringan 1–5 · Sedang 5–10 · Lebat 10–20 · Sangat lebat
+  > 20 mm/jam; "Sangat ringan" keputusan tim). Dulu nilai mentah diringkas
+  > dengan maksimum 60 menit bergulir, yang bisa mencampur dua jam. Penakar
+  > mengirim 0 tiap jam saat kering, sehingga "tidak ada pembacaan > 3 jam"
+  > tampil **Tidak diperbarui**, bukan "tidak hujan". Bug waktu tertinggal di
+  > snapshot `/latest` sudah diperbaiki backend 4 Okt 2026; bukti "masih
+  > mengirim" tetap dipadukan dengan jam berdata di `/trends`. Label bucket `1h`
+  > dianggap **awal jam** — bila kelak ternyata akhir jam, rentang di teks
+  > bergeser satu jam.
 - **Upload** (`/dashboard/upload`) adalah menu sendiri, bukan lagi sub-menu
   Telemetering, dengan empat tab lewat `?tab=`: **Excel Bulanan**, **Excel Harian**
   (`/hydrology/daily/template.xlsx` + `/hydrology/daily/excel`), **Gambar
@@ -675,6 +684,11 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   sama dengan penanda Realtime. "Konstanta" polos dan "Belum tersedia" dihapus atas permintaan
   tim; baris tanpa nilai tampil N/A dengan penanda sumbernya.
   `unavailable` hanya tersisa untuk sel kosong tabel Hidrologi Bulanan.
+  Formulasi yang N/A karena datanya belum ada (kurva, TMA) ditandai
+  `value: null` + `derived`, **bukan** lewat `pending_formulas` — bidang itu
+  selalu `[]` sejak 9 Des 2026 (catatan backend D5). Banner "N formula masih
+  menunggu data" sengaja dibiarkan (keputusan 11 Des 2026) dan baru muncul
+  lagi bila kelak ada formulasi yang belum tersedia.
 - **Rekap Hidrologi sudah dipecah** (29 Sep 2026) dan submenunya dihapus dari
   Telemetering. **Ringkasan hidrologi seluruh PLTA** (`/hydrology/monthly/overview`)
   kini **kartu di bawah peta Overview**, disusul grafik **Energi seluruh PLTA**

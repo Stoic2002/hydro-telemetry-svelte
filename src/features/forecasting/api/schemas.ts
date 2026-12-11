@@ -25,6 +25,9 @@ export const apiForecastSeriesSchema = z.object({
 			// mengirim 24 titik dengan `value: null` semua. Menolaknya membuat seluruh
 			// halaman jatuh ke "respons tidak sesuai kontrak" — padahal yang benar
 			// "run ini belum berisi prediksi", dan halaman bisa menyampaikannya.
+			// Sejak 4 Okt 2026 server tidak menyimpan run ber-NaN dan melewati yang
+			// terlanjur tersimpan (catatan backend C1, 9 Des 2026). `null` dibiarkan
+			// diterima sebagai pengaman, bukan karena masih terjadi.
 			value: z.number().nullable(),
 			value_p10: z.number().nullable().optional().default(null),
 			value_p90: z.number().nullable().optional().default(null)
@@ -45,10 +48,10 @@ const apiAccuracyMetricsSchema = z.object({
 });
 
 /**
- * `GET /forecasts/accuracy`. Swagger menuliskannya sebagai objek bebas; bentuk
- * ini mengikuti deskripsinya (`n`, `mae`, `rmse`, `galat_relatif`, `akurasi`,
- * `per_versi`). Respons tanpa prediksi jatuh tempo: `{n: 0, per_versi: {}}`,
- * jadi metriknya boleh hilang.
+ * `GET /forecasts/accuracy`, schema `LaporanAkurasi` di Swagger (sejak catatan
+ * backend C2, 9 Des 2026; dulu objek bebas). Di Swagger hanya `n` yang wajib;
+ * metrik lain boleh hilang atau `null`, dan semuanya `null` bila `n` = 0.
+ * `rerata_aktual`, `mae_naif`, dan `skill` juga dikirim tetapi belum dipakai.
  */
 export const apiForecastAccuracySchema = apiAccuracyMetricsSchema.extend({
 	per_versi: z.record(z.string(), apiAccuracyMetricsSchema).optional().default({})

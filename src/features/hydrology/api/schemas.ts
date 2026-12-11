@@ -72,6 +72,9 @@ export const apiDailyHydrologySchema = z.object({
 	hulu: apiDashboardMetricGroupSchema,
 	dam: apiDashboardMetricGroupSchema,
 	hilir: apiDashboardMetricGroupSchema,
+	// Selalu `[]` sejak semua formulasi tersedia (catatan backend D5, 9 Des 2026):
+	// N/A karena data tidak disebut di sini, tandanya `value: null` + `derived`.
+	// Bannernya dibiarkan supaya muncul lagi bila kelak ada formulasi baru.
 	pending_formulas: z.array(z.string()).optional().default([])
 });
 

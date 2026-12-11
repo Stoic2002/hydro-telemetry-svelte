@@ -11,26 +11,42 @@ const base: MeasuredRain = {
 };
 
 describe('describeMeasuredRain', () => {
-	it('menyebut nilai, jam WIB, dan stasiun bila PLTA punya beberapa penakar', () => {
+	it('menyebut total per jam, kategori BMKG, jam WIB, dan stasiun bila penakarnya beberapa', () => {
 		const description = describeMeasuredRain({
 			...base,
 			status: 'raining',
 			stationCount: 4,
-			peak: { station: 'ARR_ST02', value: 0.2, time: '2026-09-25T03:00:00Z' }
+			peak: {
+				station: 'ARR_ST02',
+				total: 0.2,
+				start: '2026-09-25T03:00:00Z',
+				inProgress: false
+			}
 		});
 
 		expect(description.tone).toBe('rain');
-		expect(description.text).toBe('0,2 mm · 10:00 · ARR_ST02');
+		expect(description.text).toBe('0,2 mm/jam · Sangat ringan · 10:00–11:00 · ARR_ST02');
 	});
 
 	it('tidak mengulang nama stasiun bila penakarnya hanya satu', () => {
 		const description = describeMeasuredRain({
 			...base,
 			status: 'raining',
-			peak: { station: 'SIDOREJO', value: 1.5, time: '2026-09-25T03:00:00Z' }
+			peak: { station: 'SIDOREJO', total: 12, start: '2026-09-25T03:00:00Z', inProgress: false }
 		});
 
-		expect(description.text).toBe('1,5 mm · 10:00');
+		expect(description.text).toBe('12,0 mm/jam · Lebat · 10:00–11:00');
+	});
+
+	it('menulis jam berjalan sampai "sekarang"', () => {
+		const description = describeMeasuredRain({
+			...base,
+			status: 'raining',
+			peak: { station: 'SIDOREJO', total: 6, start: '2026-09-25T04:00:00Z', inProgress: true }
+		});
+
+		expect(description.text).toBe('6,0 mm/jam · Sedang · 11:00–sekarang');
+		expect(description.spoken).toBe('Hujan terukur 6,0 mm/jam, sedang, sejak pukul 11:00');
 	});
 
 	it('menulis tidak hujan beserta jam pembacaan terakhir', () => {

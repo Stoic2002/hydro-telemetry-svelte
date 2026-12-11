@@ -894,7 +894,7 @@
 						<div role="status" class="mt-2.5 border-t border-surface-overlay pt-2">
 							<p class="text-xs font-medium text-text-secondary">
 								Hujan terukur
-								<span class="font-normal text-text-muted">· 60 mnt terakhir</span>
+								<span class="font-normal text-text-muted">· total per jam</span>
 							</p>
 							{#if measuredRainQuery.isError}
 								<p class="mt-1 text-xs text-status-warning-strong">Tidak tersedia</p>

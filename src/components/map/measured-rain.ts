@@ -1,4 +1,4 @@
-import { RAIN_WINDOW_MINUTES, type MeasuredRain } from '$features/monitoring';
+import { rainIntensity, type MeasuredRain } from '$features/monitoring';
 import { formatDayMonthTimeWIB, formatTimeWIB } from '$shared/lib/date';
 import { formatMetric } from '$shared/utils/number';
 
@@ -13,19 +13,30 @@ export interface MeasuredRainDescription {
 	tone: 'rain' | 'dry' | 'stale';
 }
 
+const HOUR_MS = 60 * 60_000;
+
 /**
- * Teks status hujan terukur. Sengaja tanpa kategori intensitas (ringan, lebat):
- * periode yang diwakili nilai ARR Soedirman belum dikonfirmasi backend, jadi
- * "0,2 mm" belum bisa dipetakan ke skala BMKG per jam.
+ * Teks status hujan terukur: total jam itu (mm/jam), kategori intensitas BMKG,
+ * dan jamnya. Jam berjalan ditulis "10:00–sekarang" — totalnya masih bisa
+ * bertambah, jadi kategorinya batas bawah.
  */
 export function describeMeasuredRain(rain: MeasuredRain): MeasuredRainDescription {
 	if (rain.status === 'raining' && rain.peak) {
-		const station = rain.stationCount > 1 ? ` · ${rain.peak.station}` : '';
-		const value = `${formatMetric(rain.peak.value, 1)} mm`;
+		const { peak } = rain;
+		const station = rain.stationCount > 1 ? ` · ${peak.station}` : '';
+		const value = `${formatMetric(peak.total, 1)} mm/jam`;
+		const intensity = rainIntensity(peak.total);
+		const from = formatTimeWIB(peak.start);
+		const until = peak.inProgress
+			? 'sekarang'
+			: formatTimeWIB(new Date(Date.parse(peak.start) + HOUR_MS));
+		const period = `${from}–${until}`;
 
 		return {
-			text: `${value} · ${formatTimeWIB(rain.peak.time)}${station}`,
-			spoken: `Hujan terukur ${value} dalam ${RAIN_WINDOW_MINUTES} menit terakhir`,
+			text: `${value} · ${intensity} · ${period}${station}`,
+			spoken: peak.inProgress
+				? `Hujan terukur ${value}, ${intensity.toLowerCase()}, sejak pukul ${from}`
+				: `Hujan terukur ${value}, ${intensity.toLowerCase()}, pukul ${period}`,
 			tone: 'rain'
 		};
 	}

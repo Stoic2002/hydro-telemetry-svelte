@@ -4,26 +4,32 @@ import type { MonitoringParameterLatest } from './model';
  * Hujan terukur dari penakar hujan (ARR) milik PLTA sendiri — pengukuran,
  * bukan perkiraan seperti citra awan Himawari di peta yang sama.
  *
- * Yang diketahui dari data staging per 25 Sep 2026:
+ * Yang sudah dipastikan backend (Swagger dan catatan 9 Des 2026, poin A3):
  *
- * - Setiap stasiun mengirim tiap jam tepat (:00), **termasuk 0 saat kering**.
- *   Jadi 0 berarti tidak hujan, sedangkan tidak ada pembacaan berarti
- *   penakarnya bermasalah — keduanya harus tampil berbeda.
- * - Stasiun ARR Soedirman (OPC UA) juga melapor di tengah jam begitu nilainya
- *   berubah, dan nilainya berupa **keadaan**, bukan pertambahan: 03.56 = 0,2,
- *   04.00 = 0,2, 04.06 = 0. Menjumlahkannya menghitung hujan yang sama dua kali,
- *   karena itu jendela diringkas dengan **maksimum**, bukan jumlah.
- * - Waktu di snapshot `/monitoring/.../latest` untuk ARR Soedirman tertinggal
- *   berhari-hari, padahal `/trends` menunjukkan pembacaan tiap jam — snapshot
- *   tampaknya tidak diperbarui saat nilainya 0. Karena itu "masih mengirim"
- *   dinilai dari pembacaan terakhir di /trends juga, bukan snapshot saja.
- * - Periode yang diwakili nilai itu (10 menit? 1 jam?) belum dikonfirmasi
- *   backend. Sampai itu jelas, kategori intensitas BMKG tidak ditampilkan —
- *   "0,2 mm" bisa berarti hujan ringan atau cukup deras tergantung periodenya.
+ * - ARR Soedirman (`ARR_GI`, `ARR_ST01..03`) = **akumulasi mm sejak awal jam**,
+ *   diperbarui ±10 menit dan kembali ke 0 tiap pergantian jam. Total satu jam
+ *   = nilai terbesar dalam (HH:00, HH+1:00]. ARR PJT (Sidorejo, Wadaslintang)
+ *   sudah satu nilai total per jam.
+ * - `/trends` dengan `resolution=1h` menyajikan curah hujan sebagai **total per
+ *   jam** untuk kedua jenis itu, jadi angkanya langsung mm/jam dan bisa
+ *   dipetakan ke kategori intensitas BMKG. Dulu FE mengambil nilai mentah dan
+ *   meringkas 60 menit bergulir dengan maksimum, yang bisa mencampur dua jam.
+ * - Penakar mengirim 0 saat kering. Jadi 0 berarti tidak hujan, sedangkan
+ *   tidak ada pembacaan berarti penakarnya bermasalah — keduanya harus tampil
+ *   berbeda.
+ * - Waktu ARR Soedirman di `/monitoring/.../latest` dulu tertinggal
+ *   berhari-hari; bug cache itu diperbaiki backend 4 Okt 2026. Waktu snapshot
+ *   tetap dipadukan dengan jam terakhir yang berdata di `/trends`.
  */
 
-/** Jendela bergulir ke belakang dari sekarang, bukan jam kalender. */
-export const RAIN_WINDOW_MINUTES = 60;
+/**
+ * Jam yang ditimbang: jam berjalan (total sementara) dan satu jam sebelumnya
+ * yang sudah lengkap. Yang lebih besar yang ditampilkan, supaya hujan yang
+ * baru turun langsung terlihat tanpa menunggu jamnya selesai.
+ */
+export const RAIN_HOURS_CONSIDERED = 2;
+
+const HOUR_MS = 60 * 60_000;
 
 /**
  * Lewat dari ini tanpa pembacaan, penakar dianggap tidak mengirim. Sama dengan
@@ -31,21 +37,40 @@ export const RAIN_WINDOW_MINUTES = 60;
  */
 export const RAIN_GAUGE_STALE_MINUTES = 180;
 
-export interface RainReading {
-	time: string;
-	value: number;
+/** Total hujan satu jam; `start` = awal jam (bucket `1h` dari `/trends`). */
+export interface RainHour {
+	start: string;
+	total: number;
 }
 
 export interface RainStationWindow {
 	station: string;
-	/** Waktu pembacaan terakhir menurut snapshot monitoring. Bisa tertinggal. */
+	/** Waktu pembacaan terakhir menurut snapshot monitoring. */
 	latestTime: string | null;
-	/**
-	 * Pembacaan sepanjang `RAIN_GAUGE_STALE_MINUTES` terakhir — cukup panjang
-	 * untuk membuktikan penakar masih mengirim. Puncak hujan hanya diambil dari
-	 * `RAIN_WINDOW_MINUTES` terakhirnya.
-	 */
-	readings: RainReading[];
+	/** Total per jam sepanjang `RAIN_GAUGE_STALE_MINUTES` terakhir. */
+	hours: RainHour[];
+}
+
+/**
+ * Kategori intensitas hujan per jam menurut BMKG: ringan 1–5, sedang 5–10,
+ * lebat 10–20, sangat lebat > 20 mm/jam. Di bawah 1 mm/jam ditulis "Sangat
+ * ringan" supaya setiap hujan terukur punya kategori (keputusan tim 11 Des
+ * 2026).
+ */
+export type RainIntensity = 'Sangat ringan' | 'Ringan' | 'Sedang' | 'Lebat' | 'Sangat lebat';
+
+export function rainIntensity(mmPerHour: number): RainIntensity {
+	if (mmPerHour < 1) return 'Sangat ringan';
+	if (mmPerHour < 5) return 'Ringan';
+	if (mmPerHour < 10) return 'Sedang';
+	if (mmPerHour <= 20) return 'Lebat';
+	return 'Sangat lebat';
+}
+
+export interface RainPeak extends RainHour {
+	station: string;
+	/** Jam berjalan: totalnya masih bisa bertambah sampai jam itu selesai. */
+	inProgress: boolean;
 }
 
 export type MeasuredRainStatus = 'raining' | 'dry' | 'stale';
@@ -55,8 +80,8 @@ export interface MeasuredRain {
 	status: MeasuredRainStatus;
 	/** Jumlah stasiun hujan di PLTA ini, termasuk yang tidak mengirim. */
 	stationCount: number;
-	/** Pembacaan tertinggi dalam jendela; hanya terisi saat `raining`. */
-	peak: (RainReading & { station: string }) | null;
+	/** Jam dengan total tertinggi di antara stasiun; hanya terisi saat `raining`. */
+	peak: RainPeak | null;
 	/** Pembacaan terakhir dari stasiun yang masih mengirim, atau yang terakhir sama sekali bila semuanya diam. */
 	latestTime: string | null;
 }
@@ -91,11 +116,15 @@ export function summarizeMeasuredRain(
 	now: number
 ): MeasuredRain {
 	const staleBefore = now - RAIN_GAUGE_STALE_MINUTES * 60_000;
-	const windowStart = now - RAIN_WINDOW_MINUTES * 60_000;
+	const currentHour = Math.floor(now / HOUR_MS) * HOUR_MS;
+	const windowStart = currentHour - (RAIN_HOURS_CONSIDERED - 1) * HOUR_MS;
 
+	// Awal jam dari bucket berdata ikut dihitung sebagai bukti mengirim. Lebih
+	// awal dari pembacaan aslinya, jadi tidak pernah membuat penakar tampak
+	// lebih segar dari kenyataan.
 	const withLatest = stations.map((station) => ({
 		...station,
-		latestTime: latestOf([station.latestTime, ...station.readings.map((reading) => reading.time)])
+		latestTime: latestOf([station.latestTime, ...station.hours.map((hour) => hour.start)])
 	}));
 	const reporting = withLatest.filter((station) => {
 		const latest = timestamp(station.latestTime);
@@ -114,12 +143,18 @@ export function summarizeMeasuredRain(
 
 	const peak = reporting
 		.flatMap((station) =>
-			station.readings.map((reading) => ({ ...reading, station: station.station }))
+			station.hours.map((hour) => ({
+				...hour,
+				station: station.station,
+				at: timestamp(hour.start)
+			}))
 		)
-		.filter((reading) => (timestamp(reading.time) ?? 0) >= windowStart)
-		.reduce<(RainReading & { station: string }) | null>(
-			(highest, reading) =>
-				reading.value > 0 && (!highest || reading.value > highest.value) ? reading : highest,
+		.filter((hour) => hour.at !== null && hour.at >= windowStart && hour.at <= currentHour)
+		.reduce<RainPeak | null>(
+			(highest, { at, ...hour }) =>
+				hour.total > 0 && (!highest || hour.total > highest.total)
+					? { ...hour, inProgress: at === currentHour }
+					: highest,
 			null
 		);
 

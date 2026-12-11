@@ -95,10 +95,9 @@ async function fetchMeasuredRain(wsIds: string[], signal: AbortSignal): Promise<
 			wsIds.map((wsId) => monitoringRepository.getLatestByRiverBasin(wsId, { signal }))
 		)
 	).flat();
-	// Diambil sepanjang ambang basi, bukan hanya jendela hujan: pembacaan di sini
-	// yang membuktikan penakar masih mengirim, karena snapshot monitoring bisa
-	// tertinggal (lihat `rainfall.ts`).
-	const window = alignTrendRange(new Date(now), RAIN_GAUGE_STALE_MINUTES * 60_000, '5m');
+	// Total per jam sepanjang ambang basi, bukan hanya dua jam yang ditimbang:
+	// jam-jam berdata di sini ikut membuktikan penakar masih mengirim.
+	const window = alignTrendRange(new Date(now), RAIN_GAUGE_STALE_MINUTES * 60_000, '1h');
 
 	const summaries = await Promise.all(
 		snapshots.map(async (snapshot) => {
@@ -116,7 +115,9 @@ async function fetchMeasuredRain(wsIds: string[], signal: AbortSignal): Promise<
 							pltaId: snapshot.pltaId,
 							parameter: 'rainfall',
 							...window,
-							resolution: 'raw',
+							// `1h` = TOTAL hujan per jam (mm/jam), bukan nilai mentah ARR
+							// yang berupa akumulasi sejak awal jam.
+							resolution: '1h',
 							station: gauge.station,
 							aggregation: 'avg'
 						},
@@ -126,7 +127,7 @@ async function fetchMeasuredRain(wsIds: string[], signal: AbortSignal): Promise<
 					return {
 						station: gauge.station,
 						latestTime: gauge.time,
-						readings: series.points.map(({ time, value }) => ({ time, value }))
+						hours: series.points.map(({ time, value }) => ({ start: time, total: value }))
 					};
 				})
 			);

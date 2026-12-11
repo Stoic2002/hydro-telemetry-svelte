@@ -148,7 +148,7 @@ describe('penanda PLTA', () => {
 	it('mengekspos setiap PLTA sebagai tombol bernama', () => {
 		renderMap();
 
-		// `getPlantDisplayName` memangkas awalan jenis pembangkit (PLTA, PLTM, PB):
+		// `getPlantDisplayName` memangkas awalan jenis pembangkit (PLTA, PLTM, PLTMH):
 		// klien meminta nama unitnya saja (review 13 Nov 2026).
 		expect(screen.getByRole('button', { name: 'Buka telemetering Soedirman' })).toBeInTheDocument();
 	});
@@ -181,7 +181,12 @@ describe('hujan terukur', () => {
 					pltaId: 'plta-soedirman',
 					status: 'raining',
 					stationCount: 4,
-					peak: { station: 'ARR_ST02', value: 0.6, time: '2026-09-25T03:00:00Z' },
+					peak: {
+						station: 'ARR_ST02',
+						total: 0.6,
+						start: '2026-09-25T03:00:00Z',
+						inProgress: false
+					},
 					latestTime: '2026-09-25T03:00:00Z'
 				},
 				{
@@ -238,7 +243,9 @@ describe('hujan terukur', () => {
 		renderWithRain();
 
 		// Soedirman hujan dan Sidorejo diam: keduanya dirinci, tanpa baris ringkasan kering.
-		expect(screen.getByText('0,6 mm · 10:00 · ARR_ST02')).toBeInTheDocument();
+		expect(
+			screen.getByText('0,6 mm/jam · Sangat ringan · 10:00–11:00 · ARR_ST02')
+		).toBeInTheDocument();
 		expect(screen.queryByText(/Tidak hujan di/)).not.toBeInTheDocument();
 	});
 });

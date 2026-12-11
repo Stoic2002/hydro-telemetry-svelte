@@ -7,6 +7,6 @@ export {
 } from './api/queries';
 export { sensorProblemKey } from './sensor-health';
 export type { SensorProblem, SensorProblemKind } from './sensor-health';
-export { RAIN_GAUGE_STALE_MINUTES, RAIN_WINDOW_MINUTES } from './rainfall';
-export type { MeasuredRain, MeasuredRainStatus } from './rainfall';
+export { RAIN_GAUGE_STALE_MINUTES, rainIntensity } from './rainfall';
+export type { MeasuredRain, MeasuredRainStatus, RainIntensity, RainPeak } from './rainfall';
 export { createMonitoringStream } from './realtime/monitoring-stream.svelte';

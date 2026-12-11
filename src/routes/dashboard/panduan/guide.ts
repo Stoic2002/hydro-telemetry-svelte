@@ -153,10 +153,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Hujan terukur',
 				notes: [
 					'Berbeda dari citra awan yang hanya perkiraan, **Hujan terukur** berasal dari penakar hujan milik PLTA sendiri.',
-					'PLTA yang penakarnya mencatat hujan dalam 60 menit terakhir diberi cincin biru dan tanda tetes pada penandanya. Arahkan kursor ke penanda untuk melihat nilainya.',
-					'Daftar **Hujan terukur** di panel kanan atas memuat setiap PLTA yang punya penakar hujan, termasuk yang belum tampil di peta karena koordinatnya belum diisi.',
+					'PLTA yang penakarnya mencatat hujan pada jam ini atau jam sebelumnya diberi cincin biru dan tanda tetes pada penandanya. Arahkan kursor ke penanda untuk melihat nilainya.',
+					'Daftar **Hujan terukur** di kolom kanan peta memuat setiap PLTA yang punya penakar hujan, termasuk yang belum tampil di peta karena koordinatnya belum diisi.',
 					'Bila tertulis **Tidak diperbarui sejak …**, penakarnya tidak mengirim data lebih dari 3 jam. Itu **bukan** berarti tidak hujan.',
-					'Nilai yang ditampilkan adalah pembacaan tertinggi dalam 60 menit terakhir, dalam milimeter.'
+					'Nilai yang ditampilkan adalah total hujan satu jam (mm/jam) beserta kategori intensitas BMKG: **Sangat ringan** (< 1), **Ringan** (1–5), **Sedang** (5–10), **Lebat** (10–20), dan **Sangat lebat** (> 20 mm/jam). Dari jam ini dan jam sebelumnya, yang ditampilkan adalah yang lebih besar.',
+					'Jam yang masih berjalan ditulis sampai **sekarang**, misalnya 11:00–sekarang. Totalnya masih bisa bertambah sampai jam itu selesai.'
 				]
 			},
 			{
