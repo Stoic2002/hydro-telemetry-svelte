@@ -666,6 +666,9 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   sesudah tata letak dan nama; satu kunci ditolak `400 GalatModeIsian` = tidak
   ada yang berubah, alasannya per baris (`getEntryModeErrorDetail`). Baris
   `manual` lalu membawa `input`, jadi tombol Input data muncul dengan sendirinya.
+  `mode_isian_keterangan` **tidak dirender** (permintaan tim 13 Des 2026):
+  isinya catatan teknis seperti "diisi operator (POST /telemetry/upload);
+  berlaku sampai diubah".
 - **Prediksi usang (13 Des 2026)**: Forecasting memberi badge **Usang** dan
   catatan bila `generated_at` lebih tua dari 26 jam (`isForecastStale`; run
   harian 00.30 WIB + tenggang). Server menyajikan run sah terakhir, jadi run

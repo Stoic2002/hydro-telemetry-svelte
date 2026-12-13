@@ -433,14 +433,15 @@
 									onChange={(manual) =>
 										(modeDraft = { ...modeDraft, [metric.key]: manual ? 'manual' : 'otomatis' })}
 								/>
+								<!-- `mode_isian_keterangan` server sengaja tidak dirender: isinya catatan
+								     teknis ("… (POST /telemetry/upload); berlaku sampai diubah"), bukan untuk
+								     operator (permintaan tim 13 Des 2026). -->
 								{#if mode !== metric.entryMode}
 									<p class="text-xs text-text-muted">
 										{mode === 'manual'
 											? 'Setelah disimpan, baris ini mendapat tombol Input data; server berhenti menghitungnya mulai siklus jam berikutnya.'
 											: 'Setelah disimpan, server kembali menghitung baris ini mulai siklus jam berikutnya.'}
 									</p>
-								{:else if metric.entryModeNote}
-									<p class="text-xs text-text-muted">{metric.entryModeNote}</p>
 								{/if}
 							</li>
 						{/each}

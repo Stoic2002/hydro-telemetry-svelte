@@ -48,7 +48,7 @@ function visibility(
 		entryMode: metric.key === 'inflow' ? ('otomatis' as const) : null,
 		entryModeNote:
 			metric.key === 'inflow'
-				? 'Dihitung server dari neraca air tiap jam.'
+				? 'diisi operator (POST /telemetry/upload); berlaku sampai diubah'
 				: metric.key === 'tma_waduk'
 					? 'Diukur sensor.'
 					: null
@@ -318,7 +318,8 @@ describe('sheet atur tampilan metrik', () => {
 			const section = await screen.findByRole('region', { name: 'Mode isian' });
 			expect(within(section).getByRole('switch', { name: /Inflow/ })).toBeInTheDocument();
 			expect(within(section).queryByRole('switch', { name: /TMA Waduk/ })).not.toBeInTheDocument();
-			expect(within(section).getByText('Dihitung server dari neraca air tiap jam.')).toBeVisible();
+			// Keterangan server berisi catatan teknis, bukan untuk operator.
+			expect(within(section).queryByText(/POST \/telemetry\/upload/)).not.toBeInTheDocument();
 		});
 
 		it('tidak dirender tanpa hak admin', async () => {
