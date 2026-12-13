@@ -53,3 +53,20 @@ export function formatForecastModelName(name: string | null | undefined): string
 	const label = PARAMETER_NAMES[parameter] ?? parameter.replaceAll('_', ' ');
 	return `Model ${label} · ${hours} jam ke depan${version ? ` · ${version}` : ''}`;
 }
+
+/**
+ * Batas umur prediksi sebelum dianggap usang. Run harian berjalan 00.30 WIB,
+ * jadi prediksi yang sehat paling tua ±24 jam; 2 jam tenggang supaya run yang
+ * sedang berjalan tidak langsung terbaca usang. Server menyajikan run SAH
+ * terakhir — bila run harian gagal (mis. masukan TMA terputus), yang tersaji
+ * run hari-hari sebelumnya (catatan backend 13 Des 2026: "> ~1 hari").
+ */
+export const FORECAST_STALE_AFTER_HOURS = 26;
+
+/** `true` bila prediksi dibuat lebih dari `FORECAST_STALE_AFTER_HOURS` sebelum `now`. */
+export function isForecastStale(generatedAt: string | null | undefined, now: number): boolean {
+	if (!generatedAt) return false;
+	const generated = Date.parse(generatedAt);
+	if (!Number.isFinite(generated)) return false;
+	return now - generated > FORECAST_STALE_AFTER_HOURS * 60 * 60 * 1000;
+}

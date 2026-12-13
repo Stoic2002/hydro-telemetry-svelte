@@ -1,4 +1,4 @@
-import type { DailyMetricVisibility, DailyReportPanel } from './model';
+import type { DailyEntryMode, DailyMetricVisibility, DailyReportPanel } from './model';
 
 export const DAILY_PANEL_LABEL: Record<DailyReportPanel, string> = {
 	hulu: 'Hulu',
@@ -23,6 +23,27 @@ export function visibilityChanges(
 	for (const metric of metrics) {
 		const next = draft[metric.key];
 		if (next !== undefined && next !== metric.hidden) changes[metric.key] = next;
+	}
+
+	return changes;
+}
+
+/**
+ * Mode isian yang benar-benar berubah. Seperti `visibilityChanges`, draf hanya
+ * memuat sakelar yang disentuh; baris yang tak dapat dialihkan (`entryMode`
+ * `null`) tidak pernah dikirim — server menolak SELURUH permintaan karenanya.
+ */
+export function entryModeChanges(
+	metrics: DailyMetricVisibility[],
+	draft: Record<string, DailyEntryMode>
+): Record<string, DailyEntryMode> {
+	const changes: Record<string, DailyEntryMode> = {};
+
+	for (const metric of metrics) {
+		const next = draft[metric.key];
+		if (next !== undefined && metric.entryMode !== null && next !== metric.entryMode) {
+			changes[metric.key] = next;
+		}
 	}
 
 	return changes;

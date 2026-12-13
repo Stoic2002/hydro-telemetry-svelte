@@ -58,7 +58,10 @@ class FakeWebSocket {
 	// `.svelte.ts`.
 	private readonly listeners: Record<string, FakeListener[]> = {};
 
-	constructor(readonly url: string) {
+	constructor(
+		readonly url: string,
+		readonly protocols?: string | string[]
+	) {
 		FakeWebSocket.instances.push(this);
 	}
 
@@ -192,14 +195,15 @@ describe('siklus koneksi', () => {
 		expect(stream.status).toBe('open');
 	});
 
-	it('menyertakan token dan lingkup pada URL koneksi', async () => {
+	it('mengirim token lewat subprotocol, bukan URL, dan lingkup di URL', async () => {
 		renderStream();
 		await advance(10);
 
 		const url = connectionUrl();
 		expect(url.protocol).toMatch(/^wss?:$/);
-		expect(url.searchParams.get('token')).toBe('token-uji');
+		expect(url.searchParams.has('token')).toBe(false);
 		expect(url.searchParams.get('plta_id')).toBe(PLTA_ID);
+		expect(FakeWebSocket.latest.protocols).toEqual(['bearer', 'token-uji']);
 	});
 
 	it('memakai ws_id saat lingkupnya wilayah sungai', async () => {

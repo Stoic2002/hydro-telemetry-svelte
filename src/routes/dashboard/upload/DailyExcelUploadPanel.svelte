@@ -6,7 +6,7 @@
 	import SelectedFile from '$components/controls/SelectedFile.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import SegmentedControl from '$components/controls/SegmentedControl.svelte';
-	import StatusToggle from '$components/controls/StatusToggle.svelte';
+	import Select from '$components/controls/Select.svelte';
 	import Banner from '$components/ui/Banner.svelte';
 	import InfoTip from '$components/ui/InfoTip.svelte';
 	import UploadHistoryPanel from '$features/audit/components/UploadHistoryPanel.svelte';
@@ -16,13 +16,15 @@
 		getDailyExcelErrorDetail,
 		getMonthlyExcelErrorMessage,
 		type DailyEmptyCellMode,
-		type DailyHydrologyExcelResult
+		type DailyHydrologyExcelResult,
+		type DailyTemplateRows
 	} from '$features/hydrology';
 	import { downloadBlob } from '$shared/lib/download';
 	import { notificationStore } from '$shared/lib/notification.svelte';
 	import { toISODateWIB } from '$shared/lib/date';
 	import {
-		MAX_DAILY_TEMPLATE_RANGE_DAYS,
+		DAILY_TEMPLATE_MAX_DAYS,
+		DAILY_TEMPLATE_ROW_OPTIONS,
 		dailyTemplateFilename,
 		dailyTemplateRangeError,
 		formatUploadedPeriods
@@ -53,8 +55,10 @@
 	let fromDate = $state(today);
 	let toDate = $state(today);
 	// Dua pilihan, dua-duanya bawaan server bila tidak disentuh: template satu
-	// baris per tanggal, dan sel kosong dilewati.
-	let perHour = $state(false);
+	// baris per tanggal, dan sel kosong dilewati. Per setengah jam (12 Des 2026)
+	// untuk rencana debit turbin per unit.
+	let templateRowsValue = $state<string>('daily');
+	const templateRows = $derived(templateRowsValue as DailyTemplateRows);
 	let emptyCells = $state<DailyEmptyCellMode>('skip');
 
 	const isUploading = $derived(uploadMutation.isPending);
@@ -74,7 +78,10 @@
 	);
 
 	/** Pesan rentang yang pasti ditolak server, supaya tombol unduh tidak dicoba sia-sia. */
-	const rangeError = $derived(dailyTemplateRangeError(fromDate, toDate));
+	const rangeError = $derived(dailyTemplateRangeError(fromDate, toDate, templateRows));
+	const rowsPerDate = $derived(
+		{ daily: 'satu baris', hourly: '24 baris', 'half-hourly': '48 baris' }[templateRows]
+	);
 
 	function validateWorkbook(file: File): string | null {
 		if (!file.name.toLowerCase().endsWith('.xlsx')) {
@@ -105,9 +112,9 @@
 			const blob = await templateMutation.mutateAsync({
 				from: fromDate,
 				to: toDate === fromDate ? undefined : toDate,
-				perHour
+				rows: templateRows
 			});
-			downloadBlob(blob, dailyTemplateFilename(fromDate, toDate, perHour));
+			downloadBlob(blob, dailyTemplateFilename(fromDate, toDate, templateRows));
 		} catch (error) {
 			notificationStore.addToast({ type: 'error', message: getMonthlyExcelErrorMessage(error) });
 		}
@@ -307,14 +314,11 @@
 				error={rangeError ?? undefined}
 			/>
 
-			<StatusToggle
-				label="Baris per jam"
-				activeLabel="Per jam"
-				align="stretch"
-				inactiveLabel="Harian"
-				isActive={perHour}
+			<Select
+				label="Baris per tanggal"
+				bind:value={templateRowsValue}
 				disabled={templateMutation.isPending}
-				onChange={(next) => (perHour = next)}
+				options={DAILY_TEMPLATE_ROW_OPTIONS}
 			/>
 
 			<button
@@ -331,9 +335,13 @@
 				tips={[
 					{
 						term: 'Template',
-						text: `${perHour ? '24 baris' : 'satu baris'} per PLTA per tanggal, maks. ${MAX_DAILY_TEMPLATE_RANGE_DAYS} hari, sudah berisi nilai tersimpan.`
+						text: `${rowsPerDate} per PLTA per tanggal, maks. ${DAILY_TEMPLATE_MAX_DAYS[templateRows]} hari, sudah berisi nilai tersimpan.`
 					},
 					{ term: 'Sel gelap:', text: 'tidak berlaku untuk PLTA itu, biarkan kosong.' },
+					{
+						term: 'Rencana',
+						text: 'berlaku sampai baris terisi berikutnya pada tanggal yang sama; cukup isi saat rencananya berubah.'
+					},
 					{ term: 'kode_plta + tanggal', text: 'adalah kuncinya; nama_plta hanya rujukan.' },
 					{
 						term: 'Konstanta',

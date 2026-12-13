@@ -432,14 +432,23 @@ describe('Excel harian seluruh PLTA', () => {
 		expect(options?.query).toEqual({ tanggal: '2026-09-01', sampai: '2026-09-30' });
 	});
 
-	it('meminta template per jam hanya bila dipilih', async () => {
+	it('meminta template per jam atau per setengah jam hanya bila dipilih', async () => {
 		apiRequestMock.mockResolvedValue(new Blob(['xlsx']));
 
-		await httpHydrologyRepository.downloadDailyTemplate('2026-09-01', undefined, { perHour: true });
+		await httpHydrologyRepository.downloadDailyTemplate('2026-09-01', undefined, {
+			rows: 'hourly'
+		});
+		await httpHydrologyRepository.downloadDailyTemplate('2026-09-01', undefined, {
+			rows: 'half-hourly'
+		});
 		await httpHydrologyRepository.downloadDailyTemplate('2026-09-01');
 
 		expect(apiRequestMock.mock.calls[0][1]?.query).toMatchObject({ per_jam: 'true' });
+		expect(apiRequestMock.mock.calls[0][1]?.query?.per_setengah_jam).toBeUndefined();
+		expect(apiRequestMock.mock.calls[1][1]?.query).toMatchObject({ per_setengah_jam: 'true' });
 		expect(apiRequestMock.mock.calls[1][1]?.query?.per_jam).toBeUndefined();
+		expect(apiRequestMock.mock.calls[2][1]?.query?.per_jam).toBeUndefined();
+		expect(apiRequestMock.mock.calls[2][1]?.query?.per_setengah_jam).toBeUndefined();
 	});
 
 	it('mengirim `isi_kosong` hanya saat memilih mewarisi nilai terakhir', async () => {
@@ -845,6 +854,38 @@ describe('getDaily', () => {
 		expect(panel.daily?.upstream.ph_hulu).not.toHaveProperty('urutan');
 	});
 
+	it('memetakan `jadwal` rencana turbin per unit menjadi `schedule`', async () => {
+		const plan = {
+			value: 20,
+			unit: 'm3/s',
+			label: 'Rencana Debit Turbin Unit 1',
+			time: '2026-12-13T07:00:00+07:00',
+			source: 'plan',
+			stations: null
+		};
+		const jadwal = [
+			{ time: '2026-12-13T00:00:00+07:00', value: null },
+			{ time: '2026-12-13T00:30:00+07:00', value: 20 }
+		];
+		apiRequestMock.mockResolvedValue({
+			...dashboardResponse(),
+			daily: {
+				tanggal: '2026-12-13',
+				constants: null,
+				hulu: {},
+				dam: { rencana_debit_turbin_unit_1: { ...plan, jadwal }, debit_spillway: plan },
+				hilir: {},
+				pending_formulas: []
+			}
+		});
+
+		const panel = await httpHydrologyRepository.getDaily(PLTA_ID);
+
+		expect(panel.daily?.dam.rencana_debit_turbin_unit_1.schedule).toEqual(jadwal);
+		expect(panel.daily?.dam.rencana_debit_turbin_unit_1).not.toHaveProperty('jadwal');
+		expect(panel.daily?.dam.debit_spillway).not.toHaveProperty('schedule');
+	});
+
 	it('tetap menerima PLTA lama yang belum punya dmn_units', async () => {
 		apiRequestMock.mockResolvedValue({
 			plta: { id: PLTA_ID, code: 'X', name: 'Y', constants: null },
@@ -907,7 +948,9 @@ describe('visibilitas metrik harian', () => {
 				isCustomOrder: false,
 				// Server lama tanpa `label_bawaan`: nama bawaan = nama yang berlaku.
 				defaultLabel: 'TMA Waduk',
-				isLabelCustom: false
+				isLabelCustom: false,
+				entryMode: null,
+				entryModeNote: null
 			},
 			{
 				key: 'ph_hulu',
@@ -916,9 +959,38 @@ describe('visibilitas metrik harian', () => {
 				hidden: true,
 				isCustomOrder: true,
 				defaultLabel: 'pH Hulu',
-				isLabelCustom: false
+				isLabelCustom: false,
+				entryMode: null,
+				entryModeNote: null
 			}
 		]);
+	});
+
+	it('membaca mode isian dan mengirim perubahannya ke `mode-isian`', async () => {
+		apiRequestMock.mockResolvedValue({
+			...VISIBILITY,
+			metrik: [
+				{
+					...VISIBILITY.metrik[0],
+					key: 'inflow',
+					mode_isian: 'manual',
+					mode_isian_keterangan: 'Diisi operator lewat inflow.'
+				}
+			]
+		});
+
+		const visibility = await httpHydrologyRepository.setDailyEntryModes(PLTA_ID, {
+			inflow: 'manual'
+		});
+
+		const [endpoint, options] = apiRequestMock.mock.calls[0];
+		expect(endpoint).toBe(`/api/v1/dashboard/plta/${PLTA_ID}/daily/mode-isian`);
+		expect(options?.method).toBe('PUT');
+		expect(options?.json).toEqual({ mode: { inflow: 'manual' } });
+		expect(visibility.metrics[0]).toMatchObject({
+			entryMode: 'manual',
+			entryModeNote: 'Diisi operator lewat inflow.'
+		});
 	});
 
 	it('mengirim ganti nama metrik dalam kunci `label`', async () => {

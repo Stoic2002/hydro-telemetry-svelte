@@ -4,7 +4,7 @@ import {
 	axisMapping,
 	buildTrendChart,
 	selectTrendChart,
-	stepPoints,
+	stepCornerTimes,
 	trendChartOptions,
 	trendReferenceKeys,
 	valueAt,
@@ -97,17 +97,63 @@ describe('model grafik daftar tren', () => {
 		expect(chart.hasData).toBe(true);
 	});
 
-	it('rencana harian menjadi garis tangga', () => {
-		const steps = stepPoints([
-			point('2026-10-12T00:00:00Z', 10),
-			point('2026-10-13T00:00:00Z', 12)
-		]);
+	it('rencana harian menjadi garis tangga sampai 24.00 WIB', () => {
+		// 00.00 WIB 12 dan 13 Okt.
+		const corners = stepCornerTimes([
+			point('2026-10-11T17:00:00Z', 10),
+			point('2026-10-12T17:00:00Z', 12)
+		]).map((time) => new Date(time).toISOString());
 
-		expect(steps.map((entry) => [entry.time, entry.value])).toEqual([
-			['2026-10-12T00:00:00Z', 10],
-			['2026-10-13T00:00:00Z', 10],
-			['2026-10-13T00:00:00Z', 12]
+		expect(corners).toEqual([
+			'2026-10-11T17:00:00.000Z',
+			'2026-10-12T16:59:59.999Z',
+			'2026-10-12T17:00:00.000Z',
+			'2026-10-13T16:59:59.999Z'
 		]);
+	});
+
+	it('sudut akhir hari tidak melewati data terakhir deret lain', () => {
+		const corners = stepCornerTimes(
+			[point('2026-10-11T17:00:00Z', 10)],
+			Date.parse('2026-10-12T05:00:00Z')
+		);
+
+		expect(corners.map((time) => new Date(time).toISOString())).toEqual([
+			'2026-10-11T17:00:00.000Z',
+			'2026-10-12T05:00:00.000Z'
+		]);
+	});
+
+	it('rencana tidak berlanjut ke tanggal berikutnya', () => {
+		const chart = chartOf(
+			item('rencana', { source: 'plan' }, [point('2026-10-12T01:00:00Z', 10)]),
+			item('tma', {}, [
+				point('2026-10-12T05:00:00Z', 1),
+				point('2026-10-12T18:00:00Z', 2),
+				point('2026-10-12T20:00:00Z', 3)
+			])
+		);
+		const [plan] = chart.series;
+		const valueOn = (iso: string) =>
+			chart.data.find((datum) => datum.iso === new Date(iso).toISOString())?.values[plan.id];
+
+		// 12.00 WIB 12 Okt: rencana berlaku; 01.00 dan 03.00 WIB 13 Okt: belum ada rencana.
+		expect(valueOn('2026-10-12T05:00:00Z')).toBe(10);
+		expect(valueOn('2026-10-12T18:00:00Z')).toBeUndefined();
+		expect(valueOn('2026-10-12T20:00:00Z')).toBeUndefined();
+		expect(valueAt(plan, Date.parse('2026-10-12T18:00:00Z'))).toBeUndefined();
+	});
+
+	it('garis tangga terisi di waktu milik deret lain', () => {
+		const chart = chartOf(
+			item('rencana', { source: 'plan' }, [point('2026-10-11T17:00:00Z', 10)]),
+			item('tma', {}, [point('2026-10-12T02:00:00Z', 1), point('2026-10-12T03:00:00Z', 2)])
+		);
+		const [plan] = chart.series;
+
+		expect(
+			chart.data.filter((datum) => datum.values[plan.id] === 10).map((datum) => datum.iso)
+		).toEqual(['2026-10-11T17:00:00.000Z', '2026-10-12T02:00:00.000Z', '2026-10-12T03:00:00.000Z']);
 	});
 
 	it('tooltip garis tangga memakai nilai terakhir yang berlaku', () => {

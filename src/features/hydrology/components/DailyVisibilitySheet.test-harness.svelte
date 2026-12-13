@@ -12,16 +12,26 @@
 		pltaId,
 		panel = 'hulu',
 		canRename = false,
+		canSetEntryMode = false,
 		onClose = () => {}
 	}: {
 		queryClient: QueryClient;
 		pltaId: string;
 		panel?: DailyReportPanel;
 		canRename?: boolean;
+		canSetEntryMode?: boolean;
 		onClose?: () => void;
 	} = $props();
 </script>
 
 <QueryClientProvider client={queryClient}>
-	<DailyVisibilitySheet isOpen {pltaId} {panel} {canRename} plantName="Soedirman" {onClose} />
+	<DailyVisibilitySheet
+		isOpen
+		{pltaId}
+		{panel}
+		{canRename}
+		{canSetEntryMode}
+		plantName="Soedirman"
+		{onClose}
+	/>
 </QueryClientProvider>

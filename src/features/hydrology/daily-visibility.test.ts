@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	entryModeChanges,
 	groupByPanel,
 	panelOrderChanges,
 	resolvePanelOrder,
@@ -20,8 +21,17 @@ const metrics: DailyMetricVisibility[] = (
 			isCustomOrder: false
 		},
 		{ key: 'ph_hilir', panel: 'hilir', label: 'pH Hilir', hidden: false, isCustomOrder: false }
-	] satisfies Omit<DailyMetricVisibility, 'defaultLabel' | 'isLabelCustom'>[]
-).map((metric) => ({ ...metric, defaultLabel: metric.label, isLabelCustom: false }));
+	] satisfies Omit<
+		DailyMetricVisibility,
+		'defaultLabel' | 'isLabelCustom' | 'entryMode' | 'entryModeNote'
+	>[]
+).map((metric) => ({
+	...metric,
+	defaultLabel: metric.label,
+	isLabelCustom: false,
+	entryMode: metric.key === 'inflow' ? 'otomatis' : null,
+	entryModeNote: null
+}));
 
 describe('visibilityChanges', () => {
 	it('hanya memuat kunci yang berbeda dari kondisi tersimpan', () => {
@@ -95,5 +105,17 @@ describe('panelOrderChanges', () => {
 		expect(panelOrderChanges(metrics, { hulu: ['inflow', 'tma_waduk'] })).toEqual({
 			hulu: ['inflow', 'tma_waduk', 'ph_hulu']
 		});
+	});
+});
+
+describe('entryModeChanges', () => {
+	it('hanya mengirim mode yang berubah pada baris yang dapat dialihkan', () => {
+		expect(entryModeChanges(metrics, { inflow: 'manual' })).toEqual({ inflow: 'manual' });
+		expect(entryModeChanges(metrics, { inflow: 'otomatis' })).toEqual({});
+	});
+
+	it('baris yang tak dapat dialihkan tidak pernah dikirim', () => {
+		// Satu kunci yang ditolak membuat server menolak seluruh permintaan.
+		expect(entryModeChanges(metrics, { tma_waduk: 'manual' })).toEqual({});
 	});
 });

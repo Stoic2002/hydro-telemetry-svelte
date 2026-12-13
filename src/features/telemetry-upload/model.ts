@@ -47,10 +47,12 @@ export interface TelemetryDeleteResult {
 
 /**
  * Cakupan template unggah satu parameter. Server membedakan periode
- * (`harian`/`bulanan`) dan resolusi (`jam`/`hari`); kombinasi harian per
- * hari — satu baris — tidak ditawarkan.
+ * (`harian`/`bulanan`) dan resolusi (`jam`/`setengah_jam`/`hari`); kombinasi
+ * harian per hari — satu baris — tidak ditawarkan. Setengah jam (12 Des 2026)
+ * untuk rencana debit per slot, mis. rencana debit turbin per unit.
  */
-export type TelemetryTemplateScope = 'day-hourly' | 'month-hourly' | 'month-daily';
+export type TelemetryTemplateScope =
+	'day-hourly' | 'day-half-hourly' | 'month-hourly' | 'month-half-hourly' | 'month-daily';
 
 export interface DownloadTelemetryTemplateInput {
 	pltaId: string;

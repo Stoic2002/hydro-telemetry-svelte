@@ -143,6 +143,11 @@ async function proxyHttp(request: Request, target: URL, clientAddress?: string):
 
 interface SocketData {
 	target: string;
+	/**
+	 * Subprotocol yang diminta browser. Access token monitoring dikirim di sini
+	 * (`bearer, <token>`), bukan di URL, jadi harus diteruskan ke backend.
+	 */
+	protocols: string[];
 	upstream: WebSocket | null;
 	/** Pesan dari browser yang tiba sebelum koneksi ke backend terbuka. */
 	pending: (string | Uint8Array)[];
@@ -190,8 +195,16 @@ Bun.serve<SocketData>({
 
 			if (request.headers.get('upgrade')?.toLowerCase() === 'websocket') {
 				target.protocol = target.protocol === 'https:' ? 'wss:' : 'ws:';
+				const protocols = (request.headers.get('sec-websocket-protocol') ?? '')
+					.split(',')
+					.map((value) => value.trim())
+					.filter(Boolean);
+				// Browser menolak jabat tangan bila meminta subprotocol tetapi jawaban
+				// server tidak memilih satu pun. Backend memilih `bearer`; proxy ini
+				// menjawab sama, lalu meneruskan seluruh daftar ke backend.
 				const upgraded = server.upgrade(request, {
-					data: { target: target.toString(), upstream: null, pending: [] }
+					headers: protocols.length > 0 ? { 'Sec-WebSocket-Protocol': protocols[0] } : undefined,
+					data: { target: target.toString(), protocols, upstream: null, pending: [] }
 				});
 				return upgraded ? undefined : new Response('Upgrade WebSocket gagal', { status: 400 });
 			}
@@ -218,7 +231,10 @@ Bun.serve<SocketData>({
 	},
 	websocket: {
 		open(ws) {
-			const upstream = new WebSocket(ws.data.target);
+			const upstream =
+				ws.data.protocols.length > 0
+					? new WebSocket(ws.data.target, ws.data.protocols)
+					: new WebSocket(ws.data.target);
 			upstream.binaryType = 'arraybuffer';
 			ws.data.upstream = upstream;
 
@@ -230,7 +246,7 @@ Bun.serve<SocketData>({
 				ws.send(event.data);
 			});
 			upstream.addEventListener('error', () => {
-				// URL tidak dicatat karena membawa access token.
+				// URL tidak dicatat: klien lama masih bisa membawa `?token=`.
 				console.error('WebSocket ke backend gagal');
 			});
 			// Kode dari backend diteruskan utuh supaya klien tetap bisa membedakan

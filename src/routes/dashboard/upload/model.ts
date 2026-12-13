@@ -1,4 +1,5 @@
 import { formatDayMonthYearWIB } from '$shared/lib/date';
+import type { DailyTemplateRows } from '$features/hydrology';
 import type { Plant, UploadTab } from '$features/plta';
 import type { ElevationCurveSummary } from '$features/uploads';
 
@@ -75,6 +76,22 @@ export function resolveEvaPlant(plants: Plant[], requestedId: string | null): Pl
 /** Batas server untuk satu template harian — pagar salah ketik. */
 export const MAX_DAILY_TEMPLATE_RANGE_DAYS = 92;
 
+/**
+ * Rentang maksimum menurut baris per tanggal. Server membatasi 744 baris per
+ * PLTA: per jam = 31 hari, per setengah jam = 15 hari (Swagger 13 Des 2026).
+ */
+export const DAILY_TEMPLATE_MAX_DAYS: Record<DailyTemplateRows, number> = {
+	daily: MAX_DAILY_TEMPLATE_RANGE_DAYS,
+	hourly: 31,
+	'half-hourly': 15
+};
+
+export const DAILY_TEMPLATE_ROW_OPTIONS: { value: DailyTemplateRows; label: string }[] = [
+	{ value: 'daily', label: 'Satu baris per tanggal' },
+	{ value: 'hourly', label: 'Per jam (24 baris)' },
+	{ value: 'half-hourly', label: 'Per setengah jam (48 baris)' }
+];
+
 const DAY_MS = 24 * 60 * 60 * 1_000;
 
 /**
@@ -82,23 +99,35 @@ const DAY_MS = 24 * 60 * 60 * 1_000;
  * Diperiksa di klien supaya operator tidak menunggu unduhan yang sudah pasti
  * ditolak server dengan pesan yang sama.
  */
-export function dailyTemplateRangeError(from: string, to: string): string | null {
+export function dailyTemplateRangeError(
+	from: string,
+	to: string,
+	rows: DailyTemplateRows = 'daily'
+): string | null {
 	if (!from || !to) return 'Isi tanggal awal dan akhir.';
 
 	const span = (Date.parse(to) - Date.parse(from)) / DAY_MS;
 	if (!Number.isFinite(span)) return 'Tanggal tidak valid.';
 	if (span < 0) return 'Tanggal akhir tidak boleh sebelum tanggal awal.';
-	if (span + 1 > MAX_DAILY_TEMPLATE_RANGE_DAYS) {
-		return `Rentang maksimal ${MAX_DAILY_TEMPLATE_RANGE_DAYS} hari.`;
+	const maxDays = DAILY_TEMPLATE_MAX_DAYS[rows];
+	if (span + 1 > maxDays) {
+		return rows === 'daily'
+			? `Rentang maksimal ${maxDays} hari.`
+			: `Rentang maksimal ${maxDays} hari untuk template ${rows === 'hourly' ? 'per jam' : 'per setengah jam'}.`;
 	}
 
 	return null;
 }
 
 /** `hidrologi_harian_2026-09-01_sd_2026-09-30.xlsx` — rentangnya terbaca dari nama berkas. */
-export function dailyTemplateFilename(from: string, to: string, perHour = false): string {
+export function dailyTemplateFilename(
+	from: string,
+	to: string,
+	rows: DailyTemplateRows = 'daily'
+): string {
 	const range = to === from ? from : `${from}_sd_${to}`;
-	return `hidrologi_harian_${range}${perHour ? '_per-jam' : ''}.xlsx`;
+	const suffix = { daily: '', hourly: '_per-jam', 'half-hourly': '_per-setengah-jam' }[rows];
+	return `hidrologi_harian_${range}${suffix}.xlsx`;
 }
 
 /** Tanggal-tanggal hasil unggah dirangkum jadi satu rentang untuk dibaca operator. */

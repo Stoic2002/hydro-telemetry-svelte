@@ -224,7 +224,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'Menampilkan kondisi **hari ini** untuk tiga zona: hulu, bendungan, dan hilir.',
 					'Penanda sumber ada di kanan atas, di bawah pemilih PLTA. Penanda **Realtime aktif** berarti koneksi ke server terbuka dan nilai sensor langsung masuk begitu dikirim. Bila tertulis **Realtime belum aktif**, tekan **Hubungkan ulang** bila tombol itu muncul.',
 					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
-					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian, Isian manual, atau Ringkas). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.'
+					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian, Isian manual, atau Ringkas). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.',
+					'Rencana debit turbin per unit menampilkan rencana yang berlaku saat ini. Tekan **Jadwal** di barisnya untuk melihat rencana sehari penuh per rentang jam; rentang yang sedang berlaku ditandai **berlaku**.'
 				]
 			},
 			{
@@ -252,6 +253,20 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				],
 				notes: [
 					'Bila satu nama ditolak — kosong, terlalu panjang, atau sama dengan nama lain — tidak ada nama yang tersimpan.'
+				]
+			},
+			{
+				title: 'Mode isian',
+				access: 'userManagement',
+				steps: [
+					'Di sheet yang sama, bagian **Mode isian** di bawah daftar parameter memuat baris yang biasanya dihitung server atau berupa konstanta, misalnya inflow, head, debit turbin, SWC, dan batas TMA.',
+					'Geser sakelarnya ke **Diisi operator** bila nilai baris itu ingin diisi manual, atau ke **Otomatis** untuk kembali dihitung server. Tekan **Simpan**.',
+					'Baris yang diisi operator mendapat tombol **Input data** di Hidrologi Harian.'
+				],
+				notes: [
+					'Perubahan berlaku mulai siklus jam berikutnya. Isian inflow, debit, dan head berlaku 3 jam, jadi perlu diisi tiap jam atau setengah jam; konstanta dan SWC berlaku sampai diubah.',
+					'Baris yang diukur sensor tidak muncul di bagian ini — ubah lewat Tag & Parameter di Katalog Data.',
+					'Bila satu baris ditolak server, tidak ada mode yang berubah; alasannya tampil di atas sheet.'
 				]
 			},
 			{
@@ -293,7 +308,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'**Target TMA** diisi per tanggal: cukup **Tanggal** dan **Nilai**, tanpa jam. Untuk satu bulan sekaligus, unduh template di tab **Upload Excel**.',
 					'Untuk konstanta (penanda **Konstanta (input)**, mis. TMA Limpas atau SWC), cukup isi **Nilai** lalu tekan **Simpan Data** — tanpa tanggal, dan tanpa tab Upload Excel maupun Hapus Data. Nilai baru menggantikan yang lama.',
 					'Berkas Excel hanya untuk satu parameter, dengan kolom **datetime + value** atau **tanggal + jam + value**.',
-					'Di tab **Upload Excel**, pilih **Isi template** dan **Tanggal**, lalu tekan **Unduh Template** untuk mendapat berkas parameter itu. Nilai yang sudah tersimpan ikut terisi, jadi tinggal dikoreksi.'
+					'Di tab **Upload Excel**, pilih **Isi template** dan **Tanggal**, lalu tekan **Unduh Template** untuk mendapat berkas parameter itu. Nilai yang sudah tersimpan ikut terisi, jadi tinggal dikoreksi.',
+					'Rencana debit (mis. rencana debit turbin per unit) berlaku sampai isian berikutnya pada tanggal yang sama, jadi cukup isi jam ketika rencananya berubah — boleh di menit 30, mis. 07.30. Untuk rencana turbin, template bawaannya **Satu hari, per setengah jam (48 baris)**.'
 				]
 			},
 			{
@@ -331,7 +347,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				notes: [
 					'Garis **Aktual** adalah pembacaan lapangan; garis **Prediksi P50** adalah nilai prediksi yang paling mungkin.',
 					'Pita di sekitar garis prediksi adalah rentang **P10–P90**: nilai sebenarnya kemungkinan besar berada di dalam pita ini.',
-					'Arahkan kursor ke grafik untuk melihat nilai pada jam tertentu.'
+					'Arahkan kursor ke grafik untuk melihat nilai pada jam tertentu.',
+					'Waktu pembuatan prediksi tertulis di kanan atas grafik. Badge **Usang** berarti prediksi terbaru dibuat lebih dari sehari lalu — prediksi harian sesudahnya belum berhasil, misalnya karena data TMA terputus.'
 				]
 			},
 			{
@@ -372,7 +389,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'Grafik TMA Waduk dan TMA Tailrace menyebut **batas** (Limpas, MOL, maks. hilir) beserta jaraknya ke nilai terkini. Batas yang dekat digambar sebagai garis putus-putus oranye.',
 					'Sumbu TMA paling sempit 0,2 m, jadi gerak beberapa sentimeter tetap tampak kecil.',
 					'Grafik 24 jam dan 7 hari menyegarkan diri tiap 5 menit; jam pembaruan terakhir ada di sebelah tombol **Unduh**.',
-					'Garis rencana harian (mis. target) digambar bertangga: satu nilai berlaku sepanjang tanggalnya.',
+					'Garis rencana (mis. target atau rencana debit) digambar bertangga: nilainya berlaku sampai perubahan berikutnya pada tanggal yang sama, dan berhenti pukul 24.00. Jam sebelum isian pertama sebuah tanggal belum punya rencana, jadi garisnya terputus di sana.',
 					'Tekan **Unduh**, lalu pilih **Excel (.xlsx)** atau **CSV (.csv)** untuk mengambil data **seluruh daftar tren** pada periode itu, bukan hanya grafik yang sedang tampil.'
 				]
 			},
@@ -499,8 +516,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Excel Harian',
 				steps: [
 					'Buka **Upload**, tab **Excel Harian**.',
-					'Isi rentang tanggal **Dari** dan **Sampai** (maksimal 92 hari), lalu tekan **Unduh Template**.',
-					'Nyalakan **Baris per jam** bila ingin 24 baris per PLTA per tanggal (satu per jam 0–23); tanpa itu, template satu baris per tanggal.',
+					'Isi rentang tanggal **Dari** dan **Sampai**, pilih **Baris per tanggal**, lalu tekan **Unduh Template**.',
+					'**Satu baris per tanggal** (bawaan) mencakup maksimal 92 hari; **Per jam (24 baris)** maksimal 31 hari; **Per setengah jam (48 baris, 00.00–23.30)** maksimal 15 hari — pilih ini untuk rencana debit turbin per unit.',
 					'Isi template: satu baris per PLTA per tanggal. Biarkan kosong sel yang berlatar gelap.',
 					'Tarik berkas ke kotak unggah. Pilih perlakuan **Sel kosong di berkas**, lalu tekan **Unggah sekarang**.'
 				],

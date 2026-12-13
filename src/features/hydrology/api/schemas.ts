@@ -38,7 +38,12 @@ const apiDashboardMetricSchema = z.object({
 	unit: nullableStringSchema,
 	label: z.string(),
 	time: nullableStringSchema,
-	source: z.enum(['measured', 'derived', 'plan', 'constant']),
+	/**
+	 * `manual` (sejak 12 Des 2026) = nilai yang diisi operator: bacaan
+	 * ber-`quality: manual`, unggahan `const_*`, atau baris bermode isian manual.
+	 * Dulu enum empat nilai ini menolak seluruh panel begitu satu baris `manual`.
+	 */
+	source: z.enum(['measured', 'derived', 'plan', 'constant', 'manual']),
 	stations: z.array(apiDashboardStationMetricSchema).nullable().optional().default(null),
 	/**
 	 * Disembunyikan operator untuk PLTA ini. Server tetap mengirim metriknya
@@ -59,7 +64,13 @@ const apiDashboardMetricSchema = z.object({
 	 */
 	mode: nullableStringSchema,
 	/** Nomor unit yang ikut dihitung saat `mode` = `unit`. */
-	units: z.array(z.number().int()).nullable().optional().default(null)
+	units: z.array(z.number().int()).nullable().optional().default(null),
+	/**
+	 * Hanya pada `rencana_debit_turbin_unit_N` (sejak 12 Des 2026): 48 slot
+	 * setengah jam tanggal panel, urut waktu; `value: null` = belum ada rencana.
+	 * `value`/`time` metriknya = slot yang sedang berlaku.
+	 */
+	jadwal: z.array(z.object({ time: z.string(), value: nullableNumberSchema })).optional()
 });
 
 const apiDashboardMetricGroupSchema = z.record(z.string(), apiDashboardMetricSchema);
@@ -319,9 +330,23 @@ export const apiDailyVisibilitySchema = z.object({
 			urutan_diatur: z.boolean().optional().default(false),
 			/** Nama bawaan sistem; hilang = sama dengan `label` (server lama). */
 			label_bawaan: z.string().nullable().optional().default(null),
-			label_diatur: z.boolean().optional().default(false)
+			label_diatur: z.boolean().optional().default(false),
+			/**
+			 * Mode isian (12 Des 2026, admin): `otomatis` = dihitung server / nilai
+			 * dasar konstanta, `manual` = diisi operator. `null` = tak dapat
+			 * dialihkan; alasannya di keterangan, atau baris di luar fitur ini.
+			 */
+			mode_isian: z.enum(['otomatis', 'manual']).nullable().optional().default(null),
+			mode_isian_keterangan: z.string().nullable().optional().default(null)
 		})
 	)
+});
+
+/** `400` dari `PUT …/daily/mode-isian`: satu kunci bermasalah = tidak ada yang diubah. */
+export const apiEntryModeErrorSchema = z.object({
+	pesan: z.string(),
+	tidak_dikenal: z.array(z.string()).optional().default([]),
+	tidak_dapat: z.record(z.string(), z.string()).optional().default({})
 });
 
 export type ApiDailyVisibility = z.infer<typeof apiDailyVisibilitySchema>;

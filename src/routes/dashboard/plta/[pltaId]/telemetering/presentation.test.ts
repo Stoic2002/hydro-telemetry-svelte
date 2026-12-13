@@ -20,6 +20,7 @@ import {
 	metricFreshness,
 	staleMetricRows,
 	resolveMetricUploadTargets,
+	scheduleSegments,
 	type MetricRow
 } from './presentation';
 
@@ -330,7 +331,7 @@ describe('sub-parameter per stasiun', () => {
 	});
 });
 
-describe('empat klasifikasi sumber panel harian', () => {
+describe('klasifikasi sumber panel harian (empat penanda)', () => {
 	it.each([
 		['measured', 'api', 'Realtime'],
 		['derived', 'formula', 'Formulasi'],
@@ -353,6 +354,46 @@ describe('empat klasifikasi sumber panel harian', () => {
 		);
 
 		expect(row.sourceType).toBe('api');
+	});
+
+	it('manual: isian konstanta = Konstanta (input), isian lain = Input', () => {
+		const [constantRow, plainRow, withoutInput] = dashboardMetricRows(
+			{
+				batas_tma_mol: {
+					...measuredMetric,
+					source: 'manual',
+					input: { parameter: 'const_tma_mol', station: '' }
+				},
+				debit_irigasi: {
+					...measuredMetric,
+					source: 'manual',
+					input: { parameter: 'irrigation_outflow', station: 'kanan' }
+				},
+				debit_hjv: { ...measuredMetric, source: 'manual', input: null }
+			},
+			false
+		);
+
+		expect(constantRow).toMatchObject({
+			sourceType: 'constant-input',
+			source: 'Konstanta (input)'
+		});
+		expect(plainRow).toMatchObject({ sourceType: 'input', source: 'Input' });
+		expect(withoutInput).toMatchObject({ sourceType: 'input', source: 'Input' });
+	});
+
+	it('isian manual tidak ditimpa nilai realtime dan tanpa badge umur', () => {
+		const [row] = dashboardMetricRows(
+			{ debit_turbin_total: { ...measuredMetric, source: 'manual', value: 42 } },
+			false,
+			{},
+			{ debit_turbin_total: { value: 40, source: 'Realtime', time: '2026-01-01T00:00:00Z' } },
+			undefined,
+			Date.parse('2026-12-13T05:00:00Z')
+		);
+
+		expect(row).toMatchObject({ sourceType: 'input', value: '42' });
+		expect(row.freshness).toBeUndefined();
 	});
 
 	it('panel kosong tidak menghasilkan baris N/A tanpa nama', () => {
@@ -856,5 +897,56 @@ describe('selectCompactRows', () => {
 	it('isian kosong tetap mengisi sisa tempat bila baris lain tidak cukup', () => {
 		const rows = [row('Rencana 1', 'input', false), row('TMA', 'api', true)];
 		expect(selectCompactRows(rows, 5).size).toBe(2);
+	});
+});
+
+describe('jadwal rencana debit turbin per unit', () => {
+	const slot = (hour: number, minute: number, value: number | null) => ({
+		time: `2026-12-13T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+07:00`,
+		value
+	});
+	// 48 slot: kosong sampai 06:30, 20 m³/s sejak 07:00, 35 m³/s sejak 12:00.
+	const slots = Array.from({ length: 48 }, (_, index) => {
+		const hour = Math.floor(index / 2);
+		const minute = (index % 2) * 30;
+		return slot(hour, minute, hour < 7 ? null : hour < 12 ? 20 : 35);
+	});
+
+	it('meringkas slot bernilai sama menjadi rentang dan menandai yang berlaku', () => {
+		expect(scheduleSegments(slots, '2026-12-13T07:30:00+07:00', 'm3/s')).toEqual([
+			{ label: '00:00–07:00', value: 'Belum ada rencana', unit: undefined, isCurrent: false },
+			{ label: '07:00–12:00', value: '20', unit: 'm³/s', isCurrent: true },
+			{ label: '12:00–24:00', value: '35', unit: 'm³/s', isCurrent: false }
+		]);
+	});
+
+	it('tanpa satu pun slot terisi, jadwal tidak ditawarkan', () => {
+		const empty = slots.map((item) => ({ ...item, value: null }));
+		expect(scheduleSegments(empty, null, 'm3/s')).toBeUndefined();
+		expect(scheduleSegments(undefined, null, 'm3/s')).toBeUndefined();
+	});
+
+	it('baris rencana unit membawa jadwalnya, juga saat slot berlaku masih kosong', () => {
+		const [row] = dashboardMetricRows(
+			{
+				rencana_debit_turbin_unit_1: {
+					...measuredMetric,
+					source: 'plan',
+					value: null,
+					unit: 'm3/s',
+					time: '2026-12-13T05:00:00+07:00',
+					schedule: slots
+				}
+			},
+			false
+		);
+
+		expect(row.value).toBe('N/A');
+		expect(row.schedule?.map((segment) => segment.label)).toEqual([
+			'00:00–07:00',
+			'07:00–12:00',
+			'12:00–24:00'
+		]);
+		expect(row.schedule?.[0].isCurrent).toBe(true);
 	});
 });

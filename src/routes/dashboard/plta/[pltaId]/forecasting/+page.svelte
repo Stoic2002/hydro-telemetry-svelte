@@ -24,7 +24,8 @@
 		type ForecastPoint,
 		forecastFeasibility,
 		formatForecastModelName,
-		isBaselineForecastModel
+		isBaselineForecastModel,
+		isForecastStale
 	} from '$features/forecasting';
 	import {
 		createPlantCatalogQuery,
@@ -166,8 +167,23 @@
 	 * catatan banner sendiri, dan pada hari yang buruk empat banner kuning
 	 * bertumpuk sebelum grafiknya (23 Okt 2026).
 	 */
+	// Halaman bisa dibiarkan terbuka semalaman: prediksi yang tadinya segar
+	// menjadi usang tanpa data baru yang memicu render.
+	let now = $state(Date.now());
+	$effect(() => {
+		const timer = setInterval(() => (now = Date.now()), 10 * 60_000);
+		return () => clearInterval(timer);
+	});
+	const isStale = $derived(isForecastStale(series?.generatedAt, now));
+
 	const dataNotes = $derived.by(() => {
 		const notes: { title: string; detail: string }[] = [];
+		if (isStale) {
+			notes.push({
+				title: 'Prediksi usang',
+				detail: `Prediksi terbaru dibuat ${formatDateTime(series?.generatedAt)}; run harian sesudahnya belum berhasil, mis. karena data masukan TMA terputus.`
+			});
+		}
 		const discarded = actualQuery.data?.discardedPoints ?? 0;
 		if (discarded > 0) {
 			notes.push({
@@ -425,7 +441,10 @@
 							<InfoTip label="Nama teknis model" text={series.modelName} />
 						{/if}
 					</p>
-					<p class="mt-1">Dibuat {formatDateTime(series?.generatedAt)}</p>
+					<p class="mt-1 flex items-center gap-1.5 sm:justify-end">
+						Dibuat {formatDateTime(series?.generatedAt)}
+						{#if isStale}<Badge tone="amber">Usang</Badge>{/if}
+					</p>
 				</div>
 			</div>
 

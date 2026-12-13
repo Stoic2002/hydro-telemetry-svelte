@@ -15,9 +15,11 @@
 	let { row, onUpload }: Props = $props();
 
 	let isOpen = $state(false);
+	let isScheduleOpen = $state(false);
 
 	const subRows = $derived(row.subRows ?? []);
 	const hasSubRows = $derived(subRows.length > 0);
+	const schedule = $derived(row.schedule ?? []);
 	const freshness = $derived(row.freshness);
 
 	// Kata terakhir label diikat ke penanda sumber, supaya penanda tidak
@@ -58,6 +60,21 @@
 				>
 					{subRows.length} stasiun
 					<IconCaretDown class={`size-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+				</button>
+			{/if}
+
+			{#if schedule.length > 0}
+				<!-- Rencana debit turbin per unit: jadwal sehari, diringkas per rentang. -->
+				<button
+					type="button"
+					onclick={() => (isScheduleOpen = !isScheduleOpen)}
+					aria-expanded={isScheduleOpen}
+					class="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
+				>
+					Jadwal<span class="sr-only"> {row.label}</span>
+					<IconCaretDown
+						class={`size-3 transition-transform ${isScheduleOpen ? 'rotate-180' : ''}`}
+					/>
 				</button>
 			{/if}
 
@@ -126,6 +143,31 @@
 		<p aria-hidden="true" class="mt-0.5 text-right text-xs text-text-muted">
 			Terakhir diukur {formatDayMonthTimeWIB(freshness.measuredAt)} WIB
 		</p>
+	{/if}
+
+	{#if schedule.length > 0 && isScheduleOpen}
+		<div class="mt-1.5 border-l border-border-subtle pl-2.5">
+			{#each schedule as segment (segment.label)}
+				<div class="flex items-center justify-between gap-3 py-1">
+					<span
+						class={`min-w-0 font-mono text-xs tabular-nums ${
+							segment.isCurrent ? 'font-medium text-text-primary' : 'text-text-muted'
+						}`}
+					>
+						{segment.label}{#if segment.isCurrent}<span class="ml-1.5 font-sans">· berlaku</span
+							>{/if}
+					</span>
+					<span
+						class={`shrink-0 text-right text-xs whitespace-nowrap ${
+							segment.unit ? 'font-mono tabular-nums' : ''
+						} ${segment.isCurrent ? 'font-medium text-text-primary' : 'text-text-secondary'}`}
+					>
+						{segment.value}{#if segment.unit}<span class="ml-1 text-text-muted">{segment.unit}</span
+							>{/if}
+					</span>
+				</div>
+			{/each}
+		</div>
 	{/if}
 
 	{#if hasSubRows && isOpen}

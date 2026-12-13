@@ -46,7 +46,10 @@ const parseResponse = createApiResponseParser('Respons server tidak sesuai kontr
 
 function mapMetricGroup(group: ApiDashboardMetricGroup): DashboardMetricGroup {
 	return Object.fromEntries(
-		Object.entries(group).map(([key, { urutan, ...metric }]) => [key, { ...metric, order: urutan }])
+		Object.entries(group).map(([key, { urutan, jadwal, ...metric }]) => [
+			key,
+			{ ...metric, order: urutan, ...(jadwal ? { schedule: jadwal } : {}) }
+		])
 	);
 }
 
@@ -169,14 +172,26 @@ function mapVisibility(visibility: ApiDailyVisibility): DailyVisibility {
 		// Urutan larik = urutan efektif per panel (dijamin server); `urutan`
 		// sendiri tidak dibawa supaya tidak ada dua sumber urutan.
 		metrics: visibility.metrik.map(
-			({ key, panel, label, hidden, urutan_diatur, label_bawaan, label_diatur }) => ({
+			({
+				key,
+				panel,
+				label,
+				hidden,
+				urutan_diatur,
+				label_bawaan,
+				label_diatur,
+				mode_isian,
+				mode_isian_keterangan
+			}) => ({
 				key,
 				panel,
 				label,
 				hidden,
 				isCustomOrder: urutan_diatur,
 				defaultLabel: label_bawaan ?? label,
-				isLabelCustom: label_diatur
+				isLabelCustom: label_diatur,
+				entryMode: mode_isian,
+				entryModeNote: mode_isian_keterangan
 			})
 		)
 	};
@@ -364,6 +379,13 @@ export const httpHydrologyRepository: HydrologyRepository = {
 		return mapVisibility(parseResponse(payload, apiDailyVisibilitySchema, endpoint));
 	},
 
+	async setDailyEntryModes(pltaId, modes) {
+		const endpoint = `/api/v1/dashboard/plta/${encodeURIComponent(pltaId)}/daily/mode-isian`;
+		const payload = await apiRequest<unknown>(endpoint, { method: 'PUT', json: { mode: modes } });
+
+		return mapVisibility(parseResponse(payload, apiDailyVisibilitySchema, endpoint));
+	},
+
 	async getMonthlyFieldLabels(options) {
 		const endpoint = '/api/v1/hydrology/monthly/labels';
 		const payload = await apiRequest<unknown>(endpoint, {
@@ -540,7 +562,12 @@ export const httpHydrologyRepository: HydrologyRepository = {
 	downloadDailyTemplate(from, to, options) {
 		return downloadXlsx(
 			'/api/v1/hydrology/daily/template.xlsx',
-			{ tanggal: from, sampai: to, per_jam: options?.perHour ? 'true' : undefined },
+			{
+				tanggal: from,
+				sampai: to,
+				per_jam: options?.rows === 'hourly' ? 'true' : undefined,
+				per_setengah_jam: options?.rows === 'half-hourly' ? 'true' : undefined
+			},
 			'Respons template hidrologi harian tidak valid'
 		);
 	},

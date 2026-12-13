@@ -2,7 +2,7 @@ import type { AchievementStatusLabels } from './energy-unit';
 
 export type NullableMetric = number | null;
 
-export type DashboardMetricSource = 'measured' | 'derived' | 'plan' | 'constant';
+export type DashboardMetricSource = 'measured' | 'derived' | 'plan' | 'constant' | 'manual';
 
 /** Tujuan isian manual sebuah metrik. `null` bila baris itu tidak bisa diisi. */
 export interface DashboardMetricInput {
@@ -43,6 +43,18 @@ export interface DashboardMetric {
 	mode?: string | null;
 	/** Nomor unit yang ikut dihitung saat `mode` = `unit`. */
 	units?: number[] | null;
+	/**
+	 * Jadwal rencana sehari penuh, 48 slot setengah jam (00:00–23:30). Hanya
+	 * pada rencana debit turbin per unit; `value` metrik = slot yang berlaku.
+	 */
+	schedule?: DashboardScheduleSlot[];
+}
+
+export interface DashboardScheduleSlot {
+	/** Awal slot, ISO-8601 +07:00. */
+	time: string;
+	/** `null` = belum ada rencana pada slot ini. */
+	value: NullableMetric;
 }
 
 export type DashboardMetricGroup = Record<string, DashboardMetric>;
@@ -288,7 +300,20 @@ export interface DailyMetricVisibility {
 	defaultLabel: string;
 	/** `true` = nama khusus dari admin sedang berlaku. */
 	isLabelCustom: boolean;
+	/**
+	 * Mode isian baris ini; `null` = tidak dapat dialihkan dari panel (diukur
+	 * sensor, sudah punya tag, atau bukan baris hitungan/konstanta).
+	 */
+	entryMode: DailyEntryMode | null;
+	/** Cara nilai terisi pada mode sekarang, atau alasan tak dapat dialihkan. */
+	entryModeNote: string | null;
 }
+
+/**
+ * `otomatis` = dihitung server / nilai dasar konstanta; `manual` = diisi
+ * operator lewat `input` di panel harian (12 Des 2026, khusus admin).
+ */
+export type DailyEntryMode = 'otomatis' | 'manual';
 
 /**
  * Ganti nama, parsial: kunci yang tidak disebut tidak berubah, `null`
@@ -352,9 +377,15 @@ export interface DailyHydrologyExcelResult {
  */
 export type DailyEmptyCellMode = 'skip' | 'carry-forward';
 
+/**
+ * Baris template harian per (PLTA, tanggal): `daily` satu baris (bawaan),
+ * `hourly` 24 baris (jam 0–23), `half-hourly` 48 baris (00.00–23.30, sejak
+ * 12 Des 2026 — rencana debit turbin per unit diisi per setengah jam).
+ */
+export type DailyTemplateRows = 'daily' | 'hourly' | 'half-hourly';
+
 export interface DailyTemplateOptions {
-	/** `true` = 24 baris per (PLTA, tanggal), satu per jam 0–23; bawaan satu baris harian. */
-	perHour?: boolean;
+	rows?: DailyTemplateRows;
 }
 
 export interface DailyExcelUploadOptions {

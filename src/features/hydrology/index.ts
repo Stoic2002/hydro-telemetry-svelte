@@ -33,7 +33,9 @@ export { MONTHLY_IMAGE_KIND_LABEL } from './monthly-image';
 export type {
 	DailyHydrology,
 	DailyEmptyCellMode,
+	DailyTemplateRows,
 	DailyLayoutChanges,
+	DailyEntryMode,
 	DailyHydrologyExcelResult,
 	DailyMetricVisibility,
 	DailyVisibility,
@@ -47,6 +49,7 @@ export type {
 	DashboardMetric,
 	DashboardMetricInput,
 	DashboardMetricGroup,
+	DashboardScheduleSlot,
 	DmnUnit,
 	AchievementStatus,
 	MonthlyAchievement,

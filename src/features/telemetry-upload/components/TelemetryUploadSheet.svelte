@@ -42,7 +42,9 @@
 	} from '../points';
 	import {
 		TELEMETRY_TEMPLATE_SCOPE_OPTIONS,
+		defaultTemplateScope,
 		formatTemplateMonth,
+		isDayTemplateScope,
 		telemetryTemplateFilename
 	} from '../template';
 
@@ -129,7 +131,10 @@
 		deleteFrom = { date: defaultDate, time: '00:00' };
 		deleteTo = { date: defaultDate, time: '23:59' };
 		isConfirmOpen = false;
-		templateScopeValue = isDailyValueParameter(target.parameter) ? 'month-daily' : 'day-hourly';
+		templateScopeValue = defaultTemplateScope(
+			target.parameter,
+			isDailyValueParameter(target.parameter)
+		);
 		templateDate = defaultDate;
 		mode = 'manual';
 	});
@@ -148,6 +153,8 @@
 	const isConstant = $derived(isConstantParameter(target.parameter));
 	/** Target TMA: tanggal dan nilai saja; template satu baris per tanggal. */
 	const isDailyValue = $derived(isDailyValueParameter(target.parameter));
+	/** Rencana debit dibaca server sebagai jadwal setengah jam sejak 12 Des 2026. */
+	const isPlanSchedule = $derived(target.parameter.startsWith('plan_') && !isDailyValue);
 	const selectedStation = $derived(
 		target.stations.find((option) => option.station === station) ?? target.stations[0]
 	);
@@ -412,6 +419,10 @@
 					<div class="flex items-start gap-1.5">
 						<p class="text-xs text-text-muted">
 							{isDailyValue ? 'Satu nilai per tanggal, pukul 00.00 WIB.' : 'Waktu dalam WIB.'}
+							{#if isPlanSchedule}
+								Rencana berlaku sampai isian berikutnya pada tanggal yang sama, jadi cukup isi saat
+								rencananya berubah.
+							{/if}
 							{#if isPrefilled}
 								Terisi nilai yang tersimpan — ubah lalu simpan untuk menimpanya.
 							{/if}
@@ -547,7 +558,7 @@
 							</label>
 						</div>
 
-						{#if templateScope !== 'day-hourly' && templateDate}
+						{#if !isDayTemplateScope(templateScope) && templateDate}
 							<p class="text-xs text-text-muted">
 								Mencakup seluruh {formatTemplateMonth(templateDate)}.
 							</p>

@@ -148,16 +148,51 @@ function seriesStats(points: TrendPoint[]): TrendSeriesStats | null {
 	};
 }
 
+const DAY_MS = 24 * 60 * 60 * 1_000;
+const WIB_OFFSET_MS = 7 * 60 * 60 * 1_000;
+
+/** Pukul 00.00 WIB pada tanggal WIB yang memuat `time`. */
+function wibDayStart(time: number): number {
+	return Math.floor((time + WIB_OFFSET_MS) / DAY_MS) * DAY_MS - WIB_OFFSET_MS;
+}
+
 /**
- * Titik sudut garis tangga: nilai lama dipertahankan sampai tepat sebelum
- * titik berikutnya. Kurva `step` d3 tidak dipakai karena `d3-shape` bukan
- * dependensi langsung project ini; hasilnya sama.
+ * Nilai rencana yang berlaku pada `time`: titik terakhir yang sudah lewat,
+ * **pada tanggal WIB yang sama**. Sejak 12 Des 2026 rencana tidak berlanjut
+ * melewati pergantian tanggal — garis suatu tanggal berakhir pukul 24.00, dan
+ * jam sebelum titik pertama tanggal berikutnya = belum ada rencana.
  */
-export function stepPoints(points: TrendPoint[]): TrendPoint[] {
+export function stepValueAt(points: TrendPoint[], time: number): number | undefined {
+	let current: TrendPoint | undefined;
+	for (const point of points) {
+		if (Date.parse(point.time) > time) break;
+		current = point;
+	}
+	if (!current || Date.parse(current.time) < wibDayStart(time)) return undefined;
+	return current.value;
+}
+
+/**
+ * Waktu sudut garis tangga: tiap titik, sesaat sebelum titik berikutnya pada
+ * tanggal yang sama (nilai lama masih berlaku), dan sesaat sebelum 24.00 bila
+ * titik itu yang terakhir di tanggalnya. `until` = waktu data terakhir deret
+ * lain: tanpa batas itu sudut 24.00 hari ini memanjangkan sumbu waktu grafik
+ * 24 jam sampai tengah malam. Nilainya diisi `stepValueAt` di setiap
+ * waktu grafik, karena garis diputus di waktu yang tak bernilai — dulu titik
+ * rencana harian di antara titik per jam deret lain tampil terputus-putus, dan
+ * nilai satu tanggal diteruskan ke tanggal berikutnya.
+ */
+export function stepCornerTimes(
+	points: TrendPoint[],
+	until: number = Number.POSITIVE_INFINITY
+): number[] {
 	return points.flatMap((point, index) => {
-		const previous = points[index - 1];
-		if (!previous) return [point];
-		return [{ ...previous, time: point.time }, point];
+		const time = Date.parse(point.time);
+		const next = points[index + 1];
+		const dayEnd = wibDayStart(time) + DAY_MS;
+		const nextTime = next ? Date.parse(next.time) : Number.POSITIVE_INFINITY;
+		const corner = Math.min(nextTime - 1, dayEnd - 1, Math.max(until, time));
+		return corner > time ? [time, corner] : [time];
 	});
 }
 
@@ -223,9 +258,27 @@ export function buildTrendChart(
 		return created;
 	};
 
+	const stepUntil = series
+		.filter((view) => !view.isStep)
+		.flatMap((view) => view.points)
+		.reduce<number | undefined>((latest, point) => {
+			const time = Date.parse(point.time);
+			return latest === undefined || time > latest ? time : latest;
+		}, undefined);
 	for (const view of series) {
-		const drawn = view.isStep ? stepPoints(view.points) : view.points;
-		for (const point of drawn) datumAt(Date.parse(point.time)).values[view.id] = point.value;
+		if (view.isStep) {
+			for (const time of stepCornerTimes(view.points, stepUntil)) datumAt(time);
+		} else {
+			for (const point of view.points)
+				datumAt(Date.parse(point.time)).values[view.id] = point.value;
+		}
+	}
+	// Garis tangga diisi di SETIAP waktu grafik, termasuk waktu milik deret lain.
+	for (const view of series.filter((item) => item.isStep)) {
+		for (const [time, datum] of byTime) {
+			const value = stepValueAt(view.points, time);
+			if (value !== undefined) datum.values[view.id] = value;
+		}
 	}
 
 	return {
@@ -258,18 +311,14 @@ export { axisMapping } from '$shared/utils/chart';
 
 /**
  * Nilai deret pada waktu `time` untuk tooltip: garis tangga memakai nilai
- * terakhir yang berlaku, deret lain hanya bila ada titik tepat di waktu itu.
+ * yang berlaku pada tanggal itu, deret lain hanya bila ada titik tepat di
+ * waktu itu.
  */
 export function valueAt(view: TrendSeriesView, time: number): number | undefined {
 	if (!view.isStep) {
 		return view.points.find((point) => Date.parse(point.time) === time)?.value;
 	}
-	let current: number | undefined;
-	for (const point of view.points) {
-		if (Date.parse(point.time) > time) break;
-		current = point.value;
-	}
-	return current;
+	return stepValueAt(view.points, time);
 }
 
 /**

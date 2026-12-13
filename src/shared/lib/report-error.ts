@@ -33,7 +33,7 @@ const THROTTLE_WINDOW_MS = 30_000;
 let reporter: ErrorReporter | null = null;
 const lastReportedAt = new Map<string, number>();
 
-/** Buang query param sensitif; URL WebSocket monitoring membawa access token. */
+/** Buang query param sensitif; URL WebSocket monitoring dulu membawa access token. */
 function redactUrl(value: string): string {
 	try {
 		const url = new URL(value, 'http://placeholder.invalid');

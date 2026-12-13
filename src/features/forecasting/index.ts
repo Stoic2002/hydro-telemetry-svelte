@@ -3,7 +3,8 @@ export { findForecastingPlant } from './constants';
 export {
 	forecastFeasibility,
 	formatForecastModelName,
-	isBaselineForecastModel
+	isBaselineForecastModel,
+	isForecastStale
 } from './presentation';
 export type {
 	ForecastAccuracyReport,

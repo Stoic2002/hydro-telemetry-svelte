@@ -596,6 +596,7 @@
 		panel={layoutPanel}
 		plantName={displayName}
 		canRename={canConfigureDisplay(authStore.user)}
+		canSetEntryMode={canConfigureDisplay(authStore.user)}
 		onClose={() => (layoutPanel = null)}
 	/>
 {/if}

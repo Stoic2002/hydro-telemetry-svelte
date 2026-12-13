@@ -63,6 +63,17 @@ describe('rentang template Excel harian', () => {
 		);
 	});
 
+	it('membatasi rentang menurut baris per tanggal (maks. 744 baris per PLTA)', () => {
+		expect(dailyTemplateRangeError('2026-09-01', '2026-10-01', 'hourly')).toBeNull();
+		expect(dailyTemplateRangeError('2026-09-01', '2026-10-02', 'hourly')).toBe(
+			'Rentang maksimal 31 hari untuk template per jam.'
+		);
+		expect(dailyTemplateRangeError('2026-09-01', '2026-09-15', 'half-hourly')).toBeNull();
+		expect(dailyTemplateRangeError('2026-09-01', '2026-09-16', 'half-hourly')).toBe(
+			'Rentang maksimal 15 hari untuk template per setengah jam.'
+		);
+	});
+
 	it('menolak tanggal terbalik dan isian kosong', () => {
 		expect(dailyTemplateRangeError('2026-09-30', '2026-09-01')).toBe(
 			'Tanggal akhir tidak boleh sebelum tanggal awal.'
@@ -79,8 +90,11 @@ describe('nama berkas dan periode unggahan', () => {
 		expect(dailyTemplateFilename('2026-09-01', '2026-09-30')).toBe(
 			'hidrologi_harian_2026-09-01_sd_2026-09-30.xlsx'
 		);
-		expect(dailyTemplateFilename('2026-09-01', '2026-09-01', true)).toBe(
+		expect(dailyTemplateFilename('2026-09-01', '2026-09-01', 'hourly')).toBe(
 			'hidrologi_harian_2026-09-01_per-jam.xlsx'
+		);
+		expect(dailyTemplateFilename('2026-09-01', '2026-09-01', 'half-hourly')).toBe(
+			'hidrologi_harian_2026-09-01_per-setengah-jam.xlsx'
 		);
 	});
 

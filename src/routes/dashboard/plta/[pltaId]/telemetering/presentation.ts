@@ -2,6 +2,7 @@ import type {
 	AchievementStatus,
 	DashboardMetric,
 	DashboardMetricGroup,
+	DashboardScheduleSlot,
 	MonthlyAchievement,
 	MonthlyHydrology,
 	NullableMetric
@@ -23,7 +24,12 @@ import type {
 	DailyTelemetryUploadStation,
 	DailyTelemetryUploadTarget
 } from '$features/telemetry-upload';
-import { formatDayMonthTimeWIB, formatLongCalendarDate, toISODateWIB } from '$shared/lib/date';
+import {
+	formatDayMonthTimeWIB,
+	formatLongCalendarDate,
+	formatTimeWIB,
+	toISODateWIB
+} from '$shared/lib/date';
 import { displayUnit } from '$shared/utils/unit';
 
 export const MONTHS = [
@@ -56,6 +62,12 @@ export interface MetricSubRow {
 	label: string;
 	value: string;
 	unit?: string;
+}
+
+/** Satu rentang jadwal rencana dengan nilai yang sama, mis. `07:30–12:00`. */
+export interface ScheduleSegment extends MetricSubRow {
+	/** Rentang yang memuat slot yang sedang berlaku (`time` metrik). */
+	isCurrent: boolean;
 }
 
 /**
@@ -155,6 +167,8 @@ export interface MetricRow {
 	uploadTarget?: DailyTelemetryUploadTarget;
 	/** Terisi hanya bila parameter punya lebih dari satu stasiun. */
 	subRows?: MetricSubRow[];
+	/** Jadwal rencana sehari (rencana debit turbin per unit), sudah diringkas per rentang. */
+	schedule?: ScheduleSegment[];
 	/** Terisi hanya untuk pembacaan sensor yang sudah melewati ambang umur. */
 	freshness?: MetricFreshness;
 	/** Nilainya sedang dihitung ulang server (mis. penyebut DMN diganti); tampilkan shimmer. */
@@ -273,7 +287,7 @@ export function monitoringSource(reading: MonitoringParameterLatest | undefined)
 }
 
 const dashboardSourceType: Record<
-	DashboardMetric['source'],
+	Exclude<DashboardMetric['source'], 'manual'>,
 	Exclude<MetricSource, 'unavailable'>
 > = {
 	measured: 'api',
@@ -282,12 +296,23 @@ const dashboardSourceType: Record<
 	constant: 'constant-input'
 };
 
-const dashboardSourceLabel: Record<DashboardMetric['source'], string> = {
-	measured: 'Realtime',
-	derived: 'Formulasi',
-	plan: 'Input',
-	constant: 'Konstanta (input)'
+const sourceTypeLabel: Record<Exclude<MetricSource, 'unavailable'>, string> = {
+	api: 'Realtime',
+	formula: 'Formulasi',
+	input: 'Input',
+	'constant-input': 'Konstanta (input)'
 };
+
+/**
+ * `manual` (sejak 12 Des 2026) tidak diberi penanda kelima (keputusan 13 Des
+ * 2026): artinya sama dengan dua penanda isian yang sudah ada. Isian konstanta
+ * (`const_*`, mis. batas TMA limpas/MOL PBS atau SWC unit) = Konstanta (input),
+ * selebihnya (debit HJV, irigasi Sidorejo, pintu Jelok, …) = Input.
+ */
+function metricSourceType(metric: DashboardMetric): Exclude<MetricSource, 'unavailable'> {
+	if (metric.source !== 'manual') return dashboardSourceType[metric.source];
+	return metric.input?.parameter.startsWith('const_') ? 'constant-input' : 'input';
+}
 
 /**
  * Satu stasiun tidak dijadikan sub-baris: nilai induknya sudah nilai stasiun itu,
@@ -304,16 +329,51 @@ function metricSubRows(metric: DashboardMetric): MetricSubRow[] | undefined {
 	}));
 }
 
+/**
+ * 48 slot setengah jam diringkas menjadi rentang bernilai sama — rencana
+ * biasanya berganti beberapa kali sehari, jadi 48 baris berulang tidak terbaca.
+ * `undefined` bila tidak ada satu pun slot yang terisi.
+ */
+export function scheduleSegments(
+	slots: readonly DashboardScheduleSlot[] | undefined,
+	currentTime: string | null,
+	unit: string | null
+): ScheduleSegment[] | undefined {
+	if (!slots?.some((slot) => slot.value !== null)) return undefined;
+
+	const current = currentTime ? Date.parse(currentTime) : Number.NaN;
+	const runs: { start: string; value: NullableMetric; times: number[] }[] = [];
+	for (const slot of slots) {
+		const last = runs.at(-1);
+		if (last && last.value === slot.value) last.times.push(Date.parse(slot.time));
+		else runs.push({ start: slot.time, value: slot.value, times: [Date.parse(slot.time)] });
+	}
+
+	return runs.map((run, index) => {
+		const next = runs[index + 1];
+		return {
+			label: `${formatTimeWIB(run.start)}–${next ? formatTimeWIB(next.start) : '24:00'}`,
+			value: run.value === null ? 'Belum ada rencana' : formatHydrologyMetric(run.value),
+			unit: run.value === null ? undefined : displayUnit(unit),
+			isCurrent: run.times.includes(current)
+		};
+	});
+}
+
 export function dashboardMetricRow(
 	key: string,
 	metric: DashboardMetric,
 	isLoading: boolean,
 	uploadTarget?: DailyTelemetryUploadTarget,
-	override?: MetricOverride,
+	realtimeOverride?: MetricOverride,
 	now?: number
 ): MetricRow {
-	const sourceType = override ? 'api' : dashboardSourceType[metric.source];
-	const source = override?.source ?? dashboardSourceLabel[metric.source];
+	// Isian operator tidak ditimpa nilai realtime: aliran WebSocket ikut
+	// menyiarkan titik `quality: manual`, dan angka itu tidak boleh terbaca
+	// sebagai sensor. Cache panel harian sudah disegarkan setiap kali unggah.
+	const override = metric.source === 'manual' ? undefined : realtimeOverride;
+	const sourceType = override ? 'api' : metricSourceType(metric);
+	const source = override?.source ?? sourceTypeLabel[sourceType];
 
 	if (isLoading) {
 		return {
@@ -339,7 +399,8 @@ export function dashboardMetricRow(
 			sourceType,
 			hasData: false,
 			uploadTarget,
-			subRows: metricSubRows(metric)
+			subRows: metricSubRows(metric),
+			schedule: scheduleSegments(metric.schedule, metric.time, metric.unit)
 		};
 	}
 
@@ -364,6 +425,7 @@ export function dashboardMetricRow(
 		hasData: true,
 		uploadTarget: withCurrentValue(uploadTarget, metric, override),
 		subRows: metricSubRows(metric),
+		schedule: scheduleSegments(metric.schedule, metric.time, metric.unit),
 		freshness
 	};
 }

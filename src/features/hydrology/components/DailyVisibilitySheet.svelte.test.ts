@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/svelte-query';
 import { render, screen, waitFor, within } from '@testing-library/svelte';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ApiError } from '../../../api/http';
 import { hydrologyQueryKeys } from '../api/queries';
 import { hydrologyRepository } from '../api/repository';
 import type { DailyVisibility } from '../model';
@@ -17,7 +18,8 @@ vi.mock('../api/repository', () => ({
 	hydrologyRepository: {
 		getDailyVisibility: vi.fn(),
 		setDailyVisibility: vi.fn(),
-		setDailyLabels: vi.fn()
+		setDailyLabels: vi.fn(),
+		setDailyEntryModes: vi.fn()
 	}
 }));
 
@@ -41,16 +43,31 @@ function visibility(
 		hidden: hiddenKeys.includes(metric.key),
 		isCustomOrder: customOrderPanels.includes(metric.panel),
 		defaultLabel: metric.label,
-		isLabelCustom: false
+		isLabelCustom: false,
+		// Inflow dapat dialihkan; TMA Waduk diukur sensor (tak dapat, dengan alasan).
+		entryMode: metric.key === 'inflow' ? ('otomatis' as const) : null,
+		entryModeNote:
+			metric.key === 'inflow'
+				? 'Dihitung server dari neraca air tiap jam.'
+				: metric.key === 'tma_waduk'
+					? 'Diukur sensor.'
+					: null
 	}));
 
 	return { pltaId, hiddenCount: hiddenKeys.length, metrics };
 }
 
-function renderSheet(pltaId = PLTA_A, panel: 'hulu' | 'dam' | 'hilir' = 'hulu', canRename = false) {
+function renderSheet(
+	pltaId = PLTA_A,
+	panel: 'hulu' | 'dam' | 'hilir' = 'hulu',
+	canRename = false,
+	canSetEntryMode = false
+) {
 	const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 	const onClose = vi.fn();
-	const result = render(Harness, { props: { queryClient, pltaId, panel, canRename, onClose } });
+	const result = render(Harness, {
+		props: { queryClient, pltaId, panel, canRename, canSetEntryMode, onClose }
+	});
 
 	return {
 		onClose,
@@ -290,6 +307,71 @@ describe('sheet atur tampilan metrik', () => {
 			);
 			expect(repository.setDailyVisibility).not.toHaveBeenCalled();
 			await waitFor(() => expect(onClose).toHaveBeenCalled());
+		});
+	});
+
+	describe('mode isian (admin)', () => {
+		it('hanya baris yang dapat dialihkan yang punya sakelar, dan hanya untuk admin', async () => {
+			repository.getDailyVisibility.mockResolvedValue(visibility(PLTA_A));
+			renderSheet(PLTA_A, 'hulu', true, true);
+
+			const section = await screen.findByRole('region', { name: 'Mode isian' });
+			expect(within(section).getByRole('switch', { name: /Inflow/ })).toBeInTheDocument();
+			expect(within(section).queryByRole('switch', { name: /TMA Waduk/ })).not.toBeInTheDocument();
+			expect(within(section).getByText('Dihitung server dari neraca air tiap jam.')).toBeVisible();
+		});
+
+		it('tidak dirender tanpa hak admin', async () => {
+			repository.getDailyVisibility.mockResolvedValue(visibility(PLTA_A));
+			renderSheet(PLTA_A, 'hulu', true, false);
+
+			await screen.findByText(/metrik disembunyikan/);
+			expect(screen.queryByRole('region', { name: 'Mode isian' })).not.toBeInTheDocument();
+		});
+
+		it('mengirim hanya mode yang diubah', async () => {
+			const user = userEvent.setup();
+			repository.getDailyVisibility.mockResolvedValue(visibility(PLTA_A));
+			repository.setDailyEntryModes.mockResolvedValue(visibility(PLTA_A));
+			const { onClose } = renderSheet(PLTA_A, 'hulu', false, true);
+
+			const section = await screen.findByRole('region', { name: 'Mode isian' });
+			await user.click(within(section).getByRole('switch', { name: /Inflow/ }));
+			expect(within(section).getByText(/mendapat tombol Input data/)).toBeVisible();
+			await user.click(screen.getByRole('button', { name: 'Simpan (1)' }));
+
+			await waitFor(() =>
+				expect(repository.setDailyEntryModes).toHaveBeenCalledWith(PLTA_A, { inflow: 'manual' })
+			);
+			expect(repository.setDailyVisibility).not.toHaveBeenCalled();
+			await waitFor(() => expect(onClose).toHaveBeenCalled());
+		});
+
+		it('penolakan server menampilkan alasan per baris dan sheet tetap terbuka', async () => {
+			const user = userEvent.setup();
+			repository.getDailyVisibility.mockResolvedValue(visibility(PLTA_A));
+			repository.setDailyEntryModes.mockRejectedValue(
+				new ApiError('Bad Request', {
+					status: 400,
+					statusText: 'Bad Request',
+					url: '/api/v1/dashboard/plta/x/daily/mode-isian',
+					details: {
+						pesan: 'Mode isian tidak dapat diubah',
+						tidak_dikenal: [],
+						tidak_dapat: { inflow: 'slot inflow sudah punya tag sensor' },
+						kunci_sah: []
+					}
+				})
+			);
+			const { onClose } = renderSheet(PLTA_A, 'hulu', false, true);
+
+			const section = await screen.findByRole('region', { name: 'Mode isian' });
+			await user.click(within(section).getByRole('switch', { name: /Inflow/ }));
+			await user.click(screen.getByRole('button', { name: 'Simpan (1)' }));
+
+			expect(await screen.findByText('Mode isian tidak dapat diubah')).toBeVisible();
+			expect(screen.getByText('Inflow: slot inflow sudah punya tag sensor')).toBeVisible();
+			expect(onClose).not.toHaveBeenCalled();
 		});
 	});
 });

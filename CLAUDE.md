@@ -153,7 +153,13 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   (`api/http/server-message.ts`): potongan bahasa Inggris dari pustaka Python
   ("File is not a zip file") diganti kalimat Indonesia, dan teks status HTTP
   ("Bad Request", "Conflict") hanya cadangan terakhir (QA T18).
-- Realtime: `wss://<host>/api/v1/ws/monitoring?token=${accessToken}&plta_id=${pltaId}`.
+- Realtime: `wss://<host>/api/v1/ws/monitoring?plta_id=${pltaId}` dengan token
+  lewat **subprotocol** `new WebSocket(url, ['bearer', accessToken])` (13 Des
+  2026; `?token=` usang karena tercatat di log proksi). Proxy
+  `deploy/static-server.ts` meneruskan `Sec-WebSocket-Protocol` ke backend dan
+  menjawab `bearer` — tanpa jawaban itu browser menolak jabat tangan, jadi
+  **service staging/prod harus di-restart dengan proxy baru** bersamaan dengan
+  bundle baru.
 - Upload Excel: kirim file mentah ke server. **Jangan parsing Excel di frontend** —
   ini perubahan dari implementasi awal yang parsing di klien.
 - Endpoint yang sudah diputuskan **tidak dipakai**: legacy, auth LDAP, opc-tools,
@@ -178,7 +184,7 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   `ellipse` (pendekatan kasar) dan `outline` (batas sesungguhnya). Soedirman
   memakai `outline` hasil telusur dari citranya sendiri — air diklasifikasi per
   warna lalu konturnya disederhanakan — sehingga arsiran berhenti tepat di garis
-  pantai waduk. **Seluruh 13 PLTA sudah punya citra dan `outline`.** Air yang
+  pantai waduk. **Seluruh 18 PLTA prod sudah punya citra dan `outline`.** Lima yang menyusul 13 Des 2026 (Tapen, Siteki, Plumbungan, Gunung Wugul, Lambur) belum dikonfirmasi tim — saluran dan sungainya digambar manual dari garis tengah yang dilebarkan, hanya waduk dan teluk Tapen yang hasil flood fill; bingkainya ±1,2 km di sekitar koordinat PLTA dari backend, arah aliran dari ketinggian SRTM, dan gedung PLTM-nya belum ditemukan. Siteki dan Plumbungan berada pada satu saluran irigasi (±670 m terpisah); Tapen di teluk barat Waduk Mrica, dan hubungannya dengan saluran itu belum terlihat jelas. Air yang
   jelas ditelusuri otomatis (flood fill warna dari titik benih); tanggul,
   gedung PLTA, dan perairan yang berkabut, berbuih, atau tertutup hutan
   digambar manual di atas grid persen. Penanda hilir Soedirman berada sedikit
@@ -204,12 +210,12 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   Kalau `getDamImagery()` null atau gambarnya gagal dimuat, halaman jatuh ke
   skema generik, jadi PLTA tanpa gambar tetap aman.
   **Tinggi wadah citra per bendungan (14 Nov 2026)**: `fitDamFigureHeight`
-  memilih tinggi serendah mungkin (min. **380 px** sejak 2 Des 2026 — 260 px
-  dinilai terlalu pendek; maks. 480 px) tanpa memunculkan bilah gelap di
+  memilih tinggi serendah mungkin (min. **420 px**, maks. **520 px** sejak 13
+  Des 2026 — dulu 380/480, dan sebelum 2 Des 2026 min. 260 px) tanpa memunculkan bilah gelap di
   kiri-kanan, dihitung dari sebaran tegak ketiga penanda. Di laptop 1366×768
   Soedirman, Kedungombo, Tulis, Sidorejo, Klambu, Wadaslintang, dan
-  Pejengkolan memakai 380 px (Soedirman semula 443 px dan angka pertama panel
-  baru terlihat setelah menggulir); Garung, Timo, Sempor, dan Ketenger tetap 480 px
+  Pejengkolan memakai tinggi minimum (Soedirman semula 443 px dan angka pertama panel
+  baru terlihat setelah menggulir); Garung, Timo, Sempor, dan Ketenger memakai maksimum
   karena penandanya tersebar tegak. **Jangan** memendekkan wadah lewat CSS
   saja: `fitDamViewBox` akan memperkecil citra dan bilah gelapnya sampai 59%.
 - **Umur pembacaan sensor** (Hidrologi Harian): "Realtime aktif" hanya berarti
@@ -240,8 +246,7 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   (`TrendListSheet`, `PUT /trends/plta/{id}/series`, `canConfigureDisplay` =
   admin). Seluruh grafik datang dari satu `GET …/data`; item segrup = satu
   grafik, satuan kedua di sumbu kanan (dipetakan ke ruang sumbu kiri,
-  `axisMapping`), `sumber: plan` digambar bertangga (`stepPoints` — `d3-shape`
-  bukan dependensi langsung), curah hujan tunggal sebagai batang — **batang di
+  `axisMapping`), `sumber: plan` digambar bertangga (`stepCornerTimes` + `stepValueAt` — `d3-shape` bukan dependensi langsung; **sejak 13 Des 2026 rencana berhenti pukul 24.00 WIB** dan tidak berlanjut ke tanggal berikutnya, sesuai backend, dan nilainya diisi di setiap waktu grafik karena `Spline` memutus garis di waktu tanpa nilai — dulu rencana harian di antara titik per jam deret lain tampil terputus; sudut akhir hari dibatasi data terakhir deret lain supaya sumbu 24 jam tidak memanjang ke tengah malam), curah hujan tunggal sebagai batang — **batang di
   sumbu waktu wajib `xInterval` di `Chart`** (`barTimeInterval` di
   `shared/utils/chart.ts`); tanpa itu LayerChart menggambar setiap `<rect>`
   0×0 dan grafik hujan tampil kosong (temuan QA 4 Nov 2026). Unduhan
@@ -590,7 +595,10 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   <bulan itu>", bukan rentang yang dipilih. Template Excel bulanan kini dua
   baris judul: baris 1 nama tampilan, baris 2 kunci yang dibaca importir.
 - **Tambahan Swagger 5 Okt 2026** (di luar kontrak bulanan): **Excel harian**
-  punya opsi `per_jam` (template 24 baris per PLTA per tanggal) dan `isi_kosong`
+  punya opsi `per_jam` (template 24 baris per PLTA per tanggal; sejak 13 Des
+  2026 juga `per_setengah_jam`, 48 baris 00.00–23.30, didahulukan server;
+  pemilih **Baris per tanggal** dengan batas 92/31/15 hari, 744 baris per PLTA)
+  dan `isi_kosong`
   (`lewati` bawaan | `bawa_terakhir`; hasilnya `titik_diwarisi`) — dikirim hanya
   bila dipilih. **Tag** punya `label`, `min_valid`, `max_valid`; batas valid
   diubah lewat `PATCH /tags/{id}/bounds` (**kedua sisi selalu dikirim**, karena
@@ -640,6 +648,28 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   titik per tanggal pukul 00.00 WIB, karena beberapa titik sehari dirata-rata.
   Form isiannya tanpa Jam dan templatenya selalu satu bulan per hari
   (`isDailyValueParameter`).
+- **Rencana per setengah jam (13 Des 2026)**: seluruh `plan_*` dibaca server
+  sebagai jadwal — isian berlaku sampai baris terisi berikutnya pada tanggal
+  yang sama. Template satu parameter punya cakupan `day-half-hourly` /
+  `month-half-hourly` (`resolusi=setengah_jam`); bawaannya setengah jam hanya
+  untuk `plan_outflow_turbine` (rencana debit turbin per unit), rencana lain
+  tetap per jam (`defaultTemplateScope`). Isian manual sudah menerima menit.
+- **Jadwal rencana turbin per unit (13 Des 2026)**: `rencana_debit_turbin_unit_N`
+  membawa `jadwal` (48 slot `{time, value}`, dipetakan ke `schedule`); `value`
+  baris = slot yang berlaku. Baris itu punya tombol **Jadwal** yang meringkas
+  slot bernilai sama menjadi rentang (`scheduleSegments`), rentang berlaku
+  ditandai. `rencana_debit_turbin_total` kini **volume harian m³**, satuannya
+  dari `unit` server.
+- **Mode isian (13 Des 2026, admin = `canConfigureDisplay`)**: bagian **Mode
+  isian** di `DailyVisibilitySheet`, hanya untuk metrik ber-`mode_isian` tidak
+  `null` (otomatis ↔ manual, `PUT …/daily/mode-isian`, parsial). Dikirim
+  sesudah tata letak dan nama; satu kunci ditolak `400 GalatModeIsian` = tidak
+  ada yang berubah, alasannya per baris (`getEntryModeErrorDetail`). Baris
+  `manual` lalu membawa `input`, jadi tombol Input data muncul dengan sendirinya.
+- **Prediksi usang (13 Des 2026)**: Forecasting memberi badge **Usang** dan
+  catatan bila `generated_at` lebih tua dari 26 jam (`isForecastStale`; run
+  harian 00.30 WIB + tenggang). Server menyajikan run sah terakhir, jadi run
+  yang gagal tampil sebagai prediksi lama, bukan galat.
 - **Konstanta tanpa tanggal (27 Okt 2026, rapat tim)**: parameter `const_*`
   (TMA limpas, MOL, SWC, …) tidak berdimensi waktu, dan Swagger menolaknya di
   template serta unggah Excel. Form isian untuk target konstanta hanya berisi
@@ -684,6 +714,13 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   sama dengan penanda Realtime. "Konstanta" polos dan "Belum tersedia" dihapus atas permintaan
   tim; baris tanpa nilai tampil N/A dengan penanda sumbernya.
   `unavailable` hanya tersisa untuk sel kosong tabel Hidrologi Bulanan.
+  **`source: "manual"` (prod 12 Des 2026)** = nilai yang diisi operator
+  (bacaan `quality: manual`, unggahan `const_*`, atau baris bermode isian
+  manual). **Tidak diberi penanda kelima** (keputusan 13 Des 2026): isian
+  `const_*` (dilihat dari `input.parameter`) = Konstanta (input), selebihnya =
+  Input (`metricSourceType`). Baris `manual` juga tidak ditimpa nilai realtime
+  — WebSocket ikut menyiarkan titik `quality: manual`. Dulu enum Zod empat
+  nilai menolak seluruh panel harian begitu satu baris `manual`.
   Formulasi yang N/A karena datanya belum ada (kurva, TMA) ditandai
   `value: null` + `derived`, **bukan** lewat `pending_formulas` — bidang itu
   selalu `[]` sejak 9 Des 2026 (catatan backend D5). Banner "N formula masih
