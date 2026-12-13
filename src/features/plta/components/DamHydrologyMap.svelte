@@ -145,7 +145,7 @@
 </script>
 
 <figure
-	class="relative max-h-[480px] min-h-[220px] w-full overflow-hidden bg-surface-inverse"
+	class="relative max-h-[520px] min-h-[220px] w-full overflow-hidden bg-surface-inverse"
 	style={`aspect-ratio: ${frame.width} / ${frame.height}${
 		figureHeight === null ? '' : `; height: ${figureHeight}px`
 	}`}

@@ -59,7 +59,7 @@ describe('getDamImagery', () => {
 		);
 	});
 
-	it('memberi citra untuk seluruh 13 PLTA dari backend, masing-masing berbeda', () => {
+	it('memberi citra untuk seluruh 18 PLTA dari backend, masing-masing berbeda', () => {
 		// Nama dan kode persis seperti `/api/v1/plta` per 23 Sep 2026. Identitas
 		// yang terlalu longgar akan membuat dua PLTA berbagi satu citra.
 		const plants = [
@@ -75,7 +75,13 @@ describe('getDamImagery', () => {
 			{ code: 'PLTA-JLO', name: 'PLTA Jelok' },
 			{ code: 'PLTA-TMO', name: 'PLTA Timo' },
 			{ code: 'PLTA-KTG1', name: 'PLTA Ketenger 1' },
-			{ code: 'PLTA-TLS', name: 'PLTA Tulis' }
+			{ code: 'PLTA-TLS', name: 'PLTA Tulis' },
+			// Lima PLTA ini menyusul 13 Des 2026; nama sudah tanpa awalan (prod 6 Des).
+			{ code: 'PLTA-TPN', name: 'Tapen' },
+			{ code: 'PLTA-STK', name: 'Siteki' },
+			{ code: 'PLTA-PLB', name: 'Plumbungan' },
+			{ code: 'PLTA-GWG', name: 'Gunung Wugul' },
+			{ code: 'PLTA-LMB', name: 'Lambur' }
 		];
 		const images = plants.map((plant) => getDamImagery(plant)?.imageUrl);
 
@@ -131,7 +137,12 @@ describe('getDamImagery', () => {
 			{ code: 'PLTA-JLO', name: 'PLTA Jelok' },
 			{ code: 'PLTA-TMO', name: 'PLTA Timo' },
 			{ code: 'PLTA-KTG1', name: 'PLTA Ketenger 1' },
-			{ code: 'PLTA-TLS', name: 'PLTA Tulis' }
+			{ code: 'PLTA-TLS', name: 'PLTA Tulis' },
+			{ code: 'PLTA-TPN', name: 'Tapen' },
+			{ code: 'PLTA-STK', name: 'Siteki' },
+			{ code: 'PLTA-PLB', name: 'Plumbungan' },
+			{ code: 'PLTA-GWG', name: 'Gunung Wugul' },
+			{ code: 'PLTA-LMB', name: 'Lambur' }
 		]) {
 			const imagery = getDamImagery(plant);
 			expect(imagery).not.toBeNull();
@@ -182,7 +193,12 @@ describe('batas hasil telusur', () => {
 			{ code: 'PLTA-JLO', name: 'PLTA Jelok' },
 			{ code: 'PLTA-TMO', name: 'PLTA Timo' },
 			{ code: 'PLTA-KTG1', name: 'PLTA Ketenger 1' },
-			{ code: 'PLTA-TLS', name: 'PLTA Tulis' }
+			{ code: 'PLTA-TLS', name: 'PLTA Tulis' },
+			{ code: 'PLTA-TPN', name: 'Tapen' },
+			{ code: 'PLTA-STK', name: 'Siteki' },
+			{ code: 'PLTA-PLB', name: 'Plumbungan' },
+			{ code: 'PLTA-GWG', name: 'Gunung Wugul' },
+			{ code: 'PLTA-LMB', name: 'Lambur' }
 		]) {
 			const imagery = getDamImagery(plant)!;
 			for (const zone of HYDROLOGY_ZONES) {
@@ -382,7 +398,7 @@ describe('fitDamFigureHeight', () => {
 	}
 
 	// 1062 px = lebar isi halaman di laptop 1366×768 dengan sidebar terbuka.
-	it('memendekkan citra Soedirman di laptop ke tinggi minimum (380 px sejak 2 Des 2026)', () => {
+	it('memendekkan citra Soedirman di laptop ke tinggi minimum (420 px sejak 13 Des 2026)', () => {
 		const { frame, points } = imageryPoints('Soedirman');
 
 		expect(fitDamFigureHeight(frame, points, 1062)).toBe(DAM_FIGURE_HEIGHT.min);
