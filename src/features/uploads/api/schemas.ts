@@ -35,8 +35,13 @@ export const apiElevationStatusSchema = z.object({
 			plta_id: z.string().uuid(),
 			kode_plta: z.string(),
 			nama_plta: z.string(),
-			/** `siap` = ada published yang berlaku; `draft` = diunggah tapi belum dipakai. */
-			status: z.enum(['siap', 'draft', 'belum_ada']),
+			/**
+			 * `siap` = ada published yang berlaku; `draft` = diunggah tapi belum
+			 * dipakai; `belum_ada`. Swagger menulisnya string biasa, jadi nilai lain
+			 * tidak menolak seluruh tabel — pemetaannya jatuh ke `tersedia`.
+			 */
+			status: z.string(),
+			tersedia: z.boolean().optional().default(false),
 			tahun_berlaku: z.number().int().nullable(),
 			jumlah_titik: z.number().int().nullable(),
 			elevasi_min: z.number().nullable(),
@@ -53,7 +58,8 @@ const apiCurveTwinSchema = z.object({
 	kode_plta: z.string(),
 	nama_plta: z.string(),
 	tahun: z.number().int(),
-	status: apiCurveStatusSchema
+	/** Hanya ditampilkan sebagai teks; Swagger menulisnya string biasa. */
+	status: z.string()
 });
 
 /** `GET /elevations/curves` — daftar kurva tanpa titik, untuk layar kelola publish. */

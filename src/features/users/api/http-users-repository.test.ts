@@ -34,3 +34,33 @@ describe('reset password user lain', () => {
 		expect(options?.json).toEqual({ new_password: 'rahasia-baru' });
 	});
 });
+
+describe('daftar user', () => {
+	/**
+	 * Format email hanya diperiksa di form. Satu email lama yang lolos di server
+	 * tetapi tidak lolos pemeriksaan FE dulu menggagalkan seluruh daftar.
+	 */
+	it('tetap memuat user yang email tersimpannya tidak berformat baku', async () => {
+		apiRequestMock.mockResolvedValue({
+			items: [
+				{
+					username: 'operator',
+					email: 'operator@pltamrica',
+					full_name: null,
+					role: 'operator',
+					is_active: true,
+					id: '11111111-1111-4111-8111-111111111111',
+					created_at: '2026-12-01T00:00:00Z'
+				}
+			],
+			total: 1,
+			page: 1,
+			limit: 10,
+			pages: 1
+		});
+
+		const page = await httpUsersRepository.list({ page: 1, limit: 10 });
+
+		expect(page.items[0].email).toBe('operator@pltamrica');
+	});
+});

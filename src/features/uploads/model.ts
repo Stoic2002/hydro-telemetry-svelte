@@ -66,7 +66,8 @@ export interface ElevationCurveTwin {
 	plantCode: string;
 	plantName: string;
 	year: number;
-	status: ElevationCurveStatus;
+	/** Teks dari server (`draft`/`published`), hanya ditampilkan. */
+	status: string;
 }
 
 export interface ElevationCurveSummary {

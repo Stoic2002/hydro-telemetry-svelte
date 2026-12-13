@@ -31,11 +31,20 @@ function mapElevationResult(result: ApiElevationUploadResult): ElevationUploadRe
 	};
 }
 
-const READINESS: Record<ApiElevationStatus['items'][number]['status'], ElevationReadiness> = {
+const READINESS: Record<string, ElevationReadiness> = {
 	siap: 'ready',
 	draft: 'draft',
 	belum_ada: 'missing'
 };
+
+/** Status yang belum dikenal FE dinilai dari `tersedia` (ada kurva berlaku atau tidak). */
+function readinessOf(item: ApiElevationStatus['items'][number]): ElevationReadiness {
+	return Object.hasOwn(READINESS, item.status)
+		? READINESS[item.status]
+		: item.tersedia
+			? 'ready'
+			: 'missing';
+}
 
 function mapElevationStatus(status: ApiElevationStatus): ElevationStatusOverview {
 	return {
@@ -50,7 +59,7 @@ function mapElevationStatus(status: ApiElevationStatus): ElevationStatusOverview
 			pltaId: item.plta_id,
 			plantCode: item.kode_plta,
 			plantName: item.nama_plta,
-			readiness: READINESS[item.status],
+			readiness: readinessOf(item),
 			effectiveYear: item.tahun_berlaku,
 			pointCount: item.jumlah_titik,
 			minElevation: item.elevasi_min,

@@ -198,7 +198,15 @@ describe('status dan pengelolaan kurva EVA', () => {
 		expect(options?.method).toBe('DELETE');
 	});
 
-	it('menolak status kesiapan yang tidak dikenal sebagai galat kontrak', async () => {
+	/**
+	 * Swagger menulis `status` sebagai string biasa. Nilai yang belum dikenal FE
+	 * tidak boleh menggagalkan seluruh tabel EVA; kesiapannya dinilai dari
+	 * `tersedia` supaya PLTA yang kurvanya berlaku tidak tampil "Belum ada".
+	 */
+	it.each([
+		[true, 'ready'],
+		[false, 'missing']
+	] as const)('status tak dikenal + tersedia %s = %s', async (tersedia, readiness) => {
 		apiRequestMock.mockResolvedValue({
 			tahun: 2026,
 			ringkasan: { total_plta: 1, siap: 0, draft: 0, belum_ada: 0 },
@@ -207,8 +215,8 @@ describe('status dan pengelolaan kurva EVA', () => {
 					plta_id: PLTA_ID,
 					kode_plta: 'X',
 					nama_plta: 'Y',
-					status: 'tersedia',
-					tersedia: true,
+					status: 'kedaluwarsa',
+					tersedia,
 					tahun_berlaku: null,
 					jumlah_titik: null,
 					elevasi_min: null,
@@ -219,6 +227,8 @@ describe('status dan pengelolaan kurva EVA', () => {
 			]
 		});
 
-		await expect(httpUploadsRepository.getElevationStatus(2026)).rejects.toThrow();
+		const overview = await httpUploadsRepository.getElevationStatus(2026);
+
+		expect(overview.plants[0].readiness).toBe(readiness);
 	});
 });
