@@ -20,6 +20,10 @@
 	<FormulaEditor
 		bind:values
 		errors={{ rows: {} }}
+		seriesOptions={[
+			{ value: 'beban|', label: 'Beban' },
+			{ value: 'rainfall|ARR1', label: 'ARR Garung · ARR1' }
+		]}
 		parameterOptions={[{ value: 'beban', label: 'Beban · beban' }]}
 		disabled={false}
 		pltaId="11111111-1111-4111-8111-111111111111"

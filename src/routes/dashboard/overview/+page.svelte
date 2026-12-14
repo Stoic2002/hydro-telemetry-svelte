@@ -19,12 +19,7 @@
 </script>
 
 <div class="flex flex-1 flex-col gap-6">
-	<PageHeader title="Overview" description="Peta sebaran PLTA di Jawa Tengah">
-		{#snippet actions()}
-			<!-- Pemilih periode ringkasan; angka dan grafiknya di bawah peta. -->
-			<FleetSummaryControls {registeredPlantCount} />
-		{/snippet}
-	</PageHeader>
+	<PageHeader title="Overview" description="Peta sebaran PLTA di Jawa Tengah" />
 
 	<!--
 		Peta berdiri sendiri di atas; ringkasan dan grafik energi seluruh PLTA di
@@ -39,7 +34,14 @@
 				showPrecipitation
 			/>
 		</div>
-		<FleetSummary {registeredPlantCount} />
+		<!--
+			Pemilih periode tepat di atas kartu ringkasan yang diaturnya (14 Des
+			2026); dulu di kepala halaman, jauh di atas peta.
+		-->
+		<div class="flex flex-col gap-3">
+			<FleetSummaryControls {registeredPlantCount} />
+			<FleetSummary {registeredPlantCount} />
+		</div>
 		<FleetEnergyChart {registeredPlantCount} />
 	</div>
 </div>

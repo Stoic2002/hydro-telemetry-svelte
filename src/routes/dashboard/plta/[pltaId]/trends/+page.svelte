@@ -10,53 +10,25 @@
 	import { authStore, canConfigureDisplay } from '$features/auth';
 	import { getActivePLTA } from '$features/plta';
 	import PlantSwitcher from '$features/plta/components/PlantSwitcher.svelte';
-	import {
-		alignTrendRange,
-		createPlantTrendListQuery,
-		type TrendResolution
-	} from '$features/trends';
+	import { alignTrendRange, createPlantTrendListQuery } from '$features/trends';
 	import TrendListSheet from '$features/trends/components/TrendListSheet.svelte';
 	import ParameterTrendView from './ParameterTrendView.svelte';
 	import PlantTrendBoard from './PlantTrendBoard.svelte';
 	import { selectTrendChart, trendChartOptions } from './plant-trend';
-
-	/**
-	 * Kunci periode di URL (`?period=7-hari`). Dulu nilainya kalimat label
-	 * (`?period=7+Hari+Terakhir`), yang ikut berubah bila labelnya diubah
-	 * (temuan QA T16). Tautan lama tetap dikenali lewat `LEGACY_PERIOD`.
-	 */
-	const TREND_PERIODS = ['24-jam', '7-hari', '30-hari'] as const;
-	type TrendPeriod = (typeof TREND_PERIODS)[number];
-
-	const LEGACY_PERIOD: Record<string, TrendPeriod> = {
-		'24 Jam Terakhir': '24-jam',
-		'7 Hari Terakhir': '7-hari',
-		'30 Hari Terakhir': '30-hari'
-	};
-
-	function parseTrendPeriod(value: string | null): TrendPeriod {
-		if (!value) return TREND_PERIODS[0];
-		if (TREND_PERIODS.some((period) => period === value)) return value as TrendPeriod;
-		return LEGACY_PERIOD[value] ?? TREND_PERIODS[0];
-	}
-
-	const PERIOD_LABEL: Record<TrendPeriod, string> = {
-		'24-jam': '24 jam',
-		'7-hari': '7 hari',
-		'30-hari': '30 hari'
-	};
+	import {
+		PERIOD_LABEL,
+		RESOLUTION_LABEL,
+		TREND_PERIODS,
+		parseTrendPeriod,
+		trendPeriodConfig,
+		trendResolutionOptions
+	} from './trend-period';
 
 	/**
 	 * Grafik beresolusi jam disegarkan tiap 5 menit: dibuka di layar ruang
-	 * kontrol, grafik 24 jam dulu diam-diam basi. 30 hari (per hari) tidak.
+	 * kontrol, grafik 24 jam dulu diam-diam basi. Per hari tidak.
 	 */
 	const REFRESH_MS = 5 * 60 * 1_000;
-
-	function periodConfig(period: TrendPeriod): { durationMs: number; resolution: TrendResolution } {
-		if (period === '24-jam') return { durationMs: 24 * 60 * 60 * 1_000, resolution: '1h' };
-		if (period === '7-hari') return { durationMs: 7 * 24 * 60 * 60 * 1_000, resolution: '1h' };
-		return { durationMs: 30 * 24 * 60 * 60 * 1_000, resolution: '1d' };
-	}
 
 	// Context menyimpan accessor, jadi pembacaannya harus lewat `$derived`.
 	// Berpindah PLTA hanya mengubah param `[pltaId]` — route id-nya tetap sama,
@@ -72,6 +44,9 @@
 
 	/** Filter disimpan di URL supaya tautan ke grafik tertentu bisa dibagikan. */
 	const period = $derived(parseTrendPeriod(page.url.searchParams.get('period')));
+	const resolutionParam = $derived(page.url.searchParams.get('resolusi'));
+	const periodConfig = $derived(trendPeriodConfig(period, resolutionParam));
+	const resolutionOptions = $derived(trendResolutionOptions(period));
 	const parameterParam = $derived(page.url.searchParams.get('parameter'));
 	const chartParam = $derived(page.url.searchParams.get('grafik'));
 
@@ -88,7 +63,7 @@
 	);
 	const isConfigured = $derived(Boolean(listQuery.data?.isConfigured && selectedChart));
 
-	const refreshMs = $derived(periodConfig(period).resolution === '1d' ? false : REFRESH_MS);
+	const refreshMs = $derived(periodConfig.resolution === '1d' ? false : REFRESH_MS);
 
 	/**
 	 * Jam halaman. Rentang dibulatkan ke akhir jam berjalan, jadi menyegarkan
@@ -103,14 +78,14 @@
 	});
 
 	const timeRange = $derived.by(() => {
-		const config = periodConfig(period);
+		const config = periodConfig;
 		return {
 			...alignTrendRange(now, config.durationMs, config.resolution),
 			resolution: config.resolution
 		};
 	});
 
-	async function setFilter(key: 'parameter' | 'grafik' | 'period', value: string) {
+	async function setFilter(key: 'parameter' | 'grafik' | 'period' | 'resolusi', value: string) {
 		// Salinan sekali pakai untuk menyusun URL berikutnya; dibuang setelah
 		// `goto`, jadi tidak perlu `SvelteURLSearchParams`.
 		// eslint-disable-next-line svelte/prefer-svelte-reactivity
@@ -153,6 +128,18 @@
 			onChange={(value) => void setFilter('period', value)}
 			options={TREND_PERIODS.map((item) => ({ value: item, label: PERIOD_LABEL[item] }))}
 		/>
+		<!-- 30 hari bisa per hari atau per jam (14 Des 2026); periode lain selalu per jam. -->
+		{#if resolutionOptions.length > 1}
+			<SegmentedControl
+				ariaLabel="Resolusi tren"
+				value={periodConfig.resolution}
+				onChange={(value) => void setFilter('resolusi', value)}
+				options={resolutionOptions.map((item) => ({
+					value: item,
+					label: RESOLUTION_LABEL[item] ?? item
+				}))}
+			/>
+		{/if}
 	{/snippet}
 
 	{#if listQuery.isLoading}

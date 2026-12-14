@@ -39,11 +39,13 @@ describe('MonthlyComparisonTable', () => {
 		if (!row) throw new Error('baris pencapaian tidak ditemukan');
 		const cells = within(row).getAllByRole('cell');
 
-		expect(cells).toHaveLength(3);
-		expect(cells[0]).toHaveTextContent('—');
-		expect(cells[1]).toHaveTextContent('92,4');
-		expect(cells[1]).toHaveTextContent('Tidak tercapai');
-		expect(cells[2]).toHaveTextContent('—');
+		// Kolom Target tanpa padanan digabung ke nama baris (14 Des 2026).
+		expect(header).toHaveAttribute('colspan', '2');
+		expect(cells).toHaveLength(2);
+		expect(cells[0]).toHaveTextContent('92,4');
+		expect(cells[0]).toHaveTextContent('Tidak tercapai');
+		expect(cells[1]).toHaveTextContent(/^Tidak berlaku$/);
+		expect(row).not.toHaveTextContent('—');
 		expect(screen.queryByText(/Belum tercapai/)).not.toBeInTheDocument();
 	});
 
@@ -70,8 +72,8 @@ describe('MonthlyComparisonTable', () => {
 		const header = screen.getByRole('rowheader', { name: 'Prosentase pencapaian terhadap target' });
 		const cells = within(header.closest('tr') as HTMLElement).getAllByRole('cell');
 
-		expect(cells[2]).toHaveTextContent('93,3%');
-		expect(within(cells[2]).queryByText(/tercapai/i)).not.toBeInTheDocument();
+		expect(cells[1]).toHaveTextContent('93,3%');
+		expect(within(cells[1]).queryByText(/tercapai/i)).not.toBeInTheDocument();
 	});
 
 	it('memberi bingkai hanya pada kelas kondisi hidrologi yang dikenal', () => {

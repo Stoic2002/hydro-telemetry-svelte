@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { MonthlyHydrologyOverview, OverviewAchievement } from '$features/hydrology';
 import {
-	isFleetAchieved,
-	isFleetActualAchieved,
+	fleetSummaryPeriod,
+	fleetSummarySearch,
+	isAverageAchieved,
 	missingPlantCount,
 	MAX_RANGE_MONTHS,
 	NO_RANGE,
@@ -13,7 +14,7 @@ import {
 	parseReportYear,
 	previousReportMonth,
 	formatReportMonthKey,
-	monthlyPeriodLabel,
+	overviewPeriodLabel,
 	reportFilename,
 	reportPeriodLabel,
 	reportRangeError,
@@ -188,46 +189,64 @@ describe('nama berkas laporan', () => {
 	});
 });
 
-describe('status gabungan', () => {
-	/**
-	 * Aturan backend: dinilai dari prediksi ≥ target, bukan persentase ≥ 100.
-	 * `prosentase` dibulatkan dua desimal, jadi 99,996% terbaca 100,0.
-	 */
-	it('belum tercapai walau persentasenya membulat ke 100', () => {
-		const hampir = overview(
-			{},
-			{ aggregatePercent: 100, totalPredictedMwh: 99.996, totalTargetMwh: 100 }
-		);
-
-		expect(isFleetAchieved(hampir)).toBe(false);
-	});
-
-	it('tercapai bila prediksi menyamai atau melampaui target', () => {
-		expect(isFleetAchieved(overview({}, { totalPredictedMwh: 100, totalTargetMwh: 100 }))).toBe(
-			true
-		);
+describe('status rata-rata antar-PLTA', () => {
+	it('tercapai mulai 100%', () => {
+		expect(isAverageAchieved(100)).toBe(true);
+		expect(isAverageAchieved(112.4)).toBe(true);
+		expect(isAverageAchieved(99.99)).toBe(false);
 	});
 
 	it('tidak menilai periode yang belum punya angka', () => {
-		expect(isFleetAchieved(overview({}, { aggregatePercent: null }))).toBeNull();
+		expect(isAverageAchieved(null)).toBeNull();
+		expect(isAverageAchieved(Number.NaN)).toBeNull();
+	});
+});
+
+/** Permintaan tim 14 Des 2026: bawaan Januari s.d. bulan berjalan. */
+describe('periode ringkasan seluruh PLTA', () => {
+	const now = new Date(2026, 11, 14);
+
+	it('tanpa parameter = Januari s.d. bulan berjalan tahun ini', () => {
+		expect(fleetSummaryPeriod(new URLSearchParams(), now)).toEqual({
+			year: 2026,
+			month: 1,
+			endYear: 2026,
+			endMonth: 12
+		});
 	});
 
-	it('realisasi dinilai dari total mentahnya terhadap target PLTA yang realisasinya terisi', () => {
-		const actual = achievement().actual;
-		const hampir = overview(
-			{},
-			{ actual: { ...actual, aggregatePercent: 100, totalActualMwh: 99.996, totalTargetMwh: 100 } }
-		);
+	it('parameter di URL dibaca apa adanya', () => {
+		expect(fleetSummaryPeriod(new URLSearchParams('tahun=2025&bulan=3'), now)).toEqual({
+			year: 2025,
+			month: 3,
+			endYear: undefined,
+			endMonth: undefined
+		});
+	});
 
-		expect(isFleetActualAchieved(hampir)).toBe(false);
-		expect(
-			isFleetActualAchieved(
-				overview({}, { actual: { ...actual, totalActualMwh: 100, totalTargetMwh: 100 } })
-			)
-		).toBe(true);
-		expect(
-			isFleetActualAchieved(overview({}, { actual: { ...actual, aggregatePercent: null } }))
-		).toBeNull();
+	it('mengganti bulan awal dari bawaan mempertahankan akhir rentangnya', () => {
+		const search = fleetSummarySearch(new URLSearchParams(), { bulan: '3' }, now);
+		expect(fleetSummaryPeriod(new URLSearchParams(search), now)).toEqual({
+			year: 2026,
+			month: 3,
+			endYear: 2026,
+			endMonth: 12
+		});
+	});
+
+	it('menghapus rentang dari bawaan menyisakan satu bulan', () => {
+		const search = fleetSummarySearch(
+			new URLSearchParams(),
+			{ tahun_akhir: NO_RANGE, bulan_akhir: NO_RANGE },
+			now
+		);
+		expect(search).toBe('?tahun=2026&bulan=1');
+	});
+
+	it('URL yang sudah berperiode hanya diubah pada kunci yang disebut', () => {
+		expect(fleetSummarySearch(new URLSearchParams('tahun=2025&bulan=4'), { bulan: '5' }, now)).toBe(
+			'?tahun=2025&bulan=5'
+		);
 	});
 });
 
@@ -289,23 +308,20 @@ describe('bulan dari kunci YYYY-MM', () => {
 	});
 });
 
-/** Temuan QA T8: baris rata-rata bulanan dulu selalu bernama "Bulan ini". */
-describe('monthlyPeriodLabel', () => {
+describe('overviewPeriodLabel', () => {
 	it('satu bulan memakai nama bulannya', () => {
-		expect(monthlyPeriodLabel('2026-09', '2026-09')).toBe('September 2026');
+		expect(overviewPeriodLabel('2026-09', '2026-09')).toBe('September 2026');
 	});
 
-	it('rentang menyebut bahwa angkanya per bulan', () => {
-		expect(monthlyPeriodLabel('2026-08', '2026-09')).toBe(
-			'Per bulan, Agustus 2026 – September 2026'
-		);
+	it('rentang menyebut bulan awal dan akhir', () => {
+		expect(overviewPeriodLabel('2026-01', '2026-09')).toBe('Januari 2026 – September 2026');
 	});
 
 	it('null bila server tidak menyebut periode', () => {
-		expect(monthlyPeriodLabel(null, null)).toBeNull();
+		expect(overviewPeriodLabel(null, null)).toBeNull();
 	});
 
 	it('memakai sisi yang ada bila hanya satu yang dikirim', () => {
-		expect(monthlyPeriodLabel(null, '2026-09')).toBe('September 2026');
+		expect(overviewPeriodLabel(null, '2026-09')).toBe('September 2026');
 	});
 });

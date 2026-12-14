@@ -269,7 +269,9 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   grafik 24 jam, T13). Warna deret tidak memakai token berurutan
   (`TREND_SERIES_COLORS`: token 1/2/4 serumpun biru, T14). Grafik beresolusi jam
   (24 jam, 7 hari) menyegarkan diri tiap 5 menit; jam halaman ikut berdetak
-  karena rentangnya dibulatkan ke akhir jam berjalan. **PLTA yang `diatur: false` jatuh ke tampilan lama** di
+  karena rentangnya dibulatkan ke akhir jam berjalan. **Resolusi (14 Des 2026)**: 30 hari boleh **Per hari** (`1d`, bawaan) atau **Per jam** (`1h`,
+  720 titik, batas server 5.000) lewat `?resolusi=`; 24 jam dan 7 hari selalu
+  `1h` (`trends/trend-period.ts`). **PLTA yang `diatur: false` jatuh ke tampilan lama** di
   bawah ini (`ParameterTrendView`), supaya halamannya tidak kosong.
 - **Tren & Grafik (cadangan, daftar belum diatur)**: hanya **satu** grafik dengan pemilih parameter (bukan 4
   grafik). Rentang default 24 jam; `?period=` berisi **kunci** (`24-jam`,
@@ -367,7 +369,13 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
 rumus`, station = kode rumus dibesarkan otomatis, `rumus: {ekspresi,
 variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   `GET /tags/rumus/kamus` dimuat hanya saat jenis ini dipilih; **Uji rumus** =
-  `POST /tags/rumus/uji`, aturan sama persis dengan simpan). Skala/offset
+  `POST /tags/rumus/uji`, aturan sama persis dengan simpan). **Deret variabel
+  dari tag aktif PLTA itu** (14 Des 2026, `GET /plta/{id}/tags?enabled=true`,
+  `formulaSeriesOptions`): satu pilihan mengisi parameter + station, hasil
+  rumus lain ikut, rumus yang sedang diisi tidak; deret tersimpan yang bukan
+  tag aktif tetap tampil "(bukan tag aktif)"; **Lainnya** membuka isian
+  parameter + station tangan untuk deret tanpa tag (pertanyaan BE B2 di
+  `docs/pertanyaan-backend-parameter-kustom-2026-12-14.md`). Skala/offset
   derived wajib 1/0 dan disembunyikan. Bidang REST
   (`http_headers`, `value_path`, `timestamp_path`) hanya dikirim untuk `rest`
   karena server menolaknya di protokol lain. Nama dan satuan parameter dari
@@ -470,9 +478,11 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   (`publishedCurveForYear`) dan pesan suksesnya ikut menyebutnya.
 - **Hidrologi Bulanan** menyajikan parameter berpasangan dalam satu tabel:
   kolom **Target / Prediksi / Realisasi**, satu baris per parameter
-  (`buildMonthlyComparison` di `telemetering/presentation.ts`). Sel tanpa
-  padanan memakai "—", bukan "N/A" — "N/A" berarti seharusnya ada tetapi belum
-  terisi. **Review klien 13 Nov 2026**: tabel bergaris kisi penuh; energi
+  (`buildMonthlyComparison` di `telemetering/presentation.ts`). Kolom
+  **Target yang tidak berlaku digabung ke sel nama baris** (`colspan`,
+  keputusan tim 14 Des 2026; dulu "—", lalu sempat sel kosong) — berlaku juga
+  di tabel ringkasan Overview. Bukan "N/A": "N/A" berarti seharusnya ada
+  tetapi belum terisi. **Review klien 13 Nov 2026**: tabel bergaris kisi penuh; energi
   ditulis **GWh** (`ENERGY_UNIT`, hanya label — besarnya memang GWh, dan
   Swagger staging 2 Des 2026 menegaskannya; dulu "MWh" di semua layar); baris
   di bawah energi bernama **"Prosentase pencapaian terhadap target"** dan
@@ -482,10 +492,9 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   2026 — sebelumnya kolom Realisasi tanpa badge). Overview membawa
   `prosentase_realisasi_rata2/_agregat`, `total_realisasi` /
   `total_target_realisasi` (penyebutnya hanya target PLTA yang realisasinya
-  terisi) dan `jumlah_realisasi_*`: kartu ringkasan punya kolom **Realisasi
-  seluruh PLTA** dan Status per PLTA dua baris (Prognosa, Realisasi). Status
-  realisasi seluruh PLTA dinilai FE dari total mentah
-  (`isFleetActualAchieved`), aturan yang sama dengan `isFleetAchieved`.
+  terisi) dan `jumlah_realisasi_*`, dipakai kolom Realisasi kartu ringkasan
+  Overview (lihat Rekap Hidrologi di bawah; `isFleetAchieved` /
+  `isFleetActualAchieved` dihapus 14 Des 2026).
   **Sejak 8 Des 2026 Swagger staging dan prod identik**, jadi seluruh field
   ini wajib di schema Zod. **Sejak Swagger 10 Des 2026 teks badge dan satuan
   energi dirender dari server**: `label_status` (kini tanpa "!" — tanda serunya
@@ -660,7 +669,10 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   slot bernilai sama menjadi rentang (`scheduleSegments`), rentang berlaku
   ditandai. `rencana_debit_turbin_total` kini **volume harian m³**, satuannya
   dari `unit` server.
-- **Mode isian (13 Des 2026, admin = `canConfigureDisplay`)**: bagian **Mode
+- **Mode isian (13 Des 2026, admin = `canConfigureDisplay`)** — **disembunyikan
+  sejak 14 Des 2026** karena ada kesalahpahaman di tim: `ENTRY_MODE_ENABLED =
+false` di halaman Harian, kodenya tetap, dan bab panduannya dihapus. Metrik
+  yang sudah `manual` di server tetap manual. Bagian **Mode
   isian** di `DailyVisibilitySheet`, hanya untuk metrik ber-`mode_isian` tidak
   `null` (otomatis ↔ manual, `PUT …/daily/mode-isian`, parsial). Dikirim
   sesudah tata letak dan nama; satu kunci ditolak `400 GalatModeIsian` = tidak
@@ -740,18 +752,26 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   yang sudah dijumlah server; dulu dijumlah di browser (`sumEnergyMonths`,
   dihapus) dari ±18 permintaan per PLTA. Di bawah judul tertulis berapa PLTA
   yang mengisi target, prediksi, dan realisasi pada bulan terakhir berdata
-  (`n_plta`), jingga bila belum semua. Isinya pencapaian seluruh PLTA, rata-rata antar-PLTA,
-  status per PLTA, dan cakupan. **Pemilih bulan/tahun tetap di kepala halaman**
-  (`FleetSummaryControls`), **bersama rentang ("Sampai") dan Unduh laporan
-  Excel sejak 23 Okt 2026** — dulu keduanya di kaki kartu. Sejak 27 Okt 2026
-  (rapat tim) tautan Excel berupa teks biru di bawah pemilih periode. Rata-rata per PLTA
-  tetap di kaki kartu, selalu terlihat (13 Okt 2026). Dulu kartu **Detail ringkasan** terlipat di
+  (`n_plta`), jingga bila belum semua. **Sejak 14 Des 2026 kartunya satu tabel
+  seperti Hidrologi Bulanan** (Target / Prediksi / Realisasi): kelompok blok
+  **`bulanan`** (total seluruh rentang) lalu **`akumulasi`** (posisi bulan
+  terakhir berdata), masing-masing dengan baris Prosentase dari
+  **`prosentase_rata2`** / `prosentase_realisasi_rata2` (`_n` tidak
+  ditampilkan; badge = rata-rata ≥ 100, `isAverageAchieved`, karena server
+  tidak menilai rata-rata ini). `jumlah_*` (Status per PLTA) hanya dari blok
+  akumulasi; `rerata` dan `prosentase_agregat` tidak dipakai lagi. **Periode
+  bawaan Januari s.d. bulan berjalan** (`fleetSummaryPeriod`; begitu satu
+  parameter periode ada di URL, URL dibaca apa adanya, dan `fleetSummarySearch`
+  menulis bawaannya dulu supaya mengganti bulan awal tidak menghapus rentang).
+  **Pemilih periode ("Dari … Sampai …") + Unduh laporan Excel di baris tepat di
+  atas kartu** (`FleetSummaryControls`) sejak 14 Des 2026 — 23 Okt s.d. 14 Des
+  2026 di kepala halaman, sebelumnya di kaki kartu. Dulu kartu **Detail ringkasan** terlipat di
   kolom kanan peta (`FleetSummaryDetail`, slot `rightPanel` — keduanya dihapus);
   tim menilai buka-tutupnya membuat isinya tidak ketahuan. Keduanya membaca
   periode yang sama dari URL lewat `overview/fleet-summary.svelte.ts`.
   `Select` memakai `w-full` di akarnya: lebar tetap dipasang di pembungkusnya,
-  bukan lewat prop `class` (yang kalah dan membuat pemilihnya bertumpuk). Bawaannya bulan berjalan; bila kosong,
-  kartu menawarkan bulan sebelumnya. Riwayat penempatan: kolom 300px di samping
+  bukan lewat prop `class` (yang kalah dan membuat pemilihnya bertumpuk). Bila
+  satu bulan yang dipilih kosong, kartu menawarkan bulan sebelumnya. Riwayat penempatan: kolom 300px di samping
   peta (mengecilkan peta 15–20%), lalu strip di kanan judul (kurang terlihat),
   lalu panel di bawah peta (bukan yang dimaksud tim).
   **Unduhan Excel** (`/hydrology/monthly/report.xlsx`,

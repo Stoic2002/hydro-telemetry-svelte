@@ -12,6 +12,7 @@
 	import {
 		createCreateTagMutation,
 		createFormulaDictionaryQuery,
+		createPLTATagsQuery,
 		createParameterCatalogQuery,
 		createProtocolCatalogQuery,
 		createUpdateTagMutation
@@ -21,6 +22,7 @@
 		emptyFormulaForm,
 		formulaCodePattern,
 		formulaFormFrom,
+		formulaSeriesOptions,
 		parseFormulaForm,
 		type FormulaFormValues
 	} from '../formula-form';
@@ -120,6 +122,23 @@
 	);
 	/** Kode rumus seperti yang akan dikirim, untuk Uji rumus. */
 	const formulaCode = $derived(values.station.trim().toUpperCase());
+	/**
+	 * Tag aktif PLTA ini untuk pilihan Deret variabel rumus (14 Des 2026),
+	 * dimuat hanya saat jenis Rumus kustom dipilih. 200 = batas `limit` server.
+	 */
+	const formulaTagsQuery = createPLTATagsQuery(
+		() => (isOpen && isRumus ? pltaId : ''),
+		() => ({ page: 1, limit: 200, enabled: true })
+	);
+	const parameterLabels = $derived(
+		Object.fromEntries((catalogQuery.data ?? []).map((item) => [item.key, item.label]))
+	);
+	const formulaSeries = $derived(
+		formulaSeriesOptions(formulaTagsQuery.data?.items ?? [], parameterLabels, formulaCode)
+	);
+	const formulaSeriesStatus = $derived<'loading' | 'error' | 'ready'>(
+		formulaTagsQuery.isError ? 'error' : formulaTagsQuery.isPending ? 'loading' : 'ready'
+	);
 	const isPending = $derived(createMutation.isPending || updateMutation.isPending);
 	const protocolConfig = $derived(
 		TAG_PROTOCOL_OPTIONS.find((option) => option.value === values.protocol) ??
@@ -358,6 +377,8 @@
 						bind:values={formulaValues}
 						errors={formulaErrors}
 						dictionary={dictionaryQuery.data}
+						seriesOptions={formulaSeries}
+						seriesStatus={formulaSeriesStatus}
 						{parameterOptions}
 						disabled={isPending}
 						{pltaId}

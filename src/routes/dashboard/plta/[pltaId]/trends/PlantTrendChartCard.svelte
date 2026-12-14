@@ -11,6 +11,7 @@
 	import { displayUnit } from '$shared/utils/unit';
 	import {
 		axisMapping,
+		tooltipSeriesName,
 		valueAt,
 		type TrendChartDatum,
 		type TrendChartView,
@@ -235,7 +236,7 @@
 														class="size-2 shrink-0 rounded-full"
 														style:background-color={view.color}
 													></span>
-													{view.name}
+													{tooltipSeriesName(view, datum.time.getTime())}
 												</dt>
 												<dd class="font-mono text-sm text-text-on-inverse tabular-nums">
 													{value === undefined ? '–' : formatNumber(value, 2)}<span

@@ -81,6 +81,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				notes: [
 					'Seluruh menu ada di sidebar kiri. Menu yang tampil menyesuaikan peran akun Anda.',
 					'Tombol panel di kiri logo, di pojok kiri atas sidebar, menciutkan sidebar menjadi deretan ikon. Tekan lagi untuk memperluasnya. Saat ciut, arahkan kursor ke ikon untuk melihat nama menunya.',
+					'Untuk menyembunyikan sidebar sepenuhnya, tekan **Sembunyikan menu** di dasar daftar menu, atau tekan **Ctrl+B** (**⌘B** di Mac). Tombol bundar di pojok kiri bawah layar — atau pintasan yang sama — memunculkannya kembali. Pilihan ini diingat browser.',
 					'Di layar kecil, sidebar tersembunyi. Buka dengan tombol menu di kiri atas.'
 				]
 			},
@@ -163,16 +164,15 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Ringkasan hidrologi seluruh PLTA',
 				steps: [
-					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya bulan berjalan.',
-					'Pilih bulan — atau **Sepanjang tahun** — dan tahun di kanan atas halaman. Bila bulan itu belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
-					'Kartu berisi tabel dua baris, **Prognosa** dan **Realisasi**, dengan kolom **Seluruh PLTA**, **Rata-rata antar-PLTA**, dan **Status per PLTA**. Di bawahnya tabel **Rata-rata per PLTA** dalam GWh — prognosa, target, dan realisasi untuk bulan itu dan akumulasinya.',
-					'Isi **Sampai** di kanan atas halaman, di sebelah pemilih bulan dan tahun, untuk merangkum beberapa bulan sekaligus, misalnya Januari sampai September. Kosongkan (—) untuk satu periode saja; tekan tanda silang di sebelahnya untuk menghapus rentang.',
-					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di bawah pemilih periode.',
+					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya Januari sampai bulan berjalan.',
+					'Pilih periode di baris tepat di atas kartu: **Dari** (bulan — atau **Sepanjang tahun** — dan tahun) dan **Sampai**. Kosongkan **Sampai** (—) untuk satu bulan saja; tekan tanda silang di sebelahnya untuk menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
+					'Kartu berisi tabel seperti Hidrologi Bulanan: kolom **Target**, **Prediksi**, dan **Realisasi** (GWh). Baris **Energi** adalah total seluruh bulan dalam periode; baris **Energi akumulasi** adalah posisi Januari s.d. bulan terakhir yang berdata. Di bawah masing-masing ada **Prosentase pencapaian terhadap target**, dan di bawah akumulasi ada **Status per PLTA**.',
+					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di ujung kanan baris periode.',
 					'Grafik **Energi seluruh PLTA** memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu, untuk target, prediksi, dan realisasi.'
 				],
 				notes: [
-					'Kolom **Seluruh PLTA** adalah total prognosa (atau realisasi) dibagi total target — angka yang dipakai untuk melaporkan kinerja gabungan. Untuk baris Realisasi, penyebutnya hanya target PLTA yang realisasinya sudah diisi. **Rata-rata antar-PLTA** memberi bobot sama pada setiap PLTA, besar maupun kecil; angka dalam kurung adalah jumlah data yang ikut dihitung.',
-					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai, untuk prognosa (prediksi dibandingkan target) dan realisasi (realisasi dibandingkan target). Jumlah yang tidak tercapai ditulis merah.',
+					'**Prosentase pencapaian** adalah rata-rata persentase tiap PLTA: setiap PLTA, besar maupun kecil, berbobot sama. Badge **Tercapai** berarti rata-ratanya 100% atau lebih.',
+					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai pada akumulasi, untuk prediksi dan realisasi. Jumlah yang tidak tercapai ditulis merah.',
 					'Data yang prediksi atau targetnya belum diisi tidak dihitung sebagai "tidak tercapai" dan tidak ikut angka gabungan.',
 					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di kanan judul grafik, dan hitungan yang belum lengkap berwarna jingga. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',
 					'Rentang maksimal 60 bulan, dan akhirnya tidak boleh sebelum awal. Bila tidak memenuhi, kartu ringkasan menampilkan "Rentang periode tidak valid" dan tidak meminta data ke server.',
@@ -191,7 +191,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Buka **Telemetering › Hidrologi Bulanan**.',
 					'Pilih bulan dan tahun di kanan atas, di sebelah pemilih PLTA.',
-					'Baca tabel di bagian **Ringkasan**: tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. Tanda hubung (—) berarti parameter itu tidak punya nilai untuk kolom tersebut; **N/A** berarti seharusnya ada tetapi belum diisi.',
+					'Baca tabel di bagian **Ringkasan**: tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. Baris yang tidak punya target (kondisi hidrologi dan prosentase pencapaian) memakai kolom **Target** untuk namanya; **N/A** berarti nilainya seharusnya ada tetapi belum diisi.',
 					'Pada baris energi, kolom **Prediksi** adalah **prognosa ketersediaan energi primer**, sedangkan target dan realisasi adalah produksi energi listrik. Energi ditulis dalam **GWh**. Baris **Prosentase pencapaian terhadap target** di bawahnya berisi prognosa dibagi target (di kolom **Prediksi**) dan realisasi dibagi target (di kolom **Realisasi**); keduanya diberi badge **Tercapai** / **Tidak tercapai** (bertanda seru), atau tanpa badge bila nilainya belum diisi.',
 					'Kondisi hidrologi tampil sebagai teks berbingkai warna: merah **Kering**, jingga **Normal Kering**, hijau **Normal**, biru muda **Normal Basah**, dan biru **Basah**.',
 					'Lihat juga peta **Curah Hujan** dan **Sifat Hujan** di bagian **Gambar Hujan**: baris **Prediksi** di atas, **Realisasi** di bawahnya. Klik gambar untuk memperbesar.'
@@ -253,20 +253,6 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				],
 				notes: [
 					'Bila satu nama ditolak — kosong, terlalu panjang, atau sama dengan nama lain — tidak ada nama yang tersimpan.'
-				]
-			},
-			{
-				title: 'Mode isian',
-				access: 'userManagement',
-				steps: [
-					'Di sheet yang sama, bagian **Mode isian** di bawah daftar parameter memuat baris yang biasanya dihitung server atau berupa konstanta, misalnya inflow, head, debit turbin, SWC, dan batas TMA.',
-					'Geser sakelarnya ke **Diisi operator** bila nilai baris itu ingin diisi manual, atau ke **Otomatis** untuk kembali dihitung server. Tekan **Simpan**.',
-					'Baris yang diisi operator mendapat tombol **Input data** di Hidrologi Harian.'
-				],
-				notes: [
-					'Perubahan berlaku mulai siklus jam berikutnya. Isian inflow, debit, dan head berlaku 3 jam, jadi perlu diisi tiap jam atau setengah jam; konstanta dan SWC berlaku sampai diubah.',
-					'Baris yang diukur sensor tidak muncul di bagian ini — ubah lewat Tag & Parameter di Katalog Data.',
-					'Bila satu baris ditolak server, tidak ada mode yang berubah; alasannya tampil di atas sheet.'
 				]
 			},
 			{
@@ -379,7 +365,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				example: 'trend-period',
 				steps: [
 					'Buka menu **Tren & Grafik** dan pilih PLTA di kanan atas.',
-					'Pilih periode di baris kontrol di atas grafik: **24 jam**, **7 hari**, atau **30 hari** terakhir.',
+					'Pilih periode di baris kontrol di atas grafik: **24 jam**, **7 hari**, atau **30 hari** terakhir. Untuk 30 hari, pilih juga **Per hari** atau **Per jam**; 24 jam dan 7 hari selalu per jam.',
 					'Bila daftar tren PLTA ini sudah diatur admin, pilih grafiknya dari kotak pilihan paling kiri di baris kontrol. Tanpa pilihan, yang terbuka adalah grafik pertama yang berisi data sensor. Pilihannya mengikuti urutan dan grup daftar tren: metrik yang satu grup digambar dalam satu grafik, dan satuan kedua memakai sumbu kanan.',
 					'Bila belum diatur, halaman menampilkan satu grafik — pilih parameternya dari kotak pilihan di atas grafik.',
 					'Arahkan kursor ke grafik untuk melihat nilai seluruh garisnya pada waktu tertentu.'
@@ -635,6 +621,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				],
 				notes: [
 					'Debit unit dari SWC harus dipasang di **semua** unit turbin PLTA itu: begitu ada satu unit bertanda, total debit PLTA dihitung dari jumlah unit yang bertanda.',
+					'**Deret** tiap variabel dipilih dari parameter aktif PLTA itu, termasuk hasil rumus lain, jadi station tidak perlu diketik. Untuk deret yang tidak ada di daftar, pilih **Lainnya** lalu isi **Parameter** dan **Station** sendiri.',
 					'**Uji rumus** menghitung rumus dengan data jam berjalan tanpa menyimpan apa pun. Bila masih ada masalah, rumus belum bisa disimpan. Satu PLTA paling banyak punya 50 rumus.',
 					'Formulasi dihitung tiap jam, mulai siklus jam berikutnya setelah disimpan.',
 					'Satu PLTA hanya boleh punya satu parameter dengan station yang sama; yang sudah terdaftar ditolak.',

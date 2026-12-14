@@ -4,9 +4,13 @@ import {
 	emptyFormulaForm,
 	formulaCodePattern,
 	formulaFormFrom,
-	parseFormulaForm
+	formulaRowSeriesOptions,
+	formulaSeriesOptions,
+	MANUAL_SERIES,
+	parseFormulaForm,
+	parseFormulaSeriesValue
 } from './formula-form';
-import type { FormulaDictionary } from './model';
+import type { FormulaDictionary, PlantTag } from './model';
 
 const DICTIONARY: FormulaDictionary = {
 	functions: [{ name: 'jika', description: 'jika(syarat, ya, tidak)' }],
@@ -67,7 +71,7 @@ describe('form rumus kustom', () => {
 		expect(result.errors.expression).toBe('Tulis ekspresi rumus.');
 		expect(result.errors.rows[first.id]).toBeUndefined();
 		expect(result.errors.rows[duplicate.id]).toEqual({ name: 'Nama sudah dipakai.' });
-		expect(result.errors.rows[noParameter.id]).toEqual({ parameter: 'Pilih parameter.' });
+		expect(result.errors.rows[noParameter.id]).toEqual({ parameter: 'Pilih deret.' });
 		expect(result.errors.rows[noConstant.id]).toEqual({ constant: 'Pilih konstanta.' });
 	});
 
@@ -102,5 +106,91 @@ describe('form rumus kustom', () => {
 		expect(formulaCodePattern(undefined).test('EFISIENSI_TOTAL')).toBe(true);
 		expect(formulaCodePattern({ ...DICTIONARY, codePattern: '([' }).test('EFISIENSI')).toBe(true);
 		expect(formulaCodePattern(undefined).test('efisiensi')).toBe(false);
+	});
+});
+
+/** Permintaan tim 14 Des 2026: variabel rumus dipilih dari tag aktif PLTA. */
+describe('pilihan deret variabel rumus', () => {
+	function tag(patch: Partial<PlantTag>): PlantTag {
+		return {
+			id: 'tag',
+			pltaId: 'plta',
+			parameter: 'water_level',
+			station: '',
+			protocol: 'opcua',
+			address: 'ns=2;s=x',
+			httpHeaders: {},
+			valuePath: null,
+			timestampPath: null,
+			scale: 1,
+			offset: 0,
+			unit: 'mdpl',
+			enabled: true,
+			label: null,
+			minValid: null,
+			maxValid: null,
+			panel: null,
+			formula: null,
+			...patch
+		};
+	}
+	const LABELS = { water_level: 'TMA Waduk', rainfall: 'Curah hujan' };
+
+	it('memakai label tag atau nama resmi parameter, station di belakangnya', () => {
+		const options = formulaSeriesOptions(
+			[
+				tag({}),
+				tag({ parameter: 'rainfall', station: 'ARR1', label: 'ARR Garung' }),
+				tag({ parameter: 'rainfall', station: 'ARR2' })
+			],
+			LABELS,
+			''
+		);
+
+		expect(options).toEqual([
+			{ value: 'water_level|', label: 'TMA Waduk' },
+			{ value: 'rainfall|ARR1', label: 'ARR Garung · ARR1' },
+			{ value: 'rainfall|ARR2', label: 'Curah hujan · ARR2' }
+		]);
+	});
+
+	it('tidak menawarkan tag nonaktif maupun rumus yang sedang diisi', () => {
+		const options = formulaSeriesOptions(
+			[
+				tag({ enabled: false }),
+				tag({ parameter: 'rumus', station: 'EFISIENSI', protocol: 'derived' }),
+				tag({ parameter: 'rumus', station: 'DEBIT_TOTAL', label: 'Debit total' })
+			],
+			LABELS,
+			'efisiensi'
+		);
+
+		expect(options).toEqual([{ value: 'rumus|DEBIT_TOTAL', label: 'Hasil rumus · Debit total' }]);
+	});
+
+	it('mengurai nilai pilihan kembali menjadi parameter dan station', () => {
+		expect(parseFormulaSeriesValue('rainfall|ARR1')).toEqual({
+			parameter: 'rainfall',
+			station: 'ARR1'
+		});
+		expect(parseFormulaSeriesValue('beban|')).toEqual({ parameter: 'beban', station: '' });
+		expect(parseFormulaSeriesValue(MANUAL_SERIES)).toBeNull();
+		expect(parseFormulaSeriesValue('')).toBeNull();
+	});
+
+	it('deret tersimpan yang bukan tag aktif tetap bisa dipilih, Lainnya selalu terakhir', () => {
+		const options = formulaRowSeriesOptions([{ value: 'beban|', label: 'Beban' }], {
+			parameter: 'inflow',
+			station: '',
+			manual: false
+		});
+
+		expect(options.map((option) => option.value)).toEqual(['beban|', 'inflow|', MANUAL_SERIES]);
+		expect(options[1].label).toContain('bukan tag aktif');
+	});
+
+	it('isian Lainnya tidak menambah pilihan bukan tag aktif', () => {
+		const options = formulaRowSeriesOptions([], { parameter: 'inflow', station: '', manual: true });
+		expect(options.map((option) => option.value)).toEqual([MANUAL_SERIES]);
 	});
 });

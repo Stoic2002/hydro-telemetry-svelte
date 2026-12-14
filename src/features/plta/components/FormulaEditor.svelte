@@ -15,10 +15,16 @@
 		FORMULA_EXPRESSION_MAX_LENGTH,
 		FORMULA_TAKE_LABELS,
 		FORMULA_VARIABLE_LIMIT,
+		MANUAL_SERIES,
 		createFormulaVariableRow,
 		formulaFormFrom,
+		formulaRowSeriesOptions,
+		formulaSeriesValue,
+		parseFormulaSeriesValue,
 		type FormulaFormErrors,
-		type FormulaFormValues
+		type FormulaFormValues,
+		type FormulaSeriesOption,
+		type FormulaVariableRow
 	} from '../formula-form';
 	import type { FormulaDictionary, FormulaTestResult, TagFormula, TagFormulaTake } from '../model';
 
@@ -27,7 +33,14 @@
 		/** Kosong sampai pengguna menekan Simpan atau Uji rumus. */
 		errors: FormulaFormErrors;
 		dictionary?: FormulaDictionary;
-		/** Pilihan parameter deret, dari katalog `GET /parameter`. */
+		/**
+		 * Pilihan Deret dari tag aktif PLTA (`formulaSeriesOptions`). Katalog
+		 * `GET /parameter` (`parameterOptions`) hanya untuk isian Lainnya.
+		 */
+		seriesOptions: FormulaSeriesOption[];
+		/** Status pemuatan tag; `error` tetap menyisakan pilihan Lainnya. */
+		seriesStatus?: 'loading' | 'error' | 'ready';
+		/** Pilihan parameter isian Lainnya, dari katalog `GET /parameter`. */
 		parameterOptions: SelectOption[];
 		disabled: boolean;
 		pltaId: string;
@@ -43,6 +56,8 @@
 		values = $bindable(),
 		errors,
 		dictionary,
+		seriesOptions,
+		seriesStatus = 'ready',
 		parameterOptions,
 		disabled,
 		pltaId,
@@ -76,10 +91,34 @@
 		kosong: 'kosong'
 	};
 
-	const seriesOptions = $derived<SelectOption[]>([
+	const manualParameterOptions = $derived<SelectOption[]>([
 		...parameterOptions,
 		{ value: 'rumus', label: 'Hasil rumus lain · rumus' }
 	]);
+
+	function seriesValue(row: FormulaVariableRow): string {
+		return row.manual ? MANUAL_SERIES : formulaSeriesValue(row.parameter, row.station);
+	}
+
+	/** Memilih tag mengisi parameter dan station sekaligus; Lainnya membuka isian tangan. */
+	function selectSeries(row: FormulaVariableRow, value: string) {
+		if (value === MANUAL_SERIES) {
+			row.manual = true;
+			return;
+		}
+		const series = parseFormulaSeriesValue(value);
+		row.manual = false;
+		row.parameter = series?.parameter ?? '';
+		row.station = series?.station ?? '';
+	}
+
+	const seriesPlaceholder = $derived(
+		seriesStatus === 'loading'
+			? 'Memuat tag PLTA…'
+			: seriesOptions.length > 0
+				? 'Pilih deret'
+				: 'Belum ada tag aktif'
+	);
 	const takeOptions = $derived<SelectOption[]>(
 		(Object.keys(FORMULA_TAKE_LABELS) as TagFormulaTake[]).map((take) => ({
 			value: take,
@@ -211,21 +250,36 @@
 
 				{#if row.kind === 'series'}
 					<div class="grid gap-3 sm:grid-cols-2">
-						<Select
-							label="Parameter"
-							placeholder="Pilih parameter"
-							bind:value={row.parameter}
-							options={seriesOptions}
-							{disabled}
-							error={rowErrors.parameter}
-						/>
-						<Input
-							label={row.parameter === 'rumus' ? 'Kode rumus' : 'Station (opsional)'}
-							placeholder={row.parameter === 'rumus' ? 'mis. EFISIENSI_TOTAL' : 'mis. T1'}
-							bind:value={row.station}
-							{disabled}
-							hint="Kosongkan untuk seri tingkat pembangkit."
-						/>
+						<div class="sm:col-span-2">
+							<Select
+								label="Deret"
+								placeholder={seriesPlaceholder}
+								value={seriesValue(row)}
+								onValueChange={(value) => selectSeries(row, value)}
+								options={formulaRowSeriesOptions(seriesOptions, row)}
+								{disabled}
+								error={rowErrors.parameter}
+								hint={seriesStatus === 'error'
+									? 'Tag PLTA belum termuat; pilih Lainnya untuk mengisi parameter dan station.'
+									: 'Tag aktif PLTA ini, termasuk hasil rumus lain.'}
+							/>
+						</div>
+						{#if row.manual}
+							<Select
+								label="Parameter"
+								placeholder="Pilih parameter"
+								bind:value={row.parameter}
+								options={manualParameterOptions}
+								{disabled}
+							/>
+							<Input
+								label={row.parameter === 'rumus' ? 'Kode rumus' : 'Station (opsional)'}
+								placeholder={row.parameter === 'rumus' ? 'mis. EFISIENSI_TOTAL' : 'mis. T1'}
+								bind:value={row.station}
+								{disabled}
+								hint="Kosongkan untuk seri tingkat pembangkit."
+							/>
+						{/if}
 						<Select
 							label="Ambil"
 							bind:value={row.take}

@@ -115,22 +115,69 @@ export function formatReportMonthKey(value: string | null): string | null {
 }
 
 /**
- * Nama periode blok `bulanan` overview dari `periode_awal`/`periode_akhir`.
- * Satu bulan → `September 2026`; lebih dari satu → angka rata-ratanya per
- * PLTA per bulan, jadi namanya menyebut itu. `null` bila server tidak
- * menyebut periodenya.
+ * Nama periode blok overview dari `periode_awal`/`periode_akhir`. Satu bulan →
+ * `September 2026`; lebih dari satu → `Januari 2026 – September 2026` (blok
+ * `bulanan` = total seluruh rentang itu). `null` bila server tidak menyebut
+ * periodenya.
  */
-export function monthlyPeriodLabel(start: string | null, end: string | null): string | null {
+export function overviewPeriodLabel(start: string | null, end: string | null): string | null {
 	const first = formatReportMonthKey(start);
 	const last = formatReportMonthKey(end);
 	if (!first && !last) return null;
 	if (!first || !last || start === end) return first ?? last;
-	return `Per bulan, ${first} – ${last}`;
+	return `${first} – ${last}`;
 }
 
 /** Tahun dan bulan berjalan: bawaan pemilih periode bila URL tidak menyebutnya. */
 export function currentReportPeriod(now = new Date()): { year: number; month: number } {
 	return { year: now.getFullYear(), month: now.getMonth() + 1 };
+}
+
+/** Keempat parameter URL periode ringkasan seluruh PLTA. */
+export const FLEET_PERIOD_KEYS = ['tahun', 'bulan', 'tahun_akhir', 'bulan_akhir'] as const;
+
+/**
+ * Periode ringkasan seluruh PLTA di Overview. Tanpa satu pun parameter periode
+ * di URL, bawaannya **Januari s.d. bulan berjalan** tahun ini (permintaan tim
+ * 14 Des 2026; dulu bulan berjalan saja). Begitu salah satunya disebut, URL
+ * dibaca apa adanya dengan aturan yang sama dengan tab Laporan Hidrologi.
+ */
+export function fleetSummaryPeriod(params: URLSearchParams, now = new Date()): HydrologyPeriod {
+	const current = currentReportPeriod(now);
+	if (!FLEET_PERIOD_KEYS.some((key) => params.has(key))) {
+		return { year: current.year, month: 1, endYear: current.year, endMonth: current.month };
+	}
+
+	return {
+		year: parseReportYear(params.get('tahun'), current.year),
+		month: parseReportMonth(params.get('bulan'), current.month),
+		endYear: parseReportEndYear(params.get('tahun_akhir')),
+		endMonth: parseReportEndMonth(params.get('bulan_akhir'))
+	};
+}
+
+/**
+ * Query string ringkasan seluruh PLTA setelah `changes`. Selama URL belum
+ * memuat periode, periode bawaan ditulis lebih dulu — tanpa itu mengganti
+ * bulan awal saja menghilangkan rentang bawaannya (URL yang memuat `bulan`
+ * tidak lagi dianggap bawaan).
+ */
+export function fleetSummarySearch(
+	params: URLSearchParams,
+	changes: Partial<Record<(typeof FLEET_PERIOD_KEYS)[number], string>>,
+	now = new Date()
+): string {
+	const hasPeriod = FLEET_PERIOD_KEYS.some((key) => params.has(key));
+	if (hasPeriod) return nextReportSearch(params, changes);
+
+	const period = fleetSummaryPeriod(params, now);
+	return nextReportSearch(params, {
+		tahun: String(period.year),
+		bulan: String(period.month),
+		tahun_akhir: String(period.endYear),
+		bulan_akhir: String(period.endMonth),
+		...changes
+	});
 }
 
 /** Bulan sebelum (`year`, `month`); Januari mundur ke Desember tahun lalu. */
@@ -212,30 +259,15 @@ export function reportFilename(input: {
 }
 
 /**
- * Status gabungan seluruh PLTA. Mengikuti aturan backend per data: **prediksi ≥ target**,
- * bukan persentase ≥ 100 — `prosentase` dibulatkan dua desimal, sehingga
- * 99,996% terbaca `100.0` dan akan dilaporkan tercapai padahal kurang.
- *
- * `null` bila periodenya belum bisa dinilai.
+ * Status rata-rata pencapaian antar-PLTA (`prosentase_rata2` /
+ * `prosentase_realisasi_rata2`) — persentase yang dipakai ringkasan seluruh
+ * PLTA sejak 14 Des 2026. Server tidak menilai rata-rata ini, jadi
+ * statusnya dibaca dari angkanya sendiri: ≥ 100 = tercapai. `null` bila
+ * periodenya belum bisa dinilai.
  */
-export function isFleetAchieved(overview: MonthlyHydrologyOverview): boolean | null {
-	// Blok akumulasi: itulah yang selama ini menjadi angka utama ringkasan.
-	const { aggregatePercent, totalPredictedMwh, totalTargetMwh } = overview.accumulated;
-	if (aggregatePercent === null) return null;
-
-	return totalPredictedMwh >= totalTargetMwh;
-}
-
-/**
- * Status realisasi seluruh PLTA, dengan aturan yang sama: **realisasi ≥
- * target** dari total mentahnya. Penyebutnya target PLTA yang realisasinya
- * sudah terisi (`total_target_realisasi`), sama dengan persentase agregatnya.
- */
-export function isFleetActualAchieved(overview: MonthlyHydrologyOverview): boolean | null {
-	const { aggregatePercent, totalActualMwh, totalTargetMwh } = overview.accumulated.actual;
-	if (aggregatePercent === null) return null;
-
-	return totalActualMwh >= totalTargetMwh;
+export function isAverageAchieved(percent: number | null): boolean | null {
+	if (percent === null || !Number.isFinite(percent)) return null;
+	return percent >= 100;
 }
 
 /**

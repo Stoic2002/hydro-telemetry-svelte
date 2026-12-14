@@ -322,6 +322,26 @@ export function valueAt(view: TrendSeriesView, time: number): number | undefined
 }
 
 /**
+ * Akhiran nama yang hanya benar untuk titik terbaru. Nama metrik panel
+ * harian ("TMA Waduk Saat Ini") ikut menjadi nama deret tren, padahal grafik
+ * memuat hari-hari yang sudah lewat (permintaan tim 14 Des 2026).
+ */
+const PRESENT_SUFFIX = /\s+(saat ini|hari ini|bulan ini|terkini|sekarang)\s*$/i;
+
+/**
+ * Nama deret di tooltip pada waktu `time`: akhiran "Saat Ini" / "Hari Ini" /
+ * "Bulan Ini" dibuang kecuali di titik terbaru deret itu. Nama yang seluruhnya
+ * akhiran dibiarkan apa adanya.
+ */
+export function tooltipSeriesName(view: TrendSeriesView, time: number): string {
+	const latest = view.stats?.latest ?? view.points.at(-1);
+	if (latest && time >= Date.parse(latest.time)) return view.name;
+
+	const trimmed = view.name.replace(PRESENT_SUFFIX, '').trim();
+	return trimmed || view.name;
+}
+
+/**
  * Garis acuan per metrik: batas yang memberi arti pada angka TMA. Nilainya
  * dibaca dari panel Hidrologi Harian hari ini (konstanta PLTA yang diisi
  * operator), bukan dari daftar tren — admin tidak perlu memasukkannya ke

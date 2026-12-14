@@ -92,4 +92,18 @@ describe('editor rumus kustom', () => {
 		await user.click(screen.getByRole('button', { name: 'Hapus variabel 2' }));
 		expect(screen.getAllByRole('textbox', { name: 'Nama' })).toHaveLength(1);
 	});
+
+	it('deret dipilih dari tag PLTA: station tidak diketik, kecuali lewat Lainnya', () => {
+		renderEditor({
+			expression: 'a + b',
+			variables: [
+				createFormulaVariableRow({ name: 'a', parameter: 'rainfall', station: 'ARR1' }),
+				createFormulaVariableRow({ name: 'b', parameter: 'inflow', manual: true })
+			]
+		});
+
+		expect(screen.getByText('ARR Garung · ARR1')).toBeInTheDocument();
+		// Hanya baris Lainnya yang memunculkan isian station.
+		expect(screen.getAllByRole('textbox', { name: /Station/ })).toHaveLength(1);
+	});
 });

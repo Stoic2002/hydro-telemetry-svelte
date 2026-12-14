@@ -6,7 +6,9 @@ import {
 	selectTrendChart,
 	stepCornerTimes,
 	trendChartOptions,
+	tooltipSeriesName,
 	trendReferenceKeys,
+	type TrendSeriesView,
 	valueAt,
 	withTrendReferences
 } from './plant-trend';
@@ -293,5 +295,41 @@ describe('garis batas TMA', () => {
 				: { label: 'MOL', value: 225.7, unit: 'm' }
 		);
 		expect(references).toEqual([]);
+	});
+});
+
+/** Permintaan tim 14 Des 2026: "Saat Ini" hanya benar di titik terbaru. */
+describe('nama deret di tooltip', () => {
+	function series(name: string): TrendSeriesView {
+		return {
+			id: 'a:0',
+			itemKey: 'tma_waduk',
+			name,
+			unit: 'mdpl',
+			color: '#000',
+			axis: 'left',
+			isStep: false,
+			isRainfall: false,
+			points: [point('2026-12-13T00:00:00+07:00', 1), point('2026-12-14T00:00:00+07:00', 2)],
+			stats: null,
+			isTruncated: false
+		};
+	}
+	const past = Date.parse('2026-12-13T00:00:00+07:00');
+	const latest = Date.parse('2026-12-14T00:00:00+07:00');
+
+	it('membuang akhiran waktu kini di titik lampau', () => {
+		expect(tooltipSeriesName(series('TMA Waduk Saat Ini'), past)).toBe('TMA Waduk');
+		expect(tooltipSeriesName(series('Debit Hari Ini'), past)).toBe('Debit');
+		expect(tooltipSeriesName(series('Energi bulan ini'), past)).toBe('Energi');
+	});
+
+	it('mempertahankan nama lengkap di titik terbaru', () => {
+		expect(tooltipSeriesName(series('TMA Waduk Saat Ini'), latest)).toBe('TMA Waduk Saat Ini');
+	});
+
+	it('nama tanpa akhiran tidak berubah', () => {
+		expect(tooltipSeriesName(series('TMA Waduk'), past)).toBe('TMA Waduk');
+		expect(tooltipSeriesName(series('Saat Ini'), past)).toBe('Saat Ini');
 	});
 });

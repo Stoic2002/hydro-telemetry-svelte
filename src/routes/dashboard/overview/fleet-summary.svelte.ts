@@ -3,24 +3,20 @@ import { page } from '$app/state';
 import { createMonthlyHydrologyOverviewQuery } from '$features/hydrology';
 import {
 	ALL_MONTHS,
-	currentReportPeriod,
+	FLEET_PERIOD_KEYS,
+	fleetSummaryPeriod,
+	fleetSummarySearch,
 	formatReportMonthKey,
 	hasReportRange,
-	isFleetAchieved,
-	isFleetActualAchieved,
+	isAverageAchieved,
 	missingPlantCount,
-	monthlyPeriodLabel,
-	nextReportSearch,
-	parseReportEndMonth,
-	parseReportEndYear,
-	parseReportMonth,
-	parseReportYear,
+	overviewPeriodLabel,
 	previousReportMonth,
 	reportPeriodLabel,
 	reportRangeError
 } from '../hydrology-report';
 
-export type FleetPeriodKey = 'tahun' | 'bulan' | 'tahun_akhir' | 'bulan_akhir';
+export type FleetPeriodKey = (typeof FLEET_PERIOD_KEYS)[number];
 
 /**
  * Status ringkasan seluruh PLTA di Overview, dipakai dua komponen: pemilih
@@ -29,17 +25,15 @@ export type FleetPeriodKey = 'tahun' | 'bulan' | 'tahun_akhir' | 'bulan_akhir';
  * pemanggil membuat query yang sama — TanStack menyatukannya menjadi satu
  * permintaan — sehingga keduanya tidak mungkin berselisih.
  *
- * Bawaannya bulan berjalan; tanpa `?bulan=` sama sekali yang dimaksud bulan
- * ini, bukan sepanjang tahun.
+ * Tanpa parameter periode, bawaannya Januari s.d. bulan berjalan
+ * (`fleetSummaryPeriod`, 14 Des 2026).
  */
 export function createFleetSummary(registeredPlantCount: () => number | null) {
-	const current = currentReportPeriod();
-
-	const year = $derived(parseReportYear(page.url.searchParams.get('tahun'), current.year));
-	const month = $derived(parseReportMonth(page.url.searchParams.get('bulan'), current.month));
-	const endYear = $derived(parseReportEndYear(page.url.searchParams.get('tahun_akhir')));
-	const endMonth = $derived(parseReportEndMonth(page.url.searchParams.get('bulan_akhir')));
-	const period = $derived({ year, month, endYear, endMonth });
+	const period = $derived(fleetSummaryPeriod(page.url.searchParams));
+	const year = $derived(period.year);
+	const month = $derived(period.month);
+	const endYear = $derived(period.endYear);
+	const endMonth = $derived(period.endMonth);
 	const periodLabel = $derived(reportPeriodLabel(year, month, endYear, endMonth));
 	/** Rentang yang pasti ditolak server tidak dikirim. */
 	const rangeError = $derived(reportRangeError(period));
@@ -50,25 +44,30 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 	);
 	const overview = $derived(query.data);
 
-	const fleetAchieved = $derived(overview ? isFleetAchieved(overview) : null);
-	const fleetActualAchieved = $derived(overview ? isFleetActualAchieved(overview) : null);
 	/**
-	 * Bulan yang benar-benar diwakili angka utama. Angkanya dari blok akumulasi,
-	 * dan blok itu memakai SATU bulan — yang terakhir berdata dalam rentang —
-	 * karena akumulasi tiap bulan sudah Januari s.d. bulan itu. Untuk rentang
-	 * Jan–Sep angkanya posisi s.d. September, bukan gabungan sembilan bulan.
+	 * Status pencapaian dari rata-rata antar-PLTA (`prosentase_rata2`), angka
+	 * yang dipakai tabel ringkasan sejak 14 Des 2026.
+	 */
+	const monthlyAchieved = $derived({
+		prediction: isAverageAchieved(overview?.monthly.averagePercent.value ?? null),
+		actual: isAverageAchieved(overview?.monthly.actual.averagePercent.value ?? null)
+	});
+	const accumulatedAchieved = $derived({
+		prediction: isAverageAchieved(overview?.accumulated.averagePercent.value ?? null),
+		actual: isAverageAchieved(overview?.accumulated.actual.averagePercent.value ?? null)
+	});
+	/**
+	 * Bulan yang diwakili baris akumulasi. Blok itu memakai SATU bulan — yang
+	 * terakhir berdata dalam rentang — karena akumulasi tiap bulan sudah
+	 * Januari s.d. bulan itu. Untuk rentang Jan–Sep angkanya posisi s.d.
+	 * September, bukan gabungan sembilan bulan.
 	 */
 	const accumulatedThrough = $derived(
 		formatReportMonthKey(overview?.accumulated.periodEnd ?? null) ?? periodLabel
 	);
-	/**
-	 * Nama baris rata-rata energi bulanan. Dulu selalu "Bulan ini", juga untuk
-	 * September atau rentang Jan–Okt (temuan QA T8, 4 Nov 2026). Server menyebut
-	 * bulan yang benar-benar terwakili di blok `bulanan`; untuk lebih dari satu
-	 * bulan, rata-ratanya per PLTA per bulan, jadi labelnya menyebut itu.
-	 */
-	const monthlyAverageLabel = $derived(
-		monthlyPeriodLabel(
+	/** Periode baris energi bulanan: total seluruh bulan berdata dalam rentang. */
+	const monthlyPeriod = $derived(
+		overviewPeriodLabel(
 			overview?.monthly.periodStart ?? null,
 			overview?.monthly.periodEnd ?? null
 		) ?? periodLabel
@@ -76,10 +75,6 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 	const plantsWithoutData = $derived(
 		overview ? missingPlantCount(overview, registeredPlantCount()) : 0
 	);
-	const needsAttention = $derived(
-		Boolean(overview && (plantsWithoutData > 0 || overview.accumulated.unassessedCount > 0))
-	);
-
 	/** Laporan Excel periode yang sama, di tab Laporan Hidrologi. */
 	const reportHref = $derived(
 		`/dashboard/laporan?tab=hidrologi&tahun=${year}&bulan=${month ?? ALL_MONTHS}${
@@ -98,7 +93,7 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 	 * yang pertama.
 	 */
 	function setPeriods(changes: Partial<Record<FleetPeriodKey, string>>) {
-		void goto(nextReportSearch(page.url.searchParams, changes), {
+		void goto(fleetSummarySearch(page.url.searchParams, changes), {
 			replaceState: true,
 			keepFocus: true,
 			noScroll: true
@@ -133,23 +128,20 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 		get overview() {
 			return overview;
 		},
-		get fleetAchieved() {
-			return fleetAchieved;
+		get monthlyAchieved() {
+			return monthlyAchieved;
 		},
-		get fleetActualAchieved() {
-			return fleetActualAchieved;
+		get accumulatedAchieved() {
+			return accumulatedAchieved;
 		},
 		get accumulatedThrough() {
 			return accumulatedThrough;
 		},
-		get monthlyAverageLabel() {
-			return monthlyAverageLabel;
+		get monthlyPeriod() {
+			return monthlyPeriod;
 		},
 		get plantsWithoutData() {
 			return plantsWithoutData;
-		},
-		get needsAttention() {
-			return needsAttention;
 		},
 		get reportHref() {
 			return reportHref;

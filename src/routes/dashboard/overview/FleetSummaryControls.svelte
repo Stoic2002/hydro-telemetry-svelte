@@ -20,10 +20,11 @@
 	}
 
 	/**
-	 * Seluruh query ringkasan seluruh PLTA di kepala halaman Overview: bulan,
+	 * Seluruh query ringkasan seluruh PLTA, tepat di atas kartunya
+	 * (`FleetSummary`; dulu di kepala halaman, dipindah 14 Des 2026): bulan,
 	 * tahun, rentang ("Sampai"), dan tautan laporan Excel periode yang sama.
-	 * Angka dan rata-rata per PLTA tampil di kartu dasar peta (`FleetSummary`);
-	 * keduanya membaca periode yang sama dari URL.
+	 * Keduanya membaca periode yang sama dari URL; bawaannya Januari s.d. bulan
+	 * berjalan.
 	 *
 	 * Sampai 23 Okt 2026 rentang dan unduhan ada di kaki kartu itu; tim meminta
 	 * semua pemilih periode di satu tempat. Sejak 27 Okt 2026 tautan Excel
@@ -45,9 +46,10 @@
 	di pembungkus — kelas lebar yang dikirim ke `Select` bertabrakan dengan
 	`w-full` dan pemilihnya bertumpuk ke bawah.
 -->
-<div class="flex flex-col gap-1.5 xl:items-end">
-	<div class="flex flex-wrap items-center gap-x-3 gap-y-2 xl:justify-end">
+<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+	<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
 		<div class="flex flex-nowrap items-center gap-2">
+			<span class="text-xs font-medium text-text-muted">Dari</span>
 			<div class="w-[160px] shrink-0">
 				<Select
 					ariaLabel="Bulan ringkasan"
