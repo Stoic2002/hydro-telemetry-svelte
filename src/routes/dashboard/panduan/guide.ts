@@ -81,7 +81,6 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				notes: [
 					'Seluruh menu ada di sidebar kiri. Menu yang tampil menyesuaikan peran akun Anda.',
 					'Tombol panel di kiri logo, di pojok kiri atas sidebar, menciutkan sidebar menjadi deretan ikon. Tekan lagi untuk memperluasnya. Saat ciut, arahkan kursor ke ikon untuk melihat nama menunya.',
-					'Untuk menyembunyikan sidebar sepenuhnya, tekan **Sembunyikan menu** di dasar daftar menu, atau tekan **Ctrl+B** (**⌘B** di Mac). Tombol bundar di pojok kiri bawah layar — atau pintasan yang sama — memunculkannya kembali. Pilihan ini diingat browser.',
 					'Di layar kecil, sidebar tersembunyi. Buka dengan tombol menu di kiri atas.'
 				]
 			},
