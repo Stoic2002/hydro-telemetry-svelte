@@ -43,26 +43,41 @@
 	}
 </script>
 
-{#snippet plantList(list: OverviewPlantAchievement[], tone: 'danger' | 'default')}
+<!--
+	Daftar bernomor, satu PLTA per baris dengan persentase rata kanan
+	(permintaan Robi 15 Des 2026; dulu nama berderet bersambung dan sulit
+	dibaca). Lebih dari enam PLTA dibagi dua kolom, dibaca turun per kolom.
+-->
+{#snippet plantList(list: OverviewPlantAchievement[], tone: 'danger' | 'default' | 'muted')}
 	{@const showPeriod = needsPeriod(list)}
-	<ul class="flex flex-wrap gap-x-3 gap-y-1">
-		{#each list as plant (`${plant.pltaId}-${plant.period}`)}
-			<li class="text-sm">
-				<a
-					href={monthlyHref(plant)}
-					class={`hover:underline ${tone === 'danger' ? 'text-status-danger-strong' : 'text-text-primary'}`}
-					>{plant.name}</a
-				>{#if showPeriod}<span class="ml-1 text-xs text-text-muted"
-						>{formatReportMonthKey(plant.period)}</span
-					>{/if}
+	<ol class={`text-sm ${list.length > 6 ? 'gap-x-6 sm:columns-2' : ''}`}>
+		{#each list as plant, index (`${plant.pltaId}-${plant.period}`)}
+			<li class="flex break-inside-avoid items-baseline gap-2 py-0.5">
+				<span class="w-5 shrink-0 text-right font-mono text-xs text-text-muted tabular-nums"
+					>{index + 1}.</span
+				>
+				<span class="min-w-0 flex-1 truncate">
+					{#if tone === 'muted'}
+						<span class="text-text-muted">{plant.name}</span>
+					{:else}
+						<a
+							href={monthlyHref(plant)}
+							class={`hover:underline ${tone === 'danger' ? 'text-status-danger-strong' : 'text-text-primary'}`}
+							>{plant.name}</a
+						>
+					{/if}
+					{#if showPeriod}<span class="ml-1 text-xs text-text-muted"
+							>{formatReportMonthKey(plant.period)}</span
+						>{/if}
+				</span>
 				{#if plant.percent !== null}
-					<span class="metric-value ml-0.5 text-xs text-text-muted"
+					<span class="metric-value shrink-0 text-xs text-text-muted"
 						>{formatNumber(plant.percent, 1)}%</span
 					>
 				{/if}
 			</li>
 		{/each}
-	</ul>
+	</ol>
 {/snippet}
 
 <section aria-label={`Status per PLTA s.d. ${through}`} class="mt-4">
@@ -90,10 +105,12 @@
 					{/if}
 				{/each}
 				{#if side.plants.unassessed.length > 0}
-					<p class="text-xs text-text-muted">
-						Belum dinilai ({side.plants.unassessed.length}):
-						{side.plants.unassessed.map((plant) => plant.name).join(', ')}
-					</p>
+					<div class="flex flex-col gap-1.5">
+						<span class="text-xs font-medium text-text-muted"
+							>Belum dinilai · {side.plants.unassessed.length} PLTA</span
+						>
+						{@render plantList(side.plants.unassessed, 'muted')}
+					</div>
 				{/if}
 			</div>
 		{/each}

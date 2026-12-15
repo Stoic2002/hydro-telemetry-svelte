@@ -39,7 +39,8 @@ describe('daftar PLTA per status di Overview', () => {
 		);
 		expect(within(ketenger.closest('li')!).getByText('87,5%')).toBeInTheDocument();
 		expect(screen.getByRole('link', { name: 'Garung' })).toBeInTheDocument();
-		expect(screen.getByText(/Belum dinilai \(1\): Tapen/)).toBeInTheDocument();
+		expect(screen.getAllByText('Belum dinilai · 1 PLTA').length).toBeGreaterThan(0);
+		expect(screen.getAllByText('Tapen').length).toBeGreaterThan(0);
 		expect(screen.getByText('Belum ada PLTA yang bisa dinilai.')).toBeInTheDocument();
 	});
 });
