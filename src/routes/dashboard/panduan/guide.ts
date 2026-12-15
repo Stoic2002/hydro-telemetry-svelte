@@ -587,7 +587,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Menambah dan mengubah PLTA atau Wilayah Sungai',
 				access: 'userManagement',
 				steps: [
-					'Di tab **Wilayah Sungai** atau **PLTA**, tekan **Tambah Wilayah Sungai** atau **Tambah PLTA** di kanan atas tabel. Untuk mengubah, tekan **Ubah** pada barisnya.',
+					'Di tab **Wilayah Sungai** atau **PLTA**, tekan **Tambah Wilayah Sungai** atau **Tambah PLTA** di kanan atas tabel. Untuk mengubah, tekan **Ubah** pada baris Wilayah Sungai, atau ⋯ › **Ubah** pada baris PLTA.',
 					'Buat Wilayah Sungai lebih dulu bila PLTA-nya berada di wilayah baru.',
 					'Isi **Kode**, **Nama**, dan untuk PLTA juga **Wilayah Sungai**. **Lintang** dan **Bujur** diisi berpasangan; tanpa keduanya PLTA tidak tampil di peta Overview.',
 					'Tekan **Tambah** atau **Simpan**.'
@@ -596,14 +596,14 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'**Kode** ditulis huruf besar, angka, dan tanda hubung (mis. **PLTA-KTG1**); kode Wilayah Sungai diawali **WS-** (mis. **WS-SERAYU**). Kode tidak bisa diubah setelah dibuat, karena dipakai sebagai kunci di template Excel.',
 					'Wilayah Sungai yang belum membawahi PLTA bisa dihapus dengan tombol **Hapus** di barisnya — misalnya untuk membuat ulang yang salah ketik kodenya. PLTA tidak bisa dihapus; untuk menghentikannya, ubah **Status PLTA** menjadi **Nonaktif**.',
 					'**Urutan** menentukan posisi PLTA di semua daftar dan unduhan (1 = teratas). Kosongkan untuk menaruhnya paling akhir. Mengubah urutan satu PLTA tidak menggeser PLTA lain, jadi periksa kolom **Urutan** di tabel supaya tidak ada yang sama.',
-					'Konstanta PLTA tidak ikut berubah saat PLTA disimpan; aturlah lewat tombol **Konstanta**.'
+					'Konstanta PLTA tidak ikut berubah saat PLTA disimpan; aturlah lewat ⋯ › **Konstanta** di barisnya.'
 				]
 			},
 			{
 				title: 'Mengatur konstanta PLTA',
 				access: 'userManagement',
 				steps: [
-					'Di tab **PLTA**, tekan **Konstanta** pada baris PLTA yang dimaksud.',
+					'Di tab **PLTA**, tekan ⋯ pada baris PLTA yang dimaksud lalu **Konstanta**.',
 					'Ubah **Batas TMA**, **Unit pembangkit**, **SWC per unit**, **DMN per unit**, atau **Inflow untuk estimasi waktu limpas**. Tekan **Tambah unit** untuk menambah baris per unit.',
 					'Tekan **Simpan**.'
 				],
@@ -618,14 +618,14 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Mengatur skema debit unit',
 				access: 'userManagement',
 				steps: [
-					'Di tab **PLTA**, tekan **Skema debit** pada baris PLTA yang dimaksud.',
+					'Di tab **PLTA**, tekan ⋯ pada baris PLTA yang dimaksud lalu **Skema debit**.',
 					'Untuk tiap unit turbin, pilih **Debit terukur** (debit dari meter realtime) atau **SWC konstan** (debit = beban × SWC acuan ÷ 3,6).',
 					'Bila beralih ke **Debit terukur** dan alamat meternya belum pernah aktif, isi **Protokol** dan alamat meternya.',
 					'Tekan **Simpan**.'
 				],
 				notes: [
 					'Pakai **SWC konstan** untuk unit yang meternya mati atau selalu 0 — **Debit terakhir** yang kosong selama 7 hari menandai meter seperti itu.',
-					'**SWC konstan** butuh **SWC acuan**: isi **SWC per unit** atau **SWC acuan PLTA** lewat tombol **Konstanta** lebih dulu.',
+					'**SWC konstan** butuh **SWC acuan**: isi **SWC per unit** atau **SWC acuan PLTA** lewat ⋯ › **Konstanta** lebih dulu.',
 					'Perubahan berlaku mulai jam berikutnya; simpan paling lambat 5 menit sebelum pergantian jam. Riwayat yang sudah tercatat tidak dihitung ulang.',
 					'Bila satu unit ditolak, tidak ada unit yang diubah; alasannya tertulis per unit.'
 				]
@@ -658,10 +658,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Mengubah dan menghapus parameter',
 				access: 'userManagement',
 				steps: [
-					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan **Ubah** pada baris parameter yang dimaksud.',
+					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan ⋯ pada baris parameter yang dimaksud dan pilih **Ubah**.',
 					'Ubah **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian** (Parameter Kustom dan Rumus kustom), skala/offset, batas valid, status, atau rumusnya. Tekan **Simpan**.',
-					'Untuk menghapus, tekan ikon tempat sampah pada barisnya lalu **Ya, Hapus**.',
-					'Untuk memeriksa parameter REST atau OPC UA yang sudah tersimpan, tekan ikon segitiga ▶ (**Uji sumber**) pada barisnya.'
+					'Untuk menghapus, pilih ⋯ › **Hapus** pada barisnya lalu **Ya, Hapus**.',
+					'Untuk memeriksa parameter REST atau OPC UA yang sudah tersimpan, pilih ⋯ › **Uji sumber** pada barisnya.'
 				],
 				notes: [
 					'**Parameter** dan **Station** tidak bisa diubah. Untuk memindahkannya, tambah parameter baru lalu hapus yang lama.',
@@ -709,10 +709,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				example: 'user-status',
 				notes: [
 					'Tekan sakelar di kolom **Status** untuk mengubah status akun. Menonaktifkan meminta konfirmasi **Ya, nonaktifkan**; pengguna nonaktif tidak bisa masuk.',
-					'Tekan ikon edit untuk mengubah nama, email, peran, atau status.',
-					'Tekan ikon hapus lalu konfirmasi untuk menghapus akun.',
-					'Tekan ikon kunci untuk **Reset Password** pengguna yang lupa password. Isi password baru dua kali; semua sesi pengguna itu ikut berakhir. Sampaikan password lewat jalur aman dan minta ia menggantinya sendiri di **Profil Saya**.',
-					'Tekan ikon keluar (di antara ikon kunci dan hapus) lalu **Ya, cabut sesi** untuk mengeluarkan pengguna dari semua perangkatnya — misalnya bila akunnya dicurigai dipakai orang lain. Akunnya tetap aktif dan bisa masuk kembali.',
+					'Aksi tiap pengguna ada di tombol ⋯ pada barisnya. Pilih **Edit pengguna** untuk mengubah nama, email, peran, atau status.',
+					'Pilih **Hapus pengguna** lalu konfirmasi untuk menghapus akun.',
+					'Pilih **Reset password** untuk pengguna yang lupa password. Isi password baru dua kali; semua sesi pengguna itu ikut berakhir. Sampaikan password lewat jalur aman dan minta ia menggantinya sendiri di **Profil Saya**.',
+					'Pilih **Cabut semua sesi** lalu **Ya, cabut sesi** untuk mengeluarkan pengguna dari semua perangkatnya — misalnya bila akunnya dicurigai dipakai orang lain. Akunnya tetap aktif dan bisa masuk kembali.',
 					'Akun Anda sendiri tidak bisa dinonaktifkan, dicabut sesinya, atau dihapus dari sini; barisnya hanya punya tombol **Profil Saya**.'
 				]
 			}

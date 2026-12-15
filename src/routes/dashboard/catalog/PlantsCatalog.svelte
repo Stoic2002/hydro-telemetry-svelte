@@ -4,6 +4,7 @@
 	import IconDrop from '~icons/ph/drop';
 	import IconPlus from '~icons/ph/plus';
 	import Button from '$components/controls/Button.svelte';
+	import OverflowMenu from '$components/ui/OverflowMenu.svelte';
 	import { authStore, canManagePlants } from '$features/auth';
 	import {
 		createPLTAListQuery,
@@ -105,7 +106,7 @@
 		{ key: 'capacity', label: 'Kapasitas', class: 'w-32' },
 		{ key: 'coordinates', label: 'Koordinat', class: 'min-w-52' },
 		{ key: 'status', label: 'Status', class: 'w-28' },
-		{ key: 'action', label: 'Aksi', class: canManage ? 'w-80' : 'w-36' }
+		{ key: 'action', label: 'Aksi', class: canManage ? 'w-52' : 'w-36' }
 	]}
 	minWidthClass="min-w-[1120px]"
 	{searchInput}
@@ -179,34 +180,21 @@
 						<button type="button" onclick={() => onOpenTags(plant.id)} class="btn btn-ghost btn-sm">
 							Lihat Parameter
 						</button>
+						<!--
+							Aksi admin di balik ⋯ (permintaan Robi 15 Des 2026): empat tombol
+							sebaris dinilai terlalu ramai. Lihat Parameter tetap terlihat
+							karena dipakai semua peran.
+						-->
 						{#if canManage}
-							<button
-								type="button"
-								onclick={() => openForm(plant)}
-								aria-label={`Ubah PLTA ${plant.name}`}
-								class="btn btn-ghost btn-sm"
-							>
-								<IconPencil class="size-3.5" aria-hidden="true" />
-								Ubah
-							</button>
-							<button
-								type="button"
-								onclick={() => openConstants(plant)}
-								aria-label={`Konstanta PLTA ${plant.name}`}
-								class="btn btn-ghost btn-sm"
-							>
-								<IconSliders class="size-3.5" aria-hidden="true" />
-								Konstanta
-							</button>
-							<button
-								type="button"
-								onclick={() => openFlowScheme(plant)}
-								aria-label={`Skema debit PLTA ${plant.name}`}
-								class="btn btn-ghost btn-sm"
-							>
-								<IconDrop class="size-3.5" aria-hidden="true" />
-								Skema debit
-							</button>
+							<OverflowMenu
+								size="sm"
+								ariaLabel={`Aksi PLTA ${plant.name}`}
+								items={[
+									{ label: 'Ubah', icon: IconPencil, onSelect: () => openForm(plant) },
+									{ label: 'Konstanta', icon: IconSliders, onSelect: () => openConstants(plant) },
+									{ label: 'Skema debit', icon: IconDrop, onSelect: () => openFlowScheme(plant) }
+								]}
+							/>
 						{/if}
 					</div>
 				</td>

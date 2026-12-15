@@ -10,6 +10,7 @@
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
 	import ConfirmDialog from '$components/ui/ConfirmDialog.svelte';
+	import OverflowMenu from '$components/ui/OverflowMenu.svelte';
 	import { authStore, canEditTagBounds, canManagePlants } from '$features/auth';
 	import {
 		createDeleteTagMutation,
@@ -144,7 +145,7 @@
 		{ key: 'calibration', label: 'Kalibrasi', class: 'w-40' },
 		{ key: 'unit', label: 'Satuan', class: 'w-20' },
 		{ key: 'status', label: 'Status', class: 'w-24' },
-		...(canEdit ? [{ key: 'actions', label: 'Aksi', class: canAddTag ? 'w-36' : 'w-28' }] : [])
+		...(canEdit ? [{ key: 'actions', label: 'Aksi', class: canAddTag ? 'w-20' : 'w-28' }] : [])
 	]}
 	minWidthClass={canEdit ? 'min-w-[1060px]' : 'min-w-[960px]'}
 	{searchInput}
@@ -296,46 +297,33 @@
 						"Atur batas" hanya untuk operator (Swagger 10 Des 2026).
 					-->
 					<td class="px-3.5 py-2.5">
-						<div class="flex items-center gap-1">
-							<Button
-								type="button"
-								size="sm"
-								variant="ghost"
-								onclick={() => {
-									tagToEdit = tag;
-									isTagFormOpen = true;
-								}}
-								aria-label={`Ubah ${tagDisplayName(tag)}`}
-								class="whitespace-nowrap text-brand-primary-strong"
-							>
-								{#snippet leftIcon()}<IconPencil class="size-3" />{/snippet}
-								Ubah
-							</Button>
-							{#if tag.protocol === 'rest' || tag.protocol === 'opcua'}
-								<Button
-									type="button"
-									size="sm"
-									variant="ghost"
-									onclick={() => (tagToTest = tag)}
-									aria-label={`Uji sumber ${tagDisplayName(tag)}`}
-									title="Uji sumber"
-									class="text-brand-primary-strong"
-								>
-									<IconPlay class="size-3.5" />
-								</Button>
-							{/if}
-							<Button
-								type="button"
-								size="sm"
-								variant="ghost"
-								onclick={() => (tagToDelete = tag)}
-								aria-label={`Hapus ${tagDisplayName(tag)}`}
-								title="Hapus"
-								class="text-status-danger-strong"
-							>
-								<IconTrash class="size-3.5" />
-							</Button>
-						</div>
+						<!--
+							Ubah, Uji sumber, dan Hapus di balik ⋯ (permintaan Robi 15 Des
+							2026): tiga tombol sebaris dinilai terlalu ramai.
+						-->
+						<OverflowMenu
+							size="sm"
+							ariaLabel={`Aksi ${tagDisplayName(tag)}`}
+							items={[
+								{
+									label: 'Ubah',
+									icon: IconPencil,
+									onSelect: () => {
+										tagToEdit = tag;
+										isTagFormOpen = true;
+									}
+								},
+								...(tag.protocol === 'rest' || tag.protocol === 'opcua'
+									? [{ label: 'Uji sumber', icon: IconPlay, onSelect: () => (tagToTest = tag) }]
+									: []),
+								{
+									label: 'Hapus',
+									icon: IconTrash,
+									tone: 'danger' as const,
+									onSelect: () => (tagToDelete = tag)
+								}
+							]}
+						/>
 					</td>
 				{:else if canEdit}
 					<td class="px-3.5 py-2.5">

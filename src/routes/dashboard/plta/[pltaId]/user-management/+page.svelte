@@ -14,6 +14,7 @@
 	import EmptyState from '$components/ui/EmptyState.svelte';
 	import ErrorState from '$components/ui/ErrorState.svelte';
 	import HorizontalScroll from '$components/ui/HorizontalScroll.svelte';
+	import OverflowMenu from '$components/ui/OverflowMenu.svelte';
 	import PageHeader from '$components/ui/PageHeader.svelte';
 	import RefetchBar from '$components/ui/RefetchBar.svelte';
 	import TablePagination from '$components/ui/TablePagination.svelte';
@@ -305,47 +306,38 @@
 										</Button>
 									{:else}
 										<!--
-											Ikon aksi netral; hanya Hapus yang merah. Dulu Edit/Reset cyan
-											dan Cabut sesi jingga — empat warna per baris.
+											Empat aksi di balik ⋯ (permintaan Robi 15 Des 2026); dulu
+											empat ikon sebaris. Hanya Hapus yang merah.
 										-->
-										<button
-											type="button"
-											onclick={() => void openEditSheet(user)}
-											aria-label={`Edit pengguna ${user.username}`}
-											title="Edit pengguna"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-subtle transition-colors hover:bg-surface-overlay hover:text-text-primary"
-										>
-											<IconEdit class="size-3.5" aria-hidden="true" />
-										</button>
-										<button
-											type="button"
-											onclick={() => (userToResetPassword = user)}
-											aria-label={`Reset password ${user.username}`}
-											title="Reset password (untuk pengguna yang lupa password)"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-subtle transition-colors hover:bg-surface-overlay hover:text-text-primary"
-										>
-											<IconKey class="size-3.5" aria-hidden="true" />
-										</button>
-										<button
-											type="button"
-											disabled={revokeMutation.isPending}
-											onclick={() => (userToRevoke = user)}
-											aria-label={`Cabut semua sesi ${user.username}`}
-											title="Cabut semua sesi (keluarkan dari semua perangkat)"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-text-subtle transition-colors hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed disabled:bg-surface-base disabled:text-disabled"
-										>
-											<IconSignOut class="size-3.5" aria-hidden="true" />
-										</button>
-										<button
-											type="button"
-											disabled={deleteMutation.isPending}
-											onclick={() => (userToDelete = user)}
-											aria-label={`Hapus pengguna ${user.username}`}
-											title="Hapus pengguna"
-											class="flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border-subtle bg-surface-raised text-status-danger-strong transition-colors hover:bg-status-danger-soft disabled:cursor-not-allowed disabled:bg-surface-base disabled:text-disabled"
-										>
-											<IconTrash class="size-3.5" aria-hidden="true" />
-										</button>
+										<OverflowMenu
+											size="sm"
+											ariaLabel={`Aksi pengguna ${user.username}`}
+											items={[
+												{
+													label: 'Edit pengguna',
+													icon: IconEdit,
+													onSelect: () => void openEditSheet(user)
+												},
+												{
+													label: 'Reset password',
+													icon: IconKey,
+													onSelect: () => (userToResetPassword = user)
+												},
+												{
+													label: 'Cabut semua sesi',
+													icon: IconSignOut,
+													disabled: revokeMutation.isPending,
+													onSelect: () => (userToRevoke = user)
+												},
+												{
+													label: 'Hapus pengguna',
+													icon: IconTrash,
+													tone: 'danger',
+													disabled: deleteMutation.isPending,
+													onSelect: () => (userToDelete = user)
+												}
+											]}
+										/>
 									{/if}
 								</div>
 							</div>

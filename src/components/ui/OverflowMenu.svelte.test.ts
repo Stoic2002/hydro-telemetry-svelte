@@ -28,3 +28,26 @@ describe('menu ⋯', { timeout: 30_000 }, () => {
 		expect(onSelect).toHaveBeenCalledTimes(1);
 	});
 });
+
+describe('menu ⋯ di baris tabel', { timeout: 30_000 }, () => {
+	it('item nonaktif tidak bisa dipilih', async () => {
+		const onDelete = vi.fn();
+		render(OverflowMenu, {
+			props: {
+				ariaLabel: 'Pengaturan lain',
+				size: 'sm',
+				items: [
+					{ label: 'Ubah', onSelect: vi.fn() },
+					{ label: 'Hapus', tone: 'danger', disabled: true, onSelect: onDelete }
+				]
+			}
+		});
+
+		await openMenu();
+		const remove = screen.getByRole('menuitem', { name: 'Hapus' });
+		expect(remove).toHaveAttribute('data-disabled');
+		await fireEvent.click(remove);
+
+		expect(onDelete).not.toHaveBeenCalled();
+	});
+});

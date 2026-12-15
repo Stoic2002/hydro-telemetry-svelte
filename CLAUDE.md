@@ -332,10 +332,17 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   sesuai. Rentangnya dihitung **sekali** per halaman dan dibulatkan
   ke jam (`forecastAccuracyWindow`) — rentang yang dihitung ulang tiap render
   mengubah kunci query dan memicu permintaan tanpa henti.
-- **User Management**: limit paginasi 10 item. **Reset password** (ikon kunci,
-  6 Nov 2026): admin menetapkan password baru untuk user lain tanpa password
+- **User Management**: limit paginasi 10 item. **Reset password** (6 Nov 2026): admin menetapkan password baru untuk user lain tanpa password
   lama (`POST /users/{id}/password`, `ResetUserPasswordSheet`); server ikut
   mencabut semua sesi user itu. Untuk akun sendiri tetap lewat Profil Saya.
+- **Aksi baris di balik ⋯ (15 Des 2026, permintaan Robi)**: di Katalog
+  Data (PLTA: Ubah/Konstanta/Skema debit, Tag admin: Ubah/Uji sumber/Hapus) dan User Management (Edit pengguna, Reset
+  password, Cabut semua sesi, Hapus pengguna) memakai `OverflowMenu
+size="sm"`; item `tone: 'danger'` merah dan dipisah garis. **Lihat
+  Parameter** (semua peran), **Atur batas** (operator), dan **Profil Saya**
+  (baris sendiri) tetap tombol karena tunggal; Wilayah Sungai tetap tombol
+  **Ubah** (+ **Hapus** bila tanpa PLTA) karena paling banyak dua. Nama tombol di bawah ini kini
+  nama item menunya.
 - **Manajemen PLTA dan Wilayah Sungai (23 Okt 2026)** ada di **Katalog Data**,
   bukan menu baru: tombol **Tambah** di toolbar dan **Ubah** per baris pada tab
   Wilayah Sungai dan PLTA, khusus admin (`canManagePlants`, sesuai Swagger). Sheet-nya `PlantFormSheet` dan
@@ -398,7 +405,7 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   (`PATCH /tags/{id}`, `parseTagEdit`): parameter, station, dan jenis
   formulasi terkunci, hanya bidang berubah yang dikirim dan divalidasi, dan
   pindah dari REST mengirim bidang REST `null` (server menilai keadaan akhir
-  tag). Admin melihat **Ubah** + ikon hapus, bukan **Atur batas** (yang tetap
+  tag). Admin melihat menu ⋯ (Ubah, Uji sumber, Hapus), bukan **Atur batas** (yang tetap
   untuk operator). Hapus (`DELETE /tags/{id}`) lewat `ConfirmDialog`; riwayat
   bacaan tidak ikut terhapus, `409` = masih dibaca rumus kustom (pesan server
   menyebut kodenya). Petunjuk alamat dan peringatan "klien tidak menyala"
@@ -415,7 +422,7 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   sudah dipakai tag aktif lain; pesan server (menyebut tag itu) yang tampil.
   **Uji sumber REST/OPC UA** (sama-sama 15 Des 2026): tombol **Uji sumber** di
   `TagFormSheet` (`POST /tags/uji`, `parseTagSourceTest`; isian **Kunci
-  daftar** = `list_key`, hanya untuk uji) dan ikon ▶ per baris tag
+  daftar** = `list_key`, hanya untuk uji) dan ⋯ › **Uji sumber** per baris tag
   REST/OPC di Katalog untuk admin (`TagTestSheet`, `POST /tags/{id}/uji`).
   Hasil (`TagTestResult`): `pesan` server apa adanya + nilai, mentah, mutu,
   waktu sumber, cuplikan/daftar REST, status OPC. Gagal di sumber tetap `200`
@@ -610,8 +617,7 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   27 Okt 2026 atas keputusan rapat tim** (`MonthlyFieldLabelSheet` dan
   pemanggil `PUT /hydrology/monthly/labels` ikut dihapus; `GET`-nya tetap
   dipakai daftar kolom template di Upload › Excel Bulanan). `OverflowMenu`
-  kini tidak dipakai halaman mana pun tetapi dipertahankan sebagai komponen
-  bersama. Draf hanya
+  kini dipakai sel aksi baris (lihat **Aksi baris** di bawah). Draf hanya
   memuat isian yang disentuh (`labelChanges`); kosong **atau sama dengan nama
   bawaan** = `null` = nama bawaan. Sejak 23 Okt 2026 kotak nama berisi nama yang
   berlaku (bawaan pun) dan menggantikan teks nama di atasnya — satu baris per
