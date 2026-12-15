@@ -18,6 +18,7 @@ import { sensorProblemKey } from '$features/monitoring/sensor-health';
 import {
 	DEFAULT_STATUS_LABELS,
 	ENERGY_UNIT,
+	INFLOW_UNIT,
 	type AchievementStatusLabels
 } from '$features/hydrology/energy-unit';
 import type {
@@ -656,9 +657,21 @@ export function buildMonthlyComparison(
 				label: 'Kondisi hidrologi',
 				kind: 'condition',
 				cells: {
+					target: monthlyTextCell(record?.hydrologyTarget),
 					prediction: monthlyTextCell(record?.hydrologyPrediction),
 					actual: monthlyTextCell(record?.hydrologyActual)
 				}
+			},
+			{
+				// Swagger 15 Des 2026: rata-rata bulan itu, tanpa akumulasi.
+				label: `Inflow ${monthLabel}`,
+				unit: record?.inflowUnit ?? INFLOW_UNIT,
+				cells: {
+					target: monthlyCell(record?.targetInflow ?? null, 'input'),
+					prediction: monthlyCell(record?.predictedInflow ?? null, 'api'),
+					actual: monthlyCell(record?.actualInflow ?? null, 'api')
+				},
+				achievement: achievementCells(record?.inflowAchievement, record?.actualInflowAchievement)
 			},
 			{
 				label: `Energi ${monthLabel}`,

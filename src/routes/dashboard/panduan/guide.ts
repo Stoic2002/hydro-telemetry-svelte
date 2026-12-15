@@ -172,6 +172,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				notes: [
 					'**Prosentase rata-rata PLTA** adalah rata-rata persentase pencapaian tiap PLTA: setiap PLTA, besar maupun kecil, berbobot sama. Badge **Tercapai** berarti rata-ratanya 100% atau lebih.',
 					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai pada akumulasi, untuk prediksi dan realisasi. Jumlah yang tidak tercapai ditulis merah.',
+					'Nama PLTA-nya tertulis di bawah tabel, dikelompokkan **Tidak tercapai**, **Tercapai**, dan **Belum dinilai**, beserta persentasenya. Klik nama PLTA untuk membuka Hidrologi Bulanan PLTA itu pada bulan yang dinilai.',
 					'Data yang prediksi atau targetnya belum diisi tidak dihitung sebagai "tidak tercapai" dan tidak ikut angka gabungan.',
 					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di kanan judul grafik, dan hitungan yang belum lengkap berwarna jingga. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',
 					'Rentang maksimal 60 bulan, dan akhirnya tidak boleh sebelum awal. Bila tidak memenuhi, kartu ringkasan menampilkan "Rentang periode tidak valid" dan tidak meminta data ke server.',
@@ -190,7 +191,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Buka **Telemetering › Hidrologi Bulanan**.',
 					'Pilih bulan dan tahun di kanan atas, di sebelah pemilih PLTA.',
-					'Baca tabel di bagian **Ringkasan**: tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. Baris yang tidak punya target (kondisi hidrologi dan prosentase pencapaian) memakai kolom **Target** untuk namanya; **N/A** berarti nilainya seharusnya ada tetapi belum diisi.',
+					'Baca tabel di bagian **Ringkasan**: tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. Baris yang tidak punya target (prosentase pencapaian) memakai kolom **Target** untuk namanya; **N/A** berarti nilainya seharusnya ada tetapi belum diisi.',
+					'Baris **Inflow** adalah rata-rata debit masuk waduk bulan itu (m³/s), tanpa akumulasi. Seperti energi, di bawahnya ada prosentase pencapaian terhadap target beserta badge **Tercapai** / **Tidak tercapai**.',
 					'Pada baris energi, kolom **Prediksi** adalah **prognosa ketersediaan energi primer**, sedangkan target dan realisasi adalah produksi energi listrik. Energi ditulis dalam **GWh**. Baris **Prosentase pencapaian terhadap target** di bawahnya berisi prognosa dibagi target (di kolom **Prediksi**) dan realisasi dibagi target (di kolom **Realisasi**); keduanya diberi badge **Tercapai** / **Tidak tercapai** (bertanda seru), atau tanpa badge bila nilainya belum diisi.',
 					'Kondisi hidrologi tampil sebagai teks berbingkai warna: merah **Kering**, jingga **Normal Kering**, hijau **Normal**, biru muda **Normal Basah**, dan biru **Basah**.',
 					'Lihat juga peta **Curah Hujan** dan **Sifat Hujan** di bagian **Gambar Hujan**: baris **Prediksi** di atas, **Realisasi** di bawahnya. Klik gambar untuk memperbesar.'
@@ -207,11 +209,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				access: 'dataTools',
 				steps: [
 					'Pada bagian **Ringkasan**, tekan **Input data** — atau **Edit data** bila periode itu sudah terisi.',
-					'Pilih kondisi hidrologi (prediksi dan realisasi) — **Kering**, **Normal Kering**, **Normal**, **Normal Basah**, atau **Basah** — lalu isi energi bulan ini dan energi akumulasi (dalam GWh): target, prognosa ketersediaan energi primer, dan realisasi.',
+					'Pilih kondisi hidrologi (target, prediksi, dan realisasi) — **Kering**, **Normal Kering**, **Normal**, **Normal Basah**, atau **Basah** — lalu isi inflow bulan ini (m³/s), energi bulan ini, dan energi akumulasi (dalam GWh): target, prediksi atau prognosa, dan realisasi.',
 					'Tekan **Simpan Data**.'
 				],
 				notes: [
-					'Angka energi yang dikosongkan tidak menimpa data yang sudah tersimpan. Kondisi hidrologi yang diubah ke **Belum diisi** dikosongkan.',
+					'Angka inflow dan energi yang dikosongkan tidak menimpa data yang sudah tersimpan. Kondisi hidrologi yang diubah ke **Belum diisi** dikosongkan.',
 					'Prosentase pencapaian terhadap target beserta kesimpulan **Tercapai** / **Tidak tercapai** dihitung otomatis oleh server.',
 					'Untuk mengisi seluruh PLTA sekaligus, gunakan menu **Upload** tab **Excel Bulanan**.'
 				]
@@ -421,10 +423,13 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Buka menu **Laporan**, tab **Laporan Parameter**, dan pilih PLTA di kanan atas.',
 					'Tekan **Buat Laporan**.',
-					'Pilih **Bulan** dan **Tahun**, lalu centang parameter yang dibutuhkan.',
+					'Isi **Dari tanggal** dan **Sampai tanggal** — atau tekan **Bulan ini** / **Bulan lalu** — lalu centang parameter yang dibutuhkan.',
 					'Tekan **Buat Laporan** pada panel.'
 				],
-				notes: ['Laporan diproses di server dan langsung muncul di daftar.']
+				notes: [
+					'Laporan diproses di server dan langsung muncul di daftar.',
+					'Rentangnya bebas, maksimal 366 hari; tanggal awal dan akhir ikut dihitung sehari penuh. Tiap bulan menjadi satu sheet per parameter, dan bulan yang hanya tersentuh sebagian memuat tanggal di dalam rentang saja (mis. 10–15 Desember).'
+				]
 			},
 			{
 				title: 'Unduh langsung Excel per jam',

@@ -31,6 +31,7 @@ function achievement(patch: Partial<OverviewAchievement> = {}): OverviewAchievem
 		achievedCount: 4,
 		notAchievedCount: 10,
 		unassessedCount: 0,
+		plants: { achieved: [], notAchieved: [], unassessed: [] },
 		periodStart: '2026-09',
 		periodEnd: '2026-09',
 		actual: {
@@ -40,7 +41,8 @@ function achievement(patch: Partial<OverviewAchievement> = {}): OverviewAchievem
 			totalTargetMwh: 34072.1,
 			achievedCount: 3,
 			notAchievedCount: 6,
-			unassessedCount: 5
+			unassessedCount: 5,
+			plants: { achieved: [], notAchieved: [], unassessed: [] }
 		},
 		...patch
 	};

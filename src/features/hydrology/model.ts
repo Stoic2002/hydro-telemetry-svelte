@@ -122,6 +122,8 @@ export interface MonthlyHydrology {
 	year: number;
 	month: number;
 	hydrologyPrediction: string | null;
+	/** Target kondisi hidrologi (Swagger 15 Des 2026). */
+	hydrologyTarget: string | null;
 	hydrologyActual: string | null;
 	/** Path gambar per jenis; terisi bila gambarnya sudah diunggah. */
 	images: Record<MonthlyHydrologyImageKind, string | null>;
@@ -148,6 +150,16 @@ export interface MonthlyHydrology {
 	statusLabels: AchievementStatusLabels;
 	/** Satuan angka energi dari server (`satuan`), cadangan `GWh`. */
 	energyUnit: string;
+	/**
+	 * Inflow rata-rata bulan itu (m³/s), diisi manual; tanpa akumulasi dan
+	 * hanya per PLTA (Swagger 15 Des 2026).
+	 */
+	predictedInflow: NullableMetric;
+	targetInflow: NullableMetric;
+	actualInflow: NullableMetric;
+	inflowAchievement: MonthlyAchievement;
+	actualInflowAchievement: MonthlyAchievement;
+	inflowUnit: string;
 }
 
 /**
@@ -157,7 +169,17 @@ export interface MonthlyHydrology {
  */
 export type MonthlyHydrologyTotalRow = Omit<
 	MonthlyHydrology,
-	'id' | 'pltaId' | 'hydrologyPrediction' | 'hydrologyActual'
+	| 'id'
+	| 'pltaId'
+	| 'hydrologyPrediction'
+	| 'hydrologyTarget'
+	| 'hydrologyActual'
+	| 'predictedInflow'
+	| 'targetInflow'
+	| 'actualInflow'
+	| 'inflowAchievement'
+	| 'actualInflowAchievement'
+	| 'inflowUnit'
 > & {
 	/** Jumlah PLTA penyumbang tiap angka energi, per kunci model (`targetProductionMwh`, …). */
 	plantCounts: Partial<Record<MonthlyEnergyKey, number>>;
@@ -191,6 +213,8 @@ export interface OverviewAchievement {
 	notAchievedCount: number;
 	/** Data yang prediksi/targetnya belum diisi. Bukan "tidak tercapai". */
 	unassessedCount: number;
+	/** PLTA di balik ketiga hitungan di atas (prediksi vs target). */
+	plants: OverviewPlantsByStatus;
 	/**
 	 * Bulan pertama/terakhir yang dirangkum, `YYYY-MM`; `null` bila server tidak
 	 * menyebutnya. Blok akumulasi = satu bulan (yang terakhir berdata), jadi
@@ -217,6 +241,29 @@ export interface OverviewActualAchievement {
 	notAchievedCount: number;
 	/** Realisasi atau targetnya belum diisi. Bukan "tidak tercapai". */
 	unassessedCount: number;
+	/** PLTA di balik ketiga hitungan di atas (realisasi vs target). */
+	plants: OverviewPlantsByStatus;
+}
+
+/** Satu baris PLTA-bulan di daftar status overview. */
+export interface OverviewPlantAchievement {
+	pltaId: string;
+	code: string;
+	/** Nama unit tanpa awalan PLTA/PLTM, dari server. */
+	name: string;
+	/** `YYYY-MM`. */
+	period: string;
+	/** `null` = belum dinilai. */
+	percent: number | null;
+	/** Prediksi atau realisasi yang dinilai (GWh). */
+	value: number | null;
+	target: number | null;
+}
+
+export interface OverviewPlantsByStatus {
+	achieved: OverviewPlantAchievement[];
+	notAchieved: OverviewPlantAchievement[];
+	unassessed: OverviewPlantAchievement[];
 }
 
 /** Keenam angka energi bulanan. */
@@ -408,7 +455,11 @@ export interface UpsertMonthlyHydrologyInput {
 	year: number;
 	month: number;
 	hydrologyPrediction?: string;
+	hydrologyTarget?: string;
 	hydrologyActual?: string;
+	predictedInflow?: number;
+	targetInflow?: number;
+	actualInflow?: number;
 	predictedProductionMwh?: number;
 	targetProductionMwh?: number;
 	actualProductionMwh?: number;

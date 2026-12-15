@@ -19,6 +19,7 @@ const RECORD: MonthlyHydrology = {
 	year: 2026,
 	month: 9,
 	hydrologyPrediction: 'basah',
+	hydrologyTarget: null,
 	hydrologyActual: 'normal',
 	images: {
 		prediksi_sifat_hujan: null,
@@ -37,7 +38,13 @@ const RECORD: MonthlyHydrology = {
 	actualMonthlyAchievement: { percentage: null, status: null },
 	actualAccumulatedAchievement: { percentage: null, status: null },
 	statusLabels: { achieved: 'Tercapai', notAchieved: 'Tidak tercapai' },
-	energyUnit: 'GWh'
+	energyUnit: 'GWh',
+	predictedInflow: null,
+	targetInflow: null,
+	actualInflow: null,
+	inflowAchievement: { percentage: null, status: null },
+	actualInflowAchievement: { percentage: null, status: null },
+	inflowUnit: 'm³/s'
 };
 
 function renderSheet(record?: MonthlyHydrology) {

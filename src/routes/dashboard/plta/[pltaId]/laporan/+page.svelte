@@ -7,7 +7,7 @@
 
 	import Badge, { type BadgeTone } from '$components/controls/Badge.svelte';
 	import Button from '$components/controls/Button.svelte';
-	import Select from '$components/controls/Select.svelte';
+	import Input from '$components/controls/Input.svelte';
 	import ResourceTableSkeleton from '$components/skeletons/ResourceTableSkeleton.svelte';
 	import EmptyState from '$components/ui/EmptyState.svelte';
 	import ErrorState from '$components/ui/ErrorState.svelte';
@@ -25,6 +25,11 @@
 		createCreateReportMutation,
 		createDownloadReportMutation,
 		createReportsQuery,
+		MAX_PARAMETER_REPORT_DAYS,
+		monthDateRange,
+		parameterReportPeriod,
+		parameterReportType,
+		timeseriesRangeError,
 		type Report,
 		type ReportStatus,
 		type ReportType
@@ -33,7 +38,8 @@
 	import {
 		formatDayMonthYearTimeWIB,
 		formatDayMonthYearWIB,
-		getWIBDateParts
+		getWIBDateParts,
+		toISODateWIB
 	} from '$shared/lib/date';
 	import { notificationStore } from '$shared/lib/notification.svelte';
 	import HydrologyReportDownloads from './HydrologyReportDownloads.svelte';
@@ -69,21 +75,6 @@
 		void goto(query ? `?${query}` : '?', { replaceState: true, keepFocus: true, noScroll: true });
 	}
 
-	const MONTH_OPTIONS = [
-		'Januari',
-		'Februari',
-		'Maret',
-		'April',
-		'Mei',
-		'Juni',
-		'Juli',
-		'Agustus',
-		'September',
-		'Oktober',
-		'November',
-		'Desember'
-	].map((label, index) => ({ value: String(index + 1), label }));
-
 	const REPORT_TYPES: Record<ReportType, string> = {
 		daily: 'Harian',
 		monthly: 'Bulanan',
@@ -101,19 +92,6 @@
 		const parts = getWIBDateParts(new Date());
 		if (!parts) return { month: 1, year: new Date().getFullYear() };
 		return { month: parts.month, year: parts.year };
-	}
-
-	function monthBoundaries(year: number, month: number): { start: string; end: string } {
-		const paddedMonth = String(month).padStart(2, '0');
-		const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
-		return {
-			start: `${year}-${paddedMonth}-01`,
-			end: `${year}-${paddedMonth}-${String(lastDay).padStart(2, '0')}`
-		};
-	}
-
-	function dateBoundary(date: string, endOfDay = false): string {
-		return new Date(`${date}T${endOfDay ? '23:59:59.999' : '00:00:00.000'}+07:00`).toISOString();
 	}
 
 	/**
@@ -150,8 +128,36 @@
 	const pltaId = $derived(activePLTA.pltaId);
 	const currentPeriod = getCurrentPeriod();
 
-	let month = $state(String(currentPeriod.month));
-	let year = $state(String(currentPeriod.year));
+	/**
+	 * Rentang tanggal bebas sejak Swagger 15 Des 2026 (dulu satu bulan
+	 * penuh). Bawaannya awal bulan berjalan s.d. hari ini, WIB.
+	 */
+	const today = toISODateWIB();
+	let startDate = $state(monthDateRange(currentPeriod.year, currentPeriod.month).start);
+	let endDate = $state(today);
+	const rangeError = $derived(timeseriesRangeError(startDate, endDate, MAX_PARAMETER_REPORT_DAYS));
+
+	const QUICK_RANGES = [
+		{
+			label: 'Bulan ini',
+			range: () => ({
+				start: monthDateRange(currentPeriod.year, currentPeriod.month).start,
+				end: today
+			})
+		},
+		{
+			label: 'Bulan lalu',
+			range: () =>
+				currentPeriod.month === 1
+					? monthDateRange(currentPeriod.year - 1, 12)
+					: monthDateRange(currentPeriod.year, currentPeriod.month - 1)
+		}
+	];
+
+	function applyQuickRange(range: { start: string; end: string }) {
+		startDate = range.start;
+		endDate = range.end;
+	}
 	let selectedParameters = $state<string[]>([]);
 	let page = $state(1);
 	let searchInput = $state('');
@@ -221,13 +227,6 @@
 		);
 	});
 
-	const yearOptions = $derived(
-		Array.from(
-			{ length: currentPeriod.year - 1998 },
-			(_, index) => currentPeriod.year + 1 - index
-		).map((value) => ({ value: String(value), label: String(value) }))
-	);
-
 	const reports = $derived(reportsQuery.data?.items ?? []);
 	const total = $derived(reportsQuery.data?.total ?? 0);
 	const totalPages = $derived(Math.max(reportsQuery.data?.pages ?? 1, 1));
@@ -252,22 +251,21 @@
 
 	async function createReport(event: SubmitEvent) {
 		event.preventDefault();
-		const period = monthBoundaries(Number(year), Number(month));
+		if (rangeError) return;
 
 		try {
 			await createMutation.mutateAsync({
-				type: 'monthly',
+				type: parameterReportType(startDate, endDate),
 				template: 'timeseries',
 				pltaId,
-				periodStart: dateBoundary(period.start),
-				periodEnd: dateBoundary(period.end, true),
+				...parameterReportPeriod(startDate, endDate),
 				parameters: selectedParameters.length > 0 ? selectedParameters : undefined
 			});
 			page = 1;
 			isQuerySheetOpen = false;
 			notificationStore.addToast({
 				type: 'success',
-				message: 'Laporan parameter bulanan sedang dibuat.'
+				message: 'Laporan parameter sedang dibuat.'
 			});
 		} catch (error) {
 			notificationStore.addToast({ type: 'error', message: errorMessage(error) });
@@ -277,7 +275,9 @@
 	async function downloadReport(report: Report) {
 		try {
 			const blob = await downloadMutation.mutateAsync(report.id);
-			downloadBlob(blob, `laporan-timeseries-${report.periodStart.slice(0, 7)}.xlsx`);
+			const start = toISODateWIB(report.periodStart);
+			const end = toISODateWIB(report.periodEnd);
+			downloadBlob(blob, `laporan-parameter-${start === end ? start : `${start}_${end}`}.xlsx`);
 			notificationStore.addToast({
 				type: 'success',
 				message: 'File laporan Excel berhasil diunduh.'
@@ -305,7 +305,7 @@
 		title="Laporan"
 		description={activeTab === 'hidrologi'
 			? 'Laporan Excel hidrologi seluruh PLTA dalam satu periode'
-			: `Laporan parameter bulanan ${displayName}`}
+			: `Laporan parameter ${displayName}`}
 	>
 		{#snippet actions()}
 			{#if activeTab === 'hidrologi'}
@@ -476,11 +476,7 @@
 </div>
 
 {#if canCreate}
-	<Sheet
-		isOpen={isQuerySheetOpen}
-		title="Buat Laporan Bulanan"
-		onClose={() => (isQuerySheetOpen = false)}
-	>
+	<Sheet isOpen={isQuerySheetOpen} title="Buat Laporan" onClose={() => (isQuerySheetOpen = false)}>
 		{#snippet description()}
 			Laporan parameter · {displayName}
 		{/snippet}
@@ -490,10 +486,31 @@
 			onsubmit={(event) => void createReport(event)}
 			class="flex flex-col gap-5"
 		>
-			<div class="grid gap-2.5 sm:grid-cols-2">
-				<Select label="Bulan" bind:value={month} options={MONTH_OPTIONS} />
-				<Select label="Tahun" bind:value={year} options={yearOptions} />
-			</div>
+			<fieldset class="flex flex-col gap-2.5">
+				<legend class="field-label mb-1 flex items-center gap-1.5">
+					<span>Periode</span>
+					<InfoTip
+						label="Keterangan periode"
+						text="Tanggal awal dan akhir ikut dihitung sehari penuh (WIB). Tiap bulan menjadi satu sheet per parameter; bulan yang hanya tersentuh sebagian memuat tanggal di dalam rentang saja."
+					/>
+				</legend>
+				<div class="flex flex-wrap gap-2">
+					{#each QUICK_RANGES as quick (quick.label)}
+						<button
+							type="button"
+							class="btn btn-ghost btn-sm"
+							onclick={() => applyQuickRange(quick.range())}>{quick.label}</button
+						>
+					{/each}
+				</div>
+				<div class="grid gap-2.5 sm:grid-cols-2">
+					<Input label="Dari tanggal" type="date" bind:value={startDate} max={endDate} />
+					<Input label="Sampai tanggal" type="date" bind:value={endDate} min={startDate} />
+				</div>
+				{#if rangeError}
+					<p role="alert" class="text-xs text-status-warning-strong">{rangeError}</p>
+				{/if}
+			</fieldset>
 
 			<fieldset class="flex flex-col gap-2">
 				<legend class="field-label mb-1 flex items-center gap-1.5">
@@ -555,7 +572,7 @@
 				<Button
 					type="submit"
 					form="report-query-form"
-					disabled={createMutation.isPending}
+					disabled={createMutation.isPending || rangeError !== null}
 					class="w-full sm:w-auto"
 				>
 					{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}

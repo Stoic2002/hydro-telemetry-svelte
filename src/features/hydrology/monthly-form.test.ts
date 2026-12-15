@@ -107,7 +107,7 @@ describe('kondisi hidrologi', () => {
 	it('tidak mengirim ulang nilai lama di luar kelas, supaya simpan bidang lain tidak ditolak', () => {
 		const payload = buildMonthlyHydrologyPayload(
 			{ ...createEmptyMonthlyForm(), hydrologyActual: 'serak', targetProductionMwh: 200 },
-			{ saved: { hydrologyPrediction: null, hydrologyActual: 'serak' } }
+			{ saved: { hydrologyPrediction: null, hydrologyTarget: null, hydrologyActual: 'serak' } }
 		);
 
 		expect(payload.hydrologyActual).toBeUndefined();
@@ -117,7 +117,7 @@ describe('kondisi hidrologi', () => {
 	it('"Belum diisi" mengosongkan kondisi yang tersimpan', () => {
 		const payload = buildMonthlyHydrologyPayload(
 			{ ...createEmptyMonthlyForm(), hydrologyPrediction: '' },
-			{ saved: { hydrologyPrediction: 'Basah', hydrologyActual: null } }
+			{ saved: { hydrologyPrediction: 'Basah', hydrologyTarget: null, hydrologyActual: null } }
 		);
 
 		expect(payload.hydrologyPrediction).toBe('');
@@ -126,7 +126,7 @@ describe('kondisi hidrologi', () => {
 
 	it('tidak mengirim apa pun bila kondisi memang belum pernah diisi', () => {
 		const payload = buildMonthlyHydrologyPayload(createEmptyMonthlyForm(), {
-			saved: { hydrologyPrediction: null, hydrologyActual: '' }
+			saved: { hydrologyPrediction: null, hydrologyTarget: null, hydrologyActual: '' }
 		});
 
 		expect(payload.hydrologyPrediction).toBeUndefined();

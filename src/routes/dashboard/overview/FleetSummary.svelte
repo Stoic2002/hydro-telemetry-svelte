@@ -6,6 +6,7 @@
 	import AchievementBadge from '$features/hydrology/components/AchievementBadge.svelte';
 	import { formatNumber } from '$shared/utils/number';
 	import { hasReportRange, reportPeriodLabel } from '../hydrology-report';
+	import FleetPlantStatus from './FleetPlantStatus.svelte';
 	import { createFleetSummary } from './fleet-summary.svelte';
 
 	interface Props {
@@ -299,5 +300,11 @@
 				{/each}
 			</table>
 		</div>
+		<FleetPlantStatus
+			prediction={overview.accumulated.plants}
+			actual={overview.accumulated.actual.plants}
+			through={summary.accumulatedThrough}
+			labels={overview.statusLabels}
+		/>
 	{/if}
 </section>

@@ -14,9 +14,10 @@ import type {
 	DailyHydrologyExcelResult,
 	OverviewAchievement,
 	OverviewActualAchievement,
+	OverviewPlantAchievement,
 	OverviewAverageKey
 } from '../model';
-import { resolveEnergyUnit, resolveStatusLabels } from '../energy-unit';
+import { resolveEnergyUnit, resolveInflowUnit, resolveStatusLabels } from '../energy-unit';
 import type { HydrologyRepository } from './hydrology-repository';
 import {
 	apiDailyVisibilitySchema,
@@ -120,8 +121,21 @@ function mapMonthly(item: ApiMonthlyHydrology): MonthlyHydrology {
 		id: item.id,
 		pltaId: item.plta_id,
 		hydrologyPrediction: item.prediksi_hidrologi,
+		hydrologyTarget: item.target_hidrologi,
 		hydrologyActual: item.realisasi_hidrologi,
-		...mapMonthlyFigures(item)
+		...mapMonthlyFigures(item),
+		predictedInflow: item.prediksi_inflow,
+		targetInflow: item.target_inflow,
+		actualInflow: item.realisasi_inflow,
+		inflowAchievement: {
+			percentage: item.prosentase_prediksi_inflow_vs_target_inflow,
+			status: mapAchievementStatus(item.status_pencapaian_target_inflow)
+		},
+		actualInflowAchievement: {
+			percentage: item.prosentase_realisasi_inflow_vs_target_inflow,
+			status: mapAchievementStatus(item.status_realisasi_inflow_vs_target_inflow)
+		},
+		inflowUnit: resolveInflowUnit(item.satuan)
 	};
 }
 
@@ -231,6 +245,11 @@ function mapOverviewAchievement(
 		achievedCount: block.jumlah_tercapai,
 		notAchievedCount: block.jumlah_tidak_tercapai,
 		unassessedCount: block.jumlah_belum_dinilai,
+		plants: {
+			achieved: block.plta_tercapai.map(mapOverviewPlant),
+			notAchieved: block.plta_tidak_tercapai.map(mapOverviewPlant),
+			unassessed: block.plta_belum_dinilai.map(mapOverviewPlant)
+		},
 		periodStart: block.periode_awal,
 		periodEnd: block.periode_akhir,
 		actual: mapOverviewActual(block)
@@ -250,7 +269,26 @@ function mapOverviewActual(
 		totalTargetMwh: block.total_target_realisasi,
 		achievedCount: block.jumlah_realisasi_tercapai,
 		notAchievedCount: block.jumlah_realisasi_tidak_tercapai,
-		unassessedCount: block.jumlah_realisasi_belum_dinilai
+		unassessedCount: block.jumlah_realisasi_belum_dinilai,
+		plants: {
+			achieved: block.plta_realisasi_tercapai.map(mapOverviewPlant),
+			notAchieved: block.plta_realisasi_tidak_tercapai.map(mapOverviewPlant),
+			unassessed: block.plta_realisasi_belum_dinilai.map(mapOverviewPlant)
+		}
+	};
+}
+
+function mapOverviewPlant(
+	plant: ApiMonthlyHydrologyOverview['bulanan']['plta_tercapai'][number]
+): OverviewPlantAchievement {
+	return {
+		pltaId: plant.plta_id,
+		code: plant.kode_plta,
+		name: plant.nama_plta,
+		period: plant.periode,
+		percent: plant.prosentase,
+		value: plant.nilai,
+		target: plant.target
 	};
 }
 
@@ -624,7 +662,11 @@ export const httpHydrologyRepository: HydrologyRepository = {
 				tahun: input.year,
 				bulan: input.month,
 				prediksi_hidrologi: input.hydrologyPrediction,
+				target_hidrologi: input.hydrologyTarget,
 				realisasi_hidrologi: input.hydrologyActual,
+				prediksi_inflow: input.predictedInflow,
+				target_inflow: input.targetInflow,
+				realisasi_inflow: input.actualInflow,
 				prediksi_ketersediaan_energi_primer: input.predictedProductionMwh,
 				target_produksi_energi_listrik: input.targetProductionMwh,
 				realisasi_produksi_energi_listrik: input.actualProductionMwh,

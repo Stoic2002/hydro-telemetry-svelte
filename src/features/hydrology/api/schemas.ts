@@ -102,6 +102,8 @@ export const apiMonthlyHydrologySchema = z.object({
 	tahun: z.number(),
 	bulan: z.number().min(1).max(12),
 	prediksi_hidrologi: requiredNullableStringSchema,
+	/** Target kondisi hidrologi (5 kelas yang sama), Swagger 15 Des 2026. */
+	target_hidrologi: requiredNullableStringSchema,
 	realisasi_hidrologi: requiredNullableStringSchema,
 	image_prediksi_sifat_hujan: nullableStringSchema,
 	image_prediksi_curah_hujan: nullableStringSchema,
@@ -132,6 +134,17 @@ export const apiMonthlyHydrologySchema = z.object({
 		requiredNullableNumberSchema,
 	status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
 		achievementStatusSchema,
+	/**
+	 * Inflow bulan itu [m3/s], diisi manual seperti energi (Swagger 15 Des
+	 * 2026). Tanpa akumulasi dan hanya per PLTA: di baris total selalu `null`.
+	 */
+	prediksi_inflow: requiredNullableNumberSchema,
+	target_inflow: requiredNullableNumberSchema,
+	realisasi_inflow: requiredNullableNumberSchema,
+	prosentase_prediksi_inflow_vs_target_inflow: requiredNullableNumberSchema,
+	status_pencapaian_target_inflow: achievementStatusSchema,
+	prosentase_realisasi_inflow_vs_target_inflow: requiredNullableNumberSchema,
+	status_realisasi_inflow_vs_target_inflow: achievementStatusSchema,
 	/**
 	 * Teks status (`tercapai` → "Tercapai") dan satuan tiap bidang angka
 	 * (energi `GWh`, prosentase `%`), Swagger 10 Des 2026. Wajib di Swagger,
@@ -237,6 +250,22 @@ const apiOverviewAverageSchema = z.object({
 	n: z.number().int().nonnegative()
 });
 
+/**
+ * Satu PLTA di daftar status overview (`PLTAPencapaian`, 15 Des 2026). Satu
+ * entri per baris PLTA-bulan: di blok `bulanan` rentang beberapa bulan, satu
+ * PLTA bisa muncul sekali per bulan. `nilai` = prediksi di `plta_*`, realisasi
+ * di `plta_realisasi_*` (GWh).
+ */
+const apiOverviewPlantSchema = z.object({
+	plta_id: z.string(),
+	kode_plta: z.string(),
+	nama_plta: z.string(),
+	periode: z.string(),
+	prosentase: z.number().nullable(),
+	nilai: z.number().nullable(),
+	target: z.number().nullable()
+});
+
 /** Satu blok pencapaian: `bulanan` atau `akumulasi`. */
 const apiOverviewAchievementSchema = z.object({
 	prosentase_rata2: z.number().nullable(),
@@ -260,6 +289,13 @@ const apiOverviewAchievementSchema = z.object({
 	jumlah_realisasi_tercapai: z.number().int().nonnegative(),
 	jumlah_realisasi_tidak_tercapai: z.number().int().nonnegative(),
 	jumlah_realisasi_belum_dinilai: z.number().int().nonnegative(),
+	/** Unit di balik tiap `jumlah_*` (15 Des 2026); panjangnya = hitungannya. */
+	plta_tercapai: z.array(apiOverviewPlantSchema),
+	plta_tidak_tercapai: z.array(apiOverviewPlantSchema),
+	plta_belum_dinilai: z.array(apiOverviewPlantSchema),
+	plta_realisasi_tercapai: z.array(apiOverviewPlantSchema),
+	plta_realisasi_tidak_tercapai: z.array(apiOverviewPlantSchema),
+	plta_realisasi_belum_dinilai: z.array(apiOverviewPlantSchema),
 	/**
 	 * Bulan pertama/terakhir yang dirangkum blok ini, `YYYY-MM`. Blok `akumulasi`
 	 * hanya memakai SATU bulan — yang terakhir berdata dalam rentang — karena

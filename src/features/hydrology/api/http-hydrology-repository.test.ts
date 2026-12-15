@@ -228,7 +228,13 @@ describe('getMonthlyOverview', () => {
 			total_target_realisasi: 0,
 			jumlah_realisasi_tercapai: 0,
 			jumlah_realisasi_tidak_tercapai: 0,
-			jumlah_realisasi_belum_dinilai: 14
+			jumlah_realisasi_belum_dinilai: 14,
+			plta_tercapai: [],
+			plta_tidak_tercapai: [],
+			plta_belum_dinilai: [],
+			plta_realisasi_tercapai: [],
+			plta_realisasi_tidak_tercapai: [],
+			plta_realisasi_belum_dinilai: []
 		},
 		akumulasi: {
 			prediksi: 'prediksi_akumulasi_ketersediaan_energi_primer',
@@ -248,7 +254,13 @@ describe('getMonthlyOverview', () => {
 			total_target_realisasi: 0,
 			jumlah_realisasi_tercapai: 0,
 			jumlah_realisasi_tidak_tercapai: 0,
-			jumlah_realisasi_belum_dinilai: 14
+			jumlah_realisasi_belum_dinilai: 14,
+			plta_tercapai: [],
+			plta_tidak_tercapai: [],
+			plta_belum_dinilai: [],
+			plta_realisasi_tercapai: [],
+			plta_realisasi_tidak_tercapai: [],
+			plta_realisasi_belum_dinilai: []
 		},
 		rerata: {
 			prediksi_ketersediaan_energi_primer: { rata2: 329.05, n: 14 },
@@ -341,7 +353,18 @@ describe('getMonthlyOverview', () => {
 				total_target_realisasi: 34072.1,
 				jumlah_realisasi_tercapai: 3,
 				jumlah_realisasi_tidak_tercapai: 6,
-				jumlah_realisasi_belum_dinilai: 5
+				jumlah_realisasi_belum_dinilai: 5,
+				plta_realisasi_tidak_tercapai: [
+					{
+						plta_id: '58375863-ffb4-4a64-9f22-c98837d2f2f6',
+						kode_plta: 'PLTA-KTG1',
+						nama_plta: 'Ketenger',
+						periode: '2026-09',
+						prosentase: 87.5,
+						nilai: 3.5,
+						target: 4
+					}
+				]
 			}
 		});
 
@@ -354,7 +377,22 @@ describe('getMonthlyOverview', () => {
 			totalTargetMwh: 34072.1,
 			achievedCount: 3,
 			notAchievedCount: 6,
-			unassessedCount: 5
+			unassessedCount: 5,
+			plants: {
+				achieved: [],
+				notAchieved: [
+					{
+						pltaId: '58375863-ffb4-4a64-9f22-c98837d2f2f6',
+						code: 'PLTA-KTG1',
+						name: 'Ketenger',
+						period: '2026-09',
+						percent: 87.5,
+						value: 3.5,
+						target: 4
+					}
+				],
+				unassessed: []
+			}
 		});
 	});
 
@@ -511,6 +549,7 @@ describe('upsertMonthly', () => {
 			tahun: 2026,
 			bulan: 9,
 			prediksi_hidrologi: 'Normal',
+			target_hidrologi: 'Normal Basah',
 			realisasi_hidrologi: null,
 			image_prediksi_sifat_hujan: null,
 			image_prediksi_curah_hujan: 'bmkg/2026-09-prediksi-curah.png',
@@ -532,6 +571,14 @@ describe('upsertMonthly', () => {
 				null,
 			status_realisasi_akumulasi_produksi_energi_listrik_vs_target_akumulasi_produksi_energi_listrik:
 				null,
+			prediksi_inflow: 85.2,
+			target_inflow: 90,
+			realisasi_inflow: null,
+			prosentase_prediksi_inflow_vs_target_inflow: 94.67,
+			status_pencapaian_target_inflow: 'tidak_tercapai',
+			prosentase_realisasi_inflow_vs_target_inflow: null,
+			status_realisasi_inflow_vs_target_inflow: null,
+			satuan: { target_inflow: 'm3/s' },
 			...patch
 		};
 	}
@@ -556,6 +603,14 @@ describe('upsertMonthly', () => {
 		expect(record.actualAccumulatedMwh).toBeNull();
 		expect(record.images.prediksi_curah_hujan).toBe('bmkg/2026-09-prediksi-curah.png');
 		expect(record.images.realisasi_curah_hujan).toBeNull();
+		// Swagger 15 Des 2026: target kondisi dan inflow per PLTA.
+		expect(record.hydrologyTarget).toBe('Normal Basah');
+		expect(record.targetInflow).toBe(90);
+		expect(record.predictedInflow).toBe(85.2);
+		expect(record.actualInflow).toBeNull();
+		expect(record.inflowAchievement).toEqual({ percentage: 94.67, status: 'not-achieved' });
+		expect(record.actualInflowAchievement).toEqual({ percentage: null, status: null });
+		expect(record.inflowUnit).toBe('m³/s');
 	});
 
 	it('memetakan dua pasangan persentase beserta statusnya', async () => {
@@ -651,6 +706,8 @@ describe('upsertMonthly', () => {
 			year: 2026,
 			month: 9,
 			hydrologyActual: 'Basah',
+			hydrologyTarget: 'Normal',
+			targetInflow: 90,
 			predictedProductionMwh: 1,
 			targetProductionMwh: 2,
 			actualProductionMwh: 3,
@@ -664,7 +721,11 @@ describe('upsertMonthly', () => {
 			tahun: 2026,
 			bulan: 9,
 			prediksi_hidrologi: undefined,
+			target_hidrologi: 'Normal',
 			realisasi_hidrologi: 'Basah',
+			prediksi_inflow: undefined,
+			target_inflow: 90,
+			realisasi_inflow: undefined,
 			prediksi_ketersediaan_energi_primer: 1,
 			target_produksi_energi_listrik: 2,
 			realisasi_produksi_energi_listrik: 3,

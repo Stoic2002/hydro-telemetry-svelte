@@ -27,7 +27,12 @@ export {
 	getMonthlyExcelRowErrors
 } from './error';
 export { hydrologyConditionTone, type HydrologyConditionTone } from './condition';
-export { DEFAULT_STATUS_LABELS, ENERGY_UNIT, type AchievementStatusLabels } from './energy-unit';
+export {
+	DEFAULT_STATUS_LABELS,
+	ENERGY_UNIT,
+	INFLOW_UNIT,
+	type AchievementStatusLabels
+} from './energy-unit';
 export { LABEL_MAX_LENGTH, labelChanges } from './labels';
 export { MONTHLY_IMAGE_KIND_LABEL } from './monthly-image';
 export type {
@@ -62,5 +67,7 @@ export type {
 	NullableMetric,
 	OverviewAchievement,
 	OverviewActualAchievement,
+	OverviewPlantAchievement,
+	OverviewPlantsByStatus,
 	OverviewAverageKey
 } from './model';

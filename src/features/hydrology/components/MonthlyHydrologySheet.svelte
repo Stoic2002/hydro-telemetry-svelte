@@ -11,7 +11,7 @@
 		createMonthlyConditionsQuery,
 		createUpsertMonthlyHydrologyMutation
 	} from '../api/queries';
-	import { ENERGY_UNIT } from '../energy-unit';
+	import { ENERGY_UNIT, INFLOW_UNIT } from '../energy-unit';
 	import { getHydrologyErrorMessage } from '../error';
 	import type { MonthlyHydrology } from '../model';
 	import {
@@ -37,21 +37,43 @@
 
 	let { isOpen, pltaId, plantName, year, month, monthLabel, record, onClose }: Props = $props();
 
-	type EnergyKey = Exclude<
+	type NumberKey = Exclude<
 		keyof MonthlyHydrologyFormValues,
-		'hydrologyPrediction' | 'hydrologyActual'
+		'hydrologyPrediction' | 'hydrologyTarget' | 'hydrologyActual'
 	>;
+	type ConditionKey = 'hydrologyTarget' | 'hydrologyPrediction' | 'hydrologyActual';
+
+	const CONDITION_FIELDS: { key: ConditionKey; label: string }[] = [
+		{ key: 'hydrologyTarget', label: 'Target Hidrologi' },
+		{ key: 'hydrologyPrediction', label: 'Prediksi Hidrologi' },
+		{ key: 'hydrologyActual', label: 'Realisasi Hidrologi' }
+	];
 
 	/**
 	 * Urutan dan istilahnya sama dengan tabel di halaman: Target, Prediksi,
 	 * Realisasi — operator mengisi persis seperti membacanya.
 	 */
-	const ENERGY_GROUPS: {
-		title: string;
-		description: string;
-		fields: { key: EnergyKey; label: string }[];
-	}[] = [
+	const NUMBER_GROUPS = $derived<
 		{
+			title: string;
+			unit: string;
+			description: string;
+			fields: { key: NumberKey; label: string }[];
+		}[]
+	>([
+		{
+			title: 'Inflow bulan ini',
+			unit: record?.inflowUnit ?? INFLOW_UNIT,
+			description:
+				'Rata-rata debit masuk waduk bulan ini. Tanpa akumulasi. Prosentase terhadap target dan kesimpulannya dihitung otomatis oleh server.',
+			fields: [
+				{ key: 'targetInflow', label: 'Target Inflow' },
+				{ key: 'predictedInflow', label: 'Prediksi Inflow' },
+				{ key: 'actualInflow', label: 'Realisasi Inflow' }
+			]
+		},
+		{
+			unit: ENERGY_UNIT,
 			title: 'Energi bulan ini',
 			description:
 				'Prognosa adalah ketersediaan energi primer; target dan realisasi adalah produksi energi listrik. Prosentase pencapaian terhadap target dan kesimpulannya (Tercapai / Tidak tercapai) dihitung otomatis oleh server.',
@@ -62,6 +84,7 @@
 			]
 		},
 		{
+			unit: ENERGY_UNIT,
 			title: 'Energi akumulasi s.d. bulan ini',
 			description: 'Akumulasi Januari sampai bulan ini, termasuk bulan ini.',
 			fields: [
@@ -70,7 +93,7 @@
 				{ key: 'actualAccumulatedMwh', label: 'Realisasi Akumulasi Produksi Energi Listrik' }
 			]
 		}
-	];
+	]);
 
 	const upsertMutation = createUpsertMonthlyHydrologyMutation();
 	const conditionsQuery = createMonthlyConditionsQuery();
@@ -123,7 +146,11 @@
 			matchHydrologyCondition(saved, known) ?? saved?.trim() ?? '';
 		const next: MonthlyHydrologyFormValues = {
 			hydrologyPrediction: toFormCondition(record?.hydrologyPrediction),
+			hydrologyTarget: toFormCondition(record?.hydrologyTarget),
 			hydrologyActual: toFormCondition(record?.hydrologyActual),
+			predictedInflow: record?.predictedInflow ?? null,
+			targetInflow: record?.targetInflow ?? null,
+			actualInflow: record?.actualInflow ?? null,
 			predictedProductionMwh: record?.predictedProductionMwh ?? null,
 			targetProductionMwh: record?.targetProductionMwh ?? null,
 			actualProductionMwh: record?.actualProductionMwh ?? null,
@@ -145,6 +172,7 @@
 			conditions,
 			saved: {
 				hydrologyPrediction: record?.hydrologyPrediction ?? null,
+				hydrologyTarget: record?.hydrologyTarget ?? null,
 				hydrologyActual: record?.hydrologyActual ?? null
 			}
 		});
@@ -190,33 +218,28 @@
 				<h3 class="text-sm font-semibold text-text-strong">Kondisi hidrologi</h3>
 				<InfoTip
 					label="Keterangan kondisi hidrologi"
-					text="Pilih salah satu kelas. “Belum diisi” mengosongkan kondisi yang tersimpan; angka energi yang dikosongkan tidak menimpa data tersimpan."
+					text="Pilih salah satu kelas. “Belum diisi” mengosongkan kondisi yang tersimpan; angka inflow dan energi yang dikosongkan tidak menimpa data tersimpan."
 				/>
 			</div>
 
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Select
-					label="Prediksi Hidrologi"
-					bind:value={values.hydrologyPrediction}
-					options={conditionOptions(values.hydrologyPrediction)}
-					disabled={isPending}
-					helperText={legacyHint(record?.hydrologyPrediction, values.hydrologyPrediction)}
-				/>
-				<Select
-					label="Realisasi Hidrologi"
-					bind:value={values.hydrologyActual}
-					options={conditionOptions(values.hydrologyActual)}
-					disabled={isPending}
-					helperText={legacyHint(record?.hydrologyActual, values.hydrologyActual)}
-				/>
+			<div class="grid gap-4 sm:grid-cols-3">
+				{#each CONDITION_FIELDS as field (field.key)}
+					<Select
+						label={field.label}
+						bind:value={values[field.key]}
+						options={conditionOptions(values[field.key])}
+						disabled={isPending}
+						helperText={legacyHint(record?.[field.key], values[field.key])}
+					/>
+				{/each}
 			</div>
 		</section>
 
-		{#each ENERGY_GROUPS as group (group.title)}
+		{#each NUMBER_GROUPS as group (group.title)}
 			<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
 				<div class="flex items-center gap-1.5">
 					<h3 class="text-sm font-semibold text-text-strong">
-						{group.title} <span class="metric-unit ml-0.5">{ENERGY_UNIT}</span>
+						{group.title} <span class="metric-unit ml-0.5">{group.unit}</span>
 					</h3>
 					<InfoTip label={`Keterangan ${group.title}`} text={group.description} />
 				</div>

@@ -42,6 +42,7 @@ const monthlyRecord: MonthlyHydrology = {
 	year: 2026,
 	month: 8,
 	hydrologyPrediction: 'Normal',
+	hydrologyTarget: 'Normal Basah',
 	hydrologyActual: null,
 	images: {
 		prediksi_sifat_hujan: null,
@@ -60,7 +61,13 @@ const monthlyRecord: MonthlyHydrology = {
 	actualMonthlyAchievement: { percentage: 90.77, status: 'not-achieved' },
 	actualAccumulatedAchievement: { percentage: null, status: null },
 	statusLabels: { achieved: 'Tercapai', notAchieved: 'Tidak tercapai' },
-	energyUnit: 'GWh'
+	energyUnit: 'GWh',
+	predictedInflow: 85.2,
+	targetInflow: 90,
+	actualInflow: null,
+	inflowAchievement: { percentage: 94.67, status: 'not-achieved' },
+	actualInflowAchievement: { percentage: null, status: null },
+	inflowUnit: 'm³/s'
 };
 
 function monitoringReading(
@@ -115,12 +122,13 @@ describe('telemetering presentation', () => {
 
 		expect(rows.map((row) => row.label)).toEqual([
 			'Kondisi hidrologi',
+			'Inflow Agustus',
 			'Energi Agustus',
 			'Energi akumulasi s.d. Agustus'
 		]);
 
-		const [hydrology, production, cumulative] = rows;
-		expect(hydrology.cells.target).toBeUndefined();
+		const [hydrology, inflow, production, cumulative] = rows;
+		expect(hydrology.cells.target).toMatchObject({ value: 'Normal Basah', sourceType: 'api' });
 		expect(hydrology.cells.prediction).toMatchObject({ value: 'Normal', sourceType: 'api' });
 		expect(hydrology.cells.actual).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
 
@@ -134,10 +142,21 @@ describe('telemetering presentation', () => {
 		expect(cumulative.cells.target).toMatchObject({ value: '7.800' });
 		expect(cumulative.cells.prediction).toMatchObject({ value: '7.600,5' });
 		expect(cumulative.cells.actual).toMatchObject({ value: '6.400' });
+
+		// Inflow (Swagger 15 Des 2026): m³/s, tanpa akumulasi, dengan status sendiri.
+		expect(inflow.unit).toBe('m³/s');
+		expect(inflow.cells.target).toMatchObject({ value: '90', sourceType: 'input' });
+		expect(inflow.cells.prediction).toMatchObject({ value: '85,2' });
+		expect(inflow.cells.actual).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
+		expect(inflow.achievement?.prediction).toEqual({
+			value: '94,7',
+			status: 'not-achieved',
+			isAvailable: true
+		});
 	});
 
 	it('memasangkan persentase dan status dari server ke baris pasangannya', () => {
-		const [hydrology, production, cumulative] = buildMonthlyComparison(
+		const [hydrology, , production, cumulative] = buildMonthlyComparison(
 			monthlyRecord,
 			'Agustus'
 		).rows;
@@ -157,7 +176,7 @@ describe('telemetering presentation', () => {
 	});
 
 	it('mengisi kolom Realisasi dengan realisasi ÷ target beserta status server', () => {
-		const [, production, cumulative] = buildMonthlyComparison(monthlyRecord, 'Agustus').rows;
+		const [, , production, cumulative] = buildMonthlyComparison(monthlyRecord, 'Agustus').rows;
 
 		expect(production.achievement?.actual).toEqual({
 			value: '90,8',
@@ -173,7 +192,7 @@ describe('telemetering presentation', () => {
 	});
 
 	it('memakai status server, bukan menghitung ulang dari persentase yang dibulatkan', () => {
-		const [, production] = buildMonthlyComparison(
+		const [, , production] = buildMonthlyComparison(
 			{
 				...monthlyRecord,
 				monthlyAchievement: { percentage: 100, status: 'not-achieved' }
@@ -190,9 +209,9 @@ describe('telemetering presentation', () => {
 	it('menandai sel yang seharusnya ada tetapi belum terisi sebagai tidak tersedia', () => {
 		const { rows } = buildMonthlyComparison(undefined, 'Agustus');
 
-		expect(rows[1].cells.target).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
-		expect(rows[2].cells.actual).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
-		expect(rows[1].achievement?.prediction).toMatchObject({
+		expect(rows[2].cells.target).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
+		expect(rows[3].cells.actual).toMatchObject({ value: 'N/A', sourceType: 'unavailable' });
+		expect(rows[2].achievement?.prediction).toMatchObject({
 			value: 'N/A',
 			status: null,
 			isAvailable: false

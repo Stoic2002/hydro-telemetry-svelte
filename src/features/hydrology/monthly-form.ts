@@ -10,7 +10,11 @@ import type { UpsertMonthlyHydrologyInput } from './model';
  */
 export interface MonthlyHydrologyFormValues {
 	hydrologyPrediction: string;
+	hydrologyTarget: string;
 	hydrologyActual: string;
+	predictedInflow: number | null;
+	targetInflow: number | null;
+	actualInflow: number | null;
 	predictedProductionMwh: number | null;
 	targetProductionMwh: number | null;
 	actualProductionMwh: number | null;
@@ -61,7 +65,11 @@ export interface MonthlyHydrologyPayloadContext {
 	/** Kelas yang sah; bawaannya `MONTHLY_HYDROLOGY_CONDITIONS`. */
 	conditions?: readonly string[];
 	/** Kondisi tersimpan, untuk membedakan "kosongkan" dari "biarkan". */
-	saved?: { hydrologyPrediction: string | null; hydrologyActual: string | null };
+	saved?: {
+		hydrologyPrediction: string | null;
+		hydrologyTarget: string | null;
+		hydrologyActual: string | null;
+	};
 }
 
 /**
@@ -83,7 +91,11 @@ function conditionPayload(
 export function createEmptyMonthlyForm(): MonthlyHydrologyFormValues {
 	return {
 		hydrologyPrediction: '',
+		hydrologyTarget: '',
 		hydrologyActual: '',
+		predictedInflow: null,
+		targetInflow: null,
+		actualInflow: null,
 		predictedProductionMwh: null,
 		targetProductionMwh: null,
 		actualProductionMwh: null,
@@ -119,11 +131,19 @@ export function buildMonthlyHydrologyPayload(
 			context.saved?.hydrologyPrediction,
 			conditions
 		),
+		hydrologyTarget: conditionPayload(
+			values.hydrologyTarget,
+			context.saved?.hydrologyTarget,
+			conditions
+		),
 		hydrologyActual: conditionPayload(
 			values.hydrologyActual,
 			context.saved?.hydrologyActual,
 			conditions
 		),
+		predictedInflow: optionalNumber(values.predictedInflow),
+		targetInflow: optionalNumber(values.targetInflow),
+		actualInflow: optionalNumber(values.actualInflow),
 		predictedProductionMwh: optionalNumber(values.predictedProductionMwh),
 		targetProductionMwh: optionalNumber(values.targetProductionMwh),
 		actualProductionMwh: optionalNumber(values.actualProductionMwh),

@@ -8,6 +8,12 @@
  */
 export const ENERGY_UNIT = 'GWh';
 
+/**
+ * Satuan cadangan ketiga angka inflow bulanan (rata-rata debit masuk waduk
+ * bulan itu, Swagger 15 Des 2026). Server menyebutnya di `satuan` (`m3/s`).
+ */
+export const INFLOW_UNIT = 'm³/s';
+
 /** Teks tampilan dua kesimpulan pencapaian. */
 export interface AchievementStatusLabels {
 	achieved: string;
@@ -34,6 +40,12 @@ function cleanText(value: string | undefined): string | null {
 export function resolveEnergyUnit(units: Record<string, string> | string | undefined): string {
 	const unit = typeof units === 'string' ? units : units?.[ENERGY_UNIT_FIELD];
 	return cleanText(unit) ?? ENERGY_UNIT;
+}
+
+/** `satuan.target_inflow` dari server dengan pangkat yang layak tampil (`m3/s` → `m³/s`). */
+export function resolveInflowUnit(units: Record<string, string> | undefined): string {
+	const unit = cleanText(units?.target_inflow);
+	return unit ? unit.replace(/m3\b/, 'm³') : INFLOW_UNIT;
 }
 
 /**

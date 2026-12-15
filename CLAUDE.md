@@ -294,7 +294,12 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   maks. 366 hari) bila daftar trennya sudah diatur; selain itu cadangan
   `GET /dashboard/plta/{id}/timeseries.xlsx?start=&end=` (**deprecated**, 13
   kolom mockup PBS, maks. 62 hari inklusif). Rentang yang pasti ditolak tidak
-  dikirim — `features/reports/timeseries-range.ts`. Hanya periode bulanan dan hanya parameter time series:
+  dikirim — `features/reports/timeseries-range.ts`. **Sejak 15 Des 2026 Buat
+  Laporan memakai rentang tanggal bebas** (Dari/Sampai tanggal + pintasan Bulan
+  ini/Bulan lalu, bawaan awal bulan s.d. hari ini; dulu Bulan + Tahun): dikirim
+  `YYYY-MM-DDT00:00:00` s.d. `T23:59:59` tanpa zona (= WIB), `type` hanya label
+  riwayat (`parameterReportType`). Server tidak membatasi rentangnya; FE
+  membatasi 366 hari (`MAX_PARAMETER_REPORT_DAYS`). Hanya parameter time series:
   konstanta (`const_*`, kelompok `konstanta`) **tidak ditawarkan** di Buat
   Laporan karena tak berdimensi waktu (T15, 12 Nov 2026). Daftar laporan
   pakai paginasi + search, tanpa tombol "Perbarui"; polling berhenti sendiri
@@ -646,6 +651,23 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   Laporan › Laporan Hidrologi (`?tab=hidrologi&tahun=&bulan=&plta=`) untuk PLTA
   dan bulan yang dibuka (semua peran); sengaja tautan, bukan unduhan langsung
   (9 Nov 2026), supaya rentang dan cakupan masih bisa diubah.
+- **Inflow dan target kondisi di Hidrologi Bulanan (Swagger 15 Des 2026)**:
+  baris **Inflow** (m³/s, `prediksi_inflow`/`target_inflow`/`realisasi_inflow`,
+  rata-rata bulan itu, diisi manual) di antara Kondisi hidrologi dan Energi,
+  dengan prosentase + status server seperti energi. **Tanpa akumulasi dan
+  hanya per PLTA**: tidak ada di overview, selalu `null` di `/monthly/total`.
+  Kondisi hidrologi kini punya kolom **Target** (`target_hidrologi`, 5 kelas,
+  aturan kirim sama dengan prediksi/realisasi), jadi sel nama barisnya tidak
+  lagi digabung. Satuan dari `satuan.target_inflow` (`m3/s` → `m³/s`,
+  `resolveInflowUnit`).
+- **Daftar PLTA per status di Overview (15 Des 2026, permintaan Robi)**:
+  `plta_tercapai`/`plta_tidak_tercapai`/`plta_belum_dinilai` dan
+  `plta_realisasi_*` di tiap blok overview (`PLTAPencapaian`, panjang =
+  `jumlah_*`). Ditampilkan terbuka di bawah tabel ringkasan
+  (`FleetPlantStatus`), dari blok **akumulasi** seperti hitungan Status per
+  PLTA, jadi satu PLTA muncul sekali; di blok `bulanan` rentang satu PLTA bisa
+  muncul sekali per bulan (bulannya ditulis bila begitu). Nama = tautan ke
+  Hidrologi Bulanan PLTA itu pada bulan yang dinilai.
 - **Tombol "Input data" di Hidrologi Harian** mengikuti **hanya** field `input`
   (`{parameter, station}`) dari server — di tingkat metrik, atau per entri
   `stations` untuk metrik multi-stasiun (pintu spillway G1–G4 jadi pilihan

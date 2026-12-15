@@ -46,3 +46,42 @@ export function shiftIsoDate(value: string, days: number): string {
 	if (time === null) return value;
 	return new Date(time + days * DAY_MS).toISOString().slice(0, 10);
 }
+
+/**
+ * Batas FE laporan per parameter (`POST /reports`, `timeseries`). Server tidak
+ * membatasi rentangnya (Swagger 15 Des 2026), tetapi tiap bulan menjadi satu
+ * sheet per parameter; setahun = 12 sheet per parameter, sudah cukup besar.
+ */
+export const MAX_PARAMETER_REPORT_DAYS = 366;
+
+/**
+ * Batas periode laporan per parameter. Server membaca tanggalnya dalam WIB dan
+ * mengabaikan jamnya; tanpa zona = WIB, dan akhir hari terakhir dikirim
+ * `23:59:59` sesuai contoh Swagger (`period_end` harus setelah `period_start`,
+ * jadi laporan satu hari tetap sah).
+ */
+export function parameterReportPeriod(start: string, end: string) {
+	return { periodStart: `${start}T00:00:00`, periodEnd: `${end}T23:59:59` };
+}
+
+/**
+ * `type` hanya label riwayat (isi laporan ditentukan periodenya): satu hari =
+ * harian, 1 Jan–31 Des satu tahun = tahunan, selain itu bulanan.
+ */
+export function parameterReportType(start: string, end: string): 'daily' | 'monthly' | 'yearly' {
+	if (start === end) return 'daily';
+	if (start.slice(0, 4) === end.slice(0, 4) && start.endsWith('-01-01') && end.endsWith('-12-31')) {
+		return 'yearly';
+	}
+	return 'monthly';
+}
+
+/** Tanggal pertama dan terakhir bulan (`YYYY-MM-DD`), bulan 1–12. */
+export function monthDateRange(year: number, month: number): { start: string; end: string } {
+	const padded = String(month).padStart(2, '0');
+	const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+	return {
+		start: `${year}-${padded}-01`,
+		end: `${year}-${padded}-${String(lastDay).padStart(2, '0')}`
+	};
+}
