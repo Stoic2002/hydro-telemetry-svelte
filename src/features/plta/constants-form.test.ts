@@ -39,7 +39,8 @@ describe('isian awal dari konstanta server', () => {
 		const form = constantsFormFromPlant(KETENGER);
 		expect(form.tma_limpas).toBe(131);
 		expect(form.tma_tailrace).toBeNull();
-		expect(form.inflow_formula).toBe('delta_only');
+		// `inflow_formula` usang sejak 14 Des 2026: tidak lagi menjadi isian form.
+		expect(form).not.toHaveProperty('inflow_formula');
 		expect(form.inflow_projection_source).toBe('');
 		expect(form.swc_units.map((row) => [row.unit, row.value])).toEqual([
 			[2, 1.65],
@@ -50,7 +51,6 @@ describe('isian awal dari konstanta server', () => {
 	it('nilai yang bentuknya asing dibaca kosong, bukan menolak form', () => {
 		const form = constantsFormFromPlant({ swc: '4', inflow_formula: 'lain', swc_units: 'x' });
 		expect(form.swc).toBeNull();
-		expect(form.inflow_formula).toBe('');
 		expect(form.swc_units).toEqual([]);
 	});
 });
@@ -70,10 +70,13 @@ describe('kunci yang dikirim', () => {
 	});
 
 	it('pilihan kembali ke bawaan = null', () => {
-		expect(edit({ inflow_formula: '', inflow_projection_source: 'debit_sungai_hulu' })).toEqual({
+		expect(edit({ inflow_projection_source: 'debit_sungai_hulu' })).toEqual({
 			ok: true,
-			input: { inflow_formula: null, inflow_projection_source: 'debit_sungai_hulu' }
+			input: { inflow_projection_source: 'debit_sungai_hulu' }
 		});
+		expect(
+			edit({ inflow_projection_source: '' }, { ...KETENGER, inflow_projection_source: 'measured' })
+		).toEqual({ ok: true, input: { inflow_projection_source: null } });
 	});
 
 	it('daftar per unit dikirim UTUH dan terurut nomor unit', () => {

@@ -97,11 +97,15 @@ export const UNIT_LIST_FIELDS: Record<
 	}
 };
 
-export const INFLOW_FORMULA_OPTIONS: { value: InflowFormula | ''; label: string }[] = [
-	{ value: '', label: 'Bawaan (neraca air penuh)' },
-	{ value: 'water_balance_full', label: 'Neraca air penuh (6 jam)' },
-	{ value: 'delta_only', label: 'Hanya perubahan volume (ΔV ÷ 3.600)' }
-];
+/**
+ * `inflow_formula` usang sejak 14 Des 2026 (inflow semua PLTA = neraca air
+ * 1 jam; `delta_only` ditolak `422`), jadi tidak lagi diisi di form. Label ini
+ * hanya untuk membaca riwayat perubahan lama.
+ */
+const INFLOW_FORMULA_LABELS: Record<InflowFormula, string> = {
+	water_balance_full: 'Neraca air penuh',
+	delta_only: 'Hanya perubahan volume (usang)'
+};
 
 export const INFLOW_PROJECTION_OPTIONS: { value: InflowProjectionSource | ''; label: string }[] = [
 	{ value: '', label: 'Bawaan (inflow hasil hitungan)' },
@@ -118,7 +122,6 @@ export interface ConstantUnitRowValues {
 }
 
 export type PlantConstantsFormValues = Record<ConstantNumberKey, number | null | undefined> & {
-	inflow_formula: InflowFormula | '';
 	inflow_projection_source: InflowProjectionSource | '';
 	swc_units: ConstantUnitRowValues[];
 	dmn_units: ConstantUnitRowValues[];
@@ -165,7 +168,6 @@ export function constantsFormFromPlant(
 
 	return {
 		...numbers,
-		inflow_formula: choice(constants.inflow_formula, INFLOW_FORMULA_OPTIONS),
 		inflow_projection_source: choice(constants.inflow_projection_source, INFLOW_PROJECTION_OPTIONS),
 		swc_units: unitRowsFrom(constants.swc_units, 'swc'),
 		dmn_units: unitRowsFrom(constants.dmn_units, 'dmn_mw')
@@ -244,9 +246,6 @@ export function parsePlantConstantsForm(
 		else changes[key] = next;
 	}
 
-	if (values.inflow_formula !== initial.inflow_formula) {
-		changes.inflow_formula = values.inflow_formula || null;
-	}
 	if (values.inflow_projection_source !== initial.inflow_projection_source) {
 		changes.inflow_projection_source = values.inflow_projection_source || null;
 	}
@@ -276,11 +275,15 @@ export function hasConstantChanges(changes: PlantConstantChanges): boolean {
 	return Object.keys(changes).length > 0;
 }
 
-const CHOICE_LABELS: Record<string, string> = Object.fromEntries(
-	[...INFLOW_FORMULA_OPTIONS, ...INFLOW_PROJECTION_OPTIONS]
-		.filter((option) => option.value !== '')
-		.map((option) => [option.value, option.label])
-);
+const CHOICE_LABELS: Record<string, string> = {
+	...INFLOW_FORMULA_LABELS,
+	...Object.fromEntries(
+		INFLOW_PROJECTION_OPTIONS.filter((option) => option.value !== '').map((option) => [
+			option.value,
+			option.label
+		])
+	)
+};
 
 const KEY_LABELS: Record<string, string> = {
 	...Object.fromEntries(NUMBER_KEYS.map((key) => [key, CONSTANT_NUMBER_FIELDS[key].label])),

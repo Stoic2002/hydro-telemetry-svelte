@@ -279,3 +279,62 @@ export interface PlantTagListParams extends ListParams {
 	protocol?: PlantTagProtocol;
 	enabled?: boolean;
 }
+
+/**
+ * Skema debit unit turbin (Swagger 15 Des 2026): `debit_terukur` = debit dari
+ * meter realtime, SWC dihitung darinya; `swc_konstan` = SWC tetap, debit =
+ * beban × SWC ÷ 3,6.
+ */
+export type FlowScheme = 'debit_terukur' | 'swc_konstan';
+
+/** Protokol meter debit yang boleh dipakai `debit_terukur`. */
+export type FlowMeterProtocol = 'opcua' | 'modbus' | 'sql' | 'rest';
+
+export interface FlowSchemeUnit {
+	unit: number;
+	/** Station deret debit unit, `T<n>`. */
+	station: string;
+	/** `null` = unit belum punya sumber debit (tag tak ada/nonaktif, atau diisi operator). */
+	scheme: FlowScheme | null;
+	/** Meter yang sedang dibaca (`debit_terukur`). */
+	source: { protocol: string; address: string } | null;
+	/** SWC acuan [m³/kWh]: `swc_units[n]`, cadangan `swc` PLTA. */
+	referenceSwc: number | null;
+	referenceSwcOrigin: 'swc_units' | 'swc' | null;
+	/** `null` = tak ada tag beban per unit; `active: false` = debit/SWC unit tak terhitung. */
+	load: { station: string; active: boolean } | null;
+	/** Bacaan sah terakhir dalam 7 hari; `null` = meter mati / belum pernah terisi. */
+	lastFlow: { time: string; value: number } | null;
+	/**
+	 * Alamat meter yang disimpan saat unit dialihkan ke `swc_konstan`.
+	 * `active: true` = kembali ke `debit_terukur` tanpa alamat memakainya lagi.
+	 */
+	meterBackup: { protocol: string; address: string; active: boolean } | null;
+	note: string;
+}
+
+export interface PlantFlowSchemes {
+	pltaId: string;
+	units: FlowSchemeUnit[];
+	/** Hanya sesudah `PUT`, mis. tag beban unit tak aktif. */
+	warnings: string[];
+}
+
+/** Alamat meter untuk peralihan ke `debit_terukur` (aturan sama dengan `POST /tags`). */
+export interface FlowMeterSource {
+	protocol: FlowMeterProtocol;
+	address: string;
+	scale?: number;
+	offset?: number;
+	valuePath?: string | null;
+	timestampPath?: string | null;
+}
+
+export interface FlowSchemeChange {
+	scheme: FlowScheme;
+	/** Hanya untuk `debit_terukur`; boleh dihilangkan bila meter lama masih sah. */
+	source?: FlowMeterSource;
+}
+
+/** Nomor unit → skema tujuan. Parsial: unit yang tak disebut tidak berubah. */
+export type FlowSchemeChanges = Record<number, FlowSchemeChange>;

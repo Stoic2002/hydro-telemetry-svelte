@@ -6,11 +6,13 @@ export {
 	createCreateTagMutation,
 	createDeleteRiverBasinMutation,
 	createDeleteTagMutation,
+	createFlowSchemesQuery,
 	createPLTAListQuery,
 	createParameterCatalogQuery,
 	createPLTATagsQuery,
 	createPlantCatalogQuery,
 	createRiverBasinsQuery,
+	createUpdateFlowSchemesMutation,
 	createUpdatePlantConstantsMutation,
 	createUpdatePlantMutation,
 	createUpdateRiverBasinMutation,
@@ -24,6 +26,7 @@ export {
 export { HYDROLOGY_ZONES, HYDROLOGY_ZONE_PRESENTATION, getDamImagery } from './dam-imagery';
 export {
 	getConstantsSaveErrorMessage,
+	getFlowSchemeSaveErrorDetail,
 	getPLTAErrorMessage,
 	getPLTASaveErrorMessage,
 	getRiverBasinDeleteErrorMessage,
@@ -93,7 +96,6 @@ export type { TagFormField, TagFormValues } from './tag-form';
 export {
 	CONSTANT_GROUPS,
 	CONSTANT_NUMBER_FIELDS,
-	INFLOW_FORMULA_OPTIONS,
 	INFLOW_PROJECTION_OPTIONS,
 	UNIT_LIST_FIELDS,
 	constantChangeLines,
@@ -112,3 +114,25 @@ export type {
 	PlantConstantsFormValues
 } from './constants-form';
 export { formatTagFieldValue, tagChangeLines, type TagChangeLine } from './tag-history';
+export {
+	FLOW_METER_PROTOCOLS,
+	FLOW_SCHEME_HINT,
+	FLOW_SCHEME_LABEL,
+	flowSchemeDraftsFrom,
+	hasFlowSchemeChanges,
+	needsMeterSource,
+	parseFlowSchemeDrafts
+} from './flow-scheme-form';
+export type {
+	FlowMeterFormValues,
+	FlowSchemeDraft,
+	FlowSchemeDrafts,
+	FlowSchemeRowErrors
+} from './flow-scheme-form';
+export type {
+	FlowMeterProtocol,
+	FlowScheme,
+	FlowSchemeChanges,
+	FlowSchemeUnit,
+	PlantFlowSchemes
+} from './model';

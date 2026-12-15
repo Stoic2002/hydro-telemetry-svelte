@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/http';
+import { apiFlowSchemeErrorSchema } from './api/schemas';
 
 export function getPLTAErrorMessage(error: unknown): string {
 	if (!ApiError.isApiError(error)) {
@@ -126,4 +127,32 @@ export function getConstantsSaveErrorMessage(
 		}
 	}
 	return getPLTASaveErrorMessage(error);
+}
+
+/**
+ * Galat `PUT /plta/{id}/skema-debit`. `400` (`GalatSkemaDebit`) = tidak ada
+ * unit yang diubah; alasan per unit ditulis "Unit 3: …".
+ */
+export function getFlowSchemeSaveErrorDetail(error: unknown): {
+	message: string;
+	problems: string[];
+} {
+	if (ApiError.isApiError(error)) {
+		if (error.status === 403) {
+			return { message: 'Hanya admin yang dapat mengubah skema debit.', problems: [] };
+		}
+		const parsed = apiFlowSchemeErrorSchema.safeParse(error.details);
+		if (error.status === 400 && parsed.success) {
+			return {
+				message: `${parsed.data.pesan} Tidak ada unit yang diubah.`,
+				problems: [
+					...Object.entries(parsed.data.tidak_dapat).map(
+						([unit, reason]) => `Unit ${unit}: ${reason}`
+					),
+					...parsed.data.tidak_dikenal.map((unit) => `Unit ${unit}: tidak ada di PLTA ini`)
+				]
+			};
+		}
+	}
+	return { message: getPLTASaveErrorMessage(error), problems: [] };
 }

@@ -146,3 +146,41 @@ export const apiProtocolInfoListSchema = z.array(
 		placeholder_env: z.array(z.string())
 	})
 );
+
+/**
+ * `GET`/`PUT /plta/{plta_id}/skema-debit` (Swagger 15 Des 2026): skema debit
+ * per unit turbin, pengganti Mode isian. `skema: null` = unit belum punya
+ * sumber debit.
+ */
+const apiFlowSchemeSchema = z.enum(['debit_terukur', 'swc_konstan']);
+
+export const apiFlowSchemesSchema = z.object({
+	plta_id: z.string(),
+	unit: z.array(
+		z.object({
+			unit: z.number().int(),
+			station: z.string(),
+			skema: apiFlowSchemeSchema.nullable(),
+			sumber: z.object({ protocol: z.string(), address: z.string() }).nullable(),
+			swc_acuan: z.number().nullable(),
+			swc_asal: z.enum(['swc_units', 'swc']).nullable(),
+			beban: z.object({ station: z.string(), aktif: z.boolean() }).nullable(),
+			debit_terakhir: z.object({ time: z.string(), value: z.number() }).nullable(),
+			cadangan_meter: z
+				.object({ protocol: z.string(), address: z.string(), aktif: z.boolean() })
+				.nullable(),
+			keterangan: z.string()
+		})
+	),
+	/** Hanya pada respons `PUT`. */
+	peringatan: z.array(z.string()).optional().default([])
+});
+
+/** `400` `PUT …/skema-debit` (`GalatSkemaDebitDetail`): tidak ada yang diubah. */
+export const apiFlowSchemeErrorSchema = z.object({
+	pesan: z.string(),
+	tidak_dikenal: z.array(z.number().int()).optional().default([]),
+	tidak_dapat: z.record(z.string(), z.string()).optional().default({})
+});
+
+export type ApiFlowSchemes = z.infer<typeof apiFlowSchemesSchema>;

@@ -557,3 +557,77 @@ describe('ubah dan hapus tag (Swagger 10 Des 2026)', () => {
 		expect(protocol).toMatchObject({ key: 'modbus', active: false, addressExamples: ['100'] });
 	});
 });
+
+describe('skema debit unit (Swagger 15 Des 2026)', () => {
+	const SCHEMES = {
+		plta_id: PLTA_ID,
+		unit: [
+			{
+				unit: 3,
+				station: 'T3',
+				skema: 'swc_konstan',
+				sumber: null,
+				swc_acuan: 4.1,
+				swc_asal: 'swc_units',
+				beban: { station: 'PB03', aktif: true },
+				debit_terakhir: null,
+				cadangan_meter: { protocol: 'opcua', address: 'ns=2;s=PB03.FLOW', aktif: true },
+				keterangan: 'Debit = beban × SWC ÷ 3,6.'
+			}
+		]
+	};
+
+	it('memetakan skema per unit', async () => {
+		apiRequestMock.mockResolvedValue(SCHEMES);
+
+		const result = await httpPltaRepository.getFlowSchemes(PLTA_ID);
+
+		expect(apiRequestMock.mock.calls[0][0]).toBe(`/api/v1/plta/${PLTA_ID}/skema-debit`);
+		expect(result).toEqual({
+			pltaId: PLTA_ID,
+			units: [
+				{
+					unit: 3,
+					station: 'T3',
+					scheme: 'swc_konstan',
+					source: null,
+					referenceSwc: 4.1,
+					referenceSwcOrigin: 'swc_units',
+					load: { station: 'PB03', active: true },
+					lastFlow: null,
+					meterBackup: { protocol: 'opcua', address: 'ns=2;s=PB03.FLOW', active: true },
+					note: 'Debit = beban × SWC ÷ 3,6.'
+				}
+			],
+			warnings: []
+		});
+	});
+
+	it('PUT mengirim skema per nomor unit; sumber hanya untuk debit terukur, bidang REST hanya untuk rest', async () => {
+		apiRequestMock.mockResolvedValue({ ...SCHEMES, peringatan: ['Tag beban unit 2 nonaktif.'] });
+
+		const result = await httpPltaRepository.updateFlowSchemes(PLTA_ID, {
+			1: { scheme: 'swc_konstan' },
+			2: {
+				scheme: 'debit_terukur',
+				source: { protocol: 'opcua', address: 'ns=2;s=T2', scale: 1, offset: 0 }
+			},
+			3: { scheme: 'debit_terukur' }
+		});
+
+		const [endpoint, options] = apiRequestMock.mock.calls[0];
+		expect(endpoint).toBe(`/api/v1/plta/${PLTA_ID}/skema-debit`);
+		expect(options?.method).toBe('PUT');
+		expect(options?.json).toStrictEqual({
+			unit: {
+				1: { skema: 'swc_konstan' },
+				2: {
+					skema: 'debit_terukur',
+					sumber: { protocol: 'opcua', address: 'ns=2;s=T2', scale: 1, offset: 0 }
+				},
+				3: { skema: 'debit_terukur' }
+			}
+		});
+		expect(result.warnings).toEqual(['Tag beban unit 2 nonaktif.']);
+	});
+});

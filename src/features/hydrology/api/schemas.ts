@@ -38,8 +38,13 @@ const apiDashboardMetricSchema = z.object({
 	unit: nullableStringSchema,
 	label: z.string(),
 	time: nullableStringSchema,
-	/** `manual` (12 Des 2026) sudah dibatalkan backend per Swagger 15 Des 2026. */
-	source: z.enum(['measured', 'derived', 'plan', 'constant']),
+	/**
+	 * `manual` (12 Des 2026) sudah dibatalkan backend per Swagger 15 Des 2026.
+	 * Nilai yang belum dikenal tidak boleh menggagalkan seluruh panel (pesan
+	 * backend 15 Des 2026; `manual` dulu menolak seluruh panel harian): dibaca
+	 * sebagai Formulasi, penanda yang tidak mengklaim asal sensor maupun isian.
+	 */
+	source: z.enum(['measured', 'derived', 'plan', 'constant']).catch('derived'),
 	stations: z.array(apiDashboardStationMetricSchema).nullable().optional().default(null),
 	/**
 	 * Disembunyikan operator untuk PLTA ini. Server tetap mengirim metriknya

@@ -1,9 +1,12 @@
 import { ApiError, apiRequest, createApiResponseParser } from '../../../api/http';
 import type {
+	FlowMeterSource,
+	FlowSchemeChanges,
 	ListParams,
 	PaginatedResult,
 	Plant,
 	PlantChanges,
+	PlantFlowSchemes,
 	PlantTag,
 	RiverBasin,
 	RiverBasinChanges,
@@ -15,6 +18,7 @@ import type {
 } from '../model';
 import type { PLTARepository } from './plta-repository';
 import {
+	apiFlowSchemesSchema,
 	apiFormulaDictionarySchema,
 	apiFormulaTestSchema,
 	apiParameterCatalogSchema,
@@ -25,6 +29,7 @@ import {
 	paginatedPlantTagsSchema,
 	paginatedPlantsSchema,
 	paginatedRiverBasinsSchema,
+	type ApiFlowSchemes,
 	type ApiPlant,
 	type ApiPlantTag,
 	type ApiRiverBasin
@@ -475,5 +480,78 @@ export const httpPltaRepository: PLTARepository = {
 		});
 
 		return mapPlant(parseResponse(payload, apiPlantSchema, endpoint));
+	},
+
+	async getFlowSchemes(pltaId) {
+		const endpoint = flowSchemesEndpoint(pltaId);
+		const payload = await apiRequest<unknown>(endpoint, { method: 'GET', cache: 'no-store' });
+
+		return mapFlowSchemes(parseResponse(payload, apiFlowSchemesSchema, endpoint));
+	},
+
+	async updateFlowSchemes(pltaId, changes) {
+		const endpoint = flowSchemesEndpoint(pltaId);
+		const payload = await apiRequest<unknown>(endpoint, {
+			method: 'PUT',
+			json: { unit: flowSchemeChangesBody(changes) }
+		});
+
+		return mapFlowSchemes(parseResponse(payload, apiFlowSchemesSchema, endpoint));
 	}
 };
+
+function flowSchemesEndpoint(pltaId: string): string {
+	return `/api/v1/plta/${encodeURIComponent(pltaId)}/skema-debit`;
+}
+
+function mapFlowSchemes(payload: ApiFlowSchemes): PlantFlowSchemes {
+	return {
+		pltaId: payload.plta_id,
+		units: payload.unit.map((unit) => ({
+			unit: unit.unit,
+			station: unit.station,
+			scheme: unit.skema,
+			source: unit.sumber,
+			referenceSwc: unit.swc_acuan,
+			referenceSwcOrigin: unit.swc_asal,
+			load: unit.beban ? { station: unit.beban.station, active: unit.beban.aktif } : null,
+			lastFlow: unit.debit_terakhir,
+			meterBackup: unit.cadangan_meter
+				? {
+						protocol: unit.cadangan_meter.protocol,
+						address: unit.cadangan_meter.address,
+						active: unit.cadangan_meter.aktif
+					}
+				: null,
+			note: unit.keterangan
+		})),
+		warnings: payload.peringatan
+	};
+}
+
+/** Bidang REST hanya dikirim untuk `rest`: server menolaknya di protokol lain. */
+function meterSourceBody(source: FlowMeterSource): Record<string, unknown> {
+	return {
+		protocol: source.protocol,
+		address: source.address,
+		...(source.scale !== undefined ? { scale: source.scale } : {}),
+		...(source.offset !== undefined ? { offset: source.offset } : {}),
+		...(source.protocol === 'rest'
+			? { value_path: source.valuePath ?? null, timestamp_path: source.timestampPath ?? null }
+			: {})
+	};
+}
+
+function flowSchemeChangesBody(changes: FlowSchemeChanges): Record<string, unknown> {
+	return Object.fromEntries(
+		Object.entries(changes).map(([unit, change]) => [
+			unit,
+			{
+				skema: change.scheme,
+				...(change.scheme === 'debit_terukur' && change.source
+					? { sumber: meterSourceBody(change.source) }
+					: {})
+			}
+		])
+	);
+}

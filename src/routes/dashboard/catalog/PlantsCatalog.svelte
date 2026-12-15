@@ -1,6 +1,7 @@
 <script lang="ts">
 	import IconPencil from '~icons/ph/pencil-simple';
 	import IconSliders from '~icons/ph/sliders-horizontal';
+	import IconDrop from '~icons/ph/drop';
 	import IconPlus from '~icons/ph/plus';
 	import Button from '$components/controls/Button.svelte';
 	import { authStore, canManagePlants } from '$features/auth';
@@ -12,6 +13,7 @@
 	} from '$features/plta';
 	import PlantFormSheet from '$features/plta/components/PlantFormSheet.svelte';
 	import CatalogTable from './CatalogTable.svelte';
+	import FlowSchemeSheet from './FlowSchemeSheet.svelte';
 	import PlantConstantsSheet from './PlantConstantsSheet.svelte';
 	import { PAGE_LIMIT, RIVER_BASIN_LOOKUP_LIMIT, formatCoordinate } from './model';
 
@@ -32,6 +34,14 @@
 	function openConstants(plant: Plant) {
 		constantsPlant = plant;
 		isConstantsOpen = true;
+	}
+
+	let isFlowSchemeOpen = $state(false);
+	let flowSchemePlant = $state<Plant | null>(null);
+
+	function openFlowScheme(plant: Plant) {
+		flowSchemePlant = plant;
+		isFlowSchemeOpen = true;
 	}
 
 	let page = $state(1);
@@ -188,6 +198,15 @@
 								<IconSliders class="size-3.5" aria-hidden="true" />
 								Konstanta
 							</button>
+							<button
+								type="button"
+								onclick={() => openFlowScheme(plant)}
+								aria-label={`Skema debit PLTA ${plant.name}`}
+								class="btn btn-ghost btn-sm"
+							>
+								<IconDrop class="size-3.5" aria-hidden="true" />
+								Skema debit
+							</button>
 						{/if}
 					</div>
 				</td>
@@ -207,5 +226,10 @@
 		isOpen={isConstantsOpen}
 		plant={constantsPlant}
 		onClose={() => (isConstantsOpen = false)}
+	/>
+	<FlowSchemeSheet
+		isOpen={isFlowSchemeOpen}
+		plant={flowSchemePlant}
+		onClose={() => (isFlowSchemeOpen = false)}
 	/>
 {/if}

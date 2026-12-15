@@ -1,4 +1,5 @@
 import type {
+	FlowSchemeChanges,
 	FormulaDictionary,
 	FormulaTestResult,
 	ListParams,
@@ -7,6 +8,7 @@ import type {
 	Plant,
 	PlantChanges,
 	PlantConstantChanges,
+	PlantFlowSchemes,
 	PlantInput,
 	PlantTag,
 	PlantTagListParams,
@@ -51,6 +53,13 @@ export interface PLTARepository {
 	 * bila kunci atau nilainya tidak sah.
 	 */
 	updatePlantConstants(pltaId: string, changes: PlantConstantChanges): Promise<Plant>;
+	/** Skema debit tiap unit turbin; semua peran. */
+	getFlowSchemes(pltaId: string): Promise<PlantFlowSchemes>;
+	/**
+	 * Khusus admin, parsial. Satu unit ditolak = tidak ada yang berubah (`400`,
+	 * `GalatSkemaDebit`). Berlaku mulai siklus jam berikutnya.
+	 */
+	updateFlowSchemes(pltaId: string, changes: FlowSchemeChanges): Promise<PlantFlowSchemes>;
 	/**
 	 * Khusus admin. `409` bila (PLTA, parameter, station) sudah terdaftar,
 	 * `400` bila konfigurasinya tak sah (`detail.masalah[]`).

@@ -675,6 +675,22 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   Input/Konstanta (input), baris manual tak ditimpa realtime) atas permintaan
   tim. Fitur itu hidup 13–14 Des 2026 (commit `b8bd38a`, `8cbcfc4`); bila
   kembali, mulai dari sana.
+  **Penggantinya: Skema debit per unit (15 Des 2026, Robi: "disesuaikan
+  ulang", bukan dibuang)** — tombol **Skema debit** per baris PLTA di Katalog
+  (khusus admin, `FlowSchemeSheet`, `GET/PUT /plta/{id}/skema-debit`), di
+  sebelah Konstanta karena `swc_konstan` butuh SWC acuan. Per unit
+  `debit_terukur` ↔ `swc_konstan`; logika murni `flow-scheme-form.ts`: hanya
+  unit yang berubah dikirim, alamat meter (`sumber`) wajib hanya bila
+  `cadangan_meter.aktif` bukan `true`, dan cadangan aktif yang tak disentuh
+  dikirim tanpa `sumber`. `400 GalatSkemaDebit` = tidak ada yang berubah,
+  alasan per unit. `peringatan` di respons membuat sheet tetap terbuka.
+  Berlaku jam berikutnya. `keterangan` server hanya tampil untuk unit
+  `skema: null`.
+  **Dokumen integrasi BE 15 Des 2026** juga meminta: `source` yang belum
+  dikenal tidak boleh menjadi galat (Zod `.catch('derived')`), dan isian
+  **Cara hitung inflow** (`inflow_formula`) dibuang dari sheet Konstanta —
+  usang sejak 14 Des 2026 (inflow semua PLTA neraca air 1 jam, `delta_only`
+  ditolak `422`); labelnya tetap untuk membaca riwayat lama.
 - **Prediksi usang (13 Des 2026)**: Forecasting memberi badge **Usang** dan
   catatan bila `generated_at` lebih tua dari 26 jam (`isForecastStale`; run
   harian 00.30 WIB + tenggang). Server menyajikan run sah terakhir, jadi run

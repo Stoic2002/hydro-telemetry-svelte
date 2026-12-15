@@ -6,6 +6,7 @@ import {
 	type QueryClient
 } from '@tanstack/svelte-query';
 import type {
+	FlowSchemeChanges,
 	ListParams,
 	Plant,
 	PlantChanges,
@@ -92,7 +93,8 @@ export const pltaQueryKeys = {
 	details: () => [...pltaQueryKeys.all, 'detail'] as const,
 	detail: (pltaId: string) => [...pltaQueryKeys.details(), pltaId] as const,
 	tags: (pltaId: string, params: PlantTagListParams) =>
-		[...pltaQueryKeys.detail(pltaId), 'tags', params] as const
+		[...pltaQueryKeys.detail(pltaId), 'tags', params] as const,
+	flowSchemes: (pltaId: string) => [...pltaQueryKeys.detail(pltaId), 'flow-schemes'] as const
 };
 
 export function createRiverBasinsQuery(params: () => ListParams) {
@@ -281,6 +283,40 @@ export function createUpdatePlantConstantsMutation() {
 		onSuccess: async () => {
 			await Promise.all([
 				queryClient.invalidateQueries({ queryKey: pltaQueryKeys.all }),
+				queryClient.invalidateQueries({ queryKey: hydrologyQueryKeys.all }),
+				invalidateUploadAudit(queryClient)
+			]);
+		}
+	}));
+}
+
+/** Skema debit tiap unit; dimuat hanya saat sheet-nya terbuka. */
+export function createFlowSchemesQuery(pltaId: () => string) {
+	return createQuery(() => {
+		const id = pltaId();
+		return {
+			queryKey: pltaQueryKeys.flowSchemes(id),
+			queryFn: () => pltaRepository.getFlowSchemes(id),
+			enabled: Boolean(id)
+		};
+	});
+}
+
+/**
+ * Peralihan skema membuat atau mengaktifkan tag debit unit, mengubah cara hitung
+ * debit, SWC, total debit, dan inflow (panel harian), dan tercatat di audit
+ * `jenis=tag`. Semuanya disegarkan; skema hasil `PUT` langsung dipasang.
+ */
+export function createUpdateFlowSchemesMutation() {
+	const queryClient = useQueryClient();
+
+	return createMutation(() => ({
+		mutationFn: ({ pltaId, changes }: { pltaId: string; changes: FlowSchemeChanges }) =>
+			pltaRepository.updateFlowSchemes(pltaId, changes),
+		onSuccess: async (schemes) => {
+			queryClient.setQueryData(pltaQueryKeys.flowSchemes(schemes.pltaId), schemes);
+			await Promise.all([
+				queryClient.invalidateQueries({ queryKey: pltaQueryKeys.detail(schemes.pltaId) }),
 				queryClient.invalidateQueries({ queryKey: hydrologyQueryKeys.all }),
 				invalidateUploadAudit(queryClient)
 			]);

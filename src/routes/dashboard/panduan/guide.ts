@@ -598,7 +598,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				access: 'userManagement',
 				steps: [
 					'Di tab **PLTA**, tekan **Konstanta** pada baris PLTA yang dimaksud.',
-					'Ubah **Batas TMA**, **Unit pembangkit**, **SWC per unit**, **DMN per unit**, atau pilihan **Inflow**. Tekan **Tambah unit** untuk menambah baris per unit.',
+					'Ubah **Batas TMA**, **Unit pembangkit**, **SWC per unit**, **DMN per unit**, atau **Inflow untuk estimasi waktu limpas**. Tekan **Tambah unit** untuk menambah baris per unit.',
 					'Tekan **Simpan**.'
 				],
 				notes: [
@@ -606,6 +606,22 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'Unit yang tidak tercantum di **SWC per unit** memakai **SWC acuan PLTA**. Bila **DMN per unit** diisi, isian itu menggantikan **Jumlah unit** × **Kapasitas per unit**.',
 					'Konstanta yang diisi lewat **Input data** di Hidrologi Harian menimpa nilai di sini pada panel; bidangnya diberi keterangan **Berlaku** dengan nilai yang sedang dipakai. Menyimpan konstanta yang sama dari sini juga langsung menjadi nilai yang berlaku.',
 					'Setiap perubahan tercatat di **Riwayat perubahan** di dasar panel, beserta nilai sebelum dan sesudahnya.'
+				]
+			},
+			{
+				title: 'Mengatur skema debit unit',
+				access: 'userManagement',
+				steps: [
+					'Di tab **PLTA**, tekan **Skema debit** pada baris PLTA yang dimaksud.',
+					'Untuk tiap unit turbin, pilih **Debit terukur** (debit dari meter realtime) atau **SWC konstan** (debit = beban × SWC acuan ÷ 3,6).',
+					'Bila beralih ke **Debit terukur** dan alamat meternya belum pernah aktif, isi **Protokol** dan alamat meternya.',
+					'Tekan **Simpan**.'
+				],
+				notes: [
+					'Pakai **SWC konstan** untuk unit yang meternya mati atau selalu 0 — **Debit terakhir** yang kosong selama 7 hari menandai meter seperti itu.',
+					'**SWC konstan** butuh **SWC acuan**: isi **SWC per unit** atau **SWC acuan PLTA** lewat tombol **Konstanta** lebih dulu.',
+					'Perubahan berlaku mulai jam berikutnya; simpan paling lambat 5 menit sebelum pergantian jam. Riwayat yang sudah tercatat tidak dihitung ulang.',
+					'Bila satu unit ditolak, tidak ada unit yang diubah; alasannya tertulis per unit.'
 				]
 			},
 			{

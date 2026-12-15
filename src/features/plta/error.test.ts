@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { ApiError } from '../../api/http';
-import { getRiverBasinDeleteErrorMessage, getTagSaveErrorDetail } from './error';
+import {
+	getFlowSchemeSaveErrorDetail,
+	getRiverBasinDeleteErrorMessage,
+	getTagSaveErrorDetail
+} from './error';
 
 function apiError(status: number, details: unknown, message = 'Bad Request') {
 	return new ApiError(message, { status, statusText: message, details, url: '/api/v1/tags' });
@@ -42,6 +46,34 @@ describe('galat hapus Wilayah Sungai', () => {
 	it('404: sudah terhapus', () => {
 		expect(getRiverBasinDeleteErrorMessage(apiError(404, null, 'Not Found'))).toContain(
 			'sudah terhapus'
+		);
+	});
+});
+
+describe('galat skema debit', () => {
+	it('400: alasan per unit, tidak ada yang diubah', () => {
+		const detail = getFlowSchemeSaveErrorDetail(
+			apiError(
+				400,
+				{
+					pesan: 'Skema tidak dapat dialihkan.',
+					tidak_dikenal: [9],
+					tidak_dapat: { 2: 'Belum ada SWC acuan.' }
+				},
+				'Bad Request'
+			)
+		);
+
+		expect(detail.message).toBe('Skema tidak dapat dialihkan. Tidak ada unit yang diubah.');
+		expect(detail.problems).toEqual([
+			'Unit 2: Belum ada SWC acuan.',
+			'Unit 9: tidak ada di PLTA ini'
+		]);
+	});
+
+	it('403: hanya admin', () => {
+		expect(getFlowSchemeSaveErrorDetail(apiError(403, null, 'Forbidden')).message).toContain(
+			'admin'
 		);
 	});
 });

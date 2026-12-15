@@ -9,7 +9,6 @@
 	import {
 		CONSTANT_GROUPS,
 		CONSTANT_NUMBER_FIELDS,
-		INFLOW_FORMULA_OPTIONS,
 		INFLOW_PROJECTION_OPTIONS,
 		UNIT_LIST_FIELDS,
 		constantLabel,
@@ -214,13 +213,6 @@
 
 			<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
 				<h3 class="field-label">Inflow</h3>
-				<Select
-					label="Cara hitung inflow"
-					bind:value={values.inflow_formula}
-					options={INFLOW_FORMULA_OPTIONS}
-					disabled={isPending}
-					hint="Tidak berpengaruh selama PLTA punya sensor inflow aktif."
-				/>
 				<Select
 					label="Inflow untuk estimasi waktu limpas"
 					bind:value={values.inflow_projection_source}
