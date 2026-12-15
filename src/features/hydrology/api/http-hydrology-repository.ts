@@ -172,26 +172,14 @@ function mapVisibility(visibility: ApiDailyVisibility): DailyVisibility {
 		// Urutan larik = urutan efektif per panel (dijamin server); `urutan`
 		// sendiri tidak dibawa supaya tidak ada dua sumber urutan.
 		metrics: visibility.metrik.map(
-			({
-				key,
-				panel,
-				label,
-				hidden,
-				urutan_diatur,
-				label_bawaan,
-				label_diatur,
-				mode_isian,
-				mode_isian_keterangan
-			}) => ({
+			({ key, panel, label, hidden, urutan_diatur, label_bawaan, label_diatur }) => ({
 				key,
 				panel,
 				label,
 				hidden,
 				isCustomOrder: urutan_diatur,
 				defaultLabel: label_bawaan ?? label,
-				isLabelCustom: label_diatur,
-				entryMode: mode_isian,
-				entryModeNote: mode_isian_keterangan
+				isLabelCustom: label_diatur
 			})
 		)
 	};
@@ -375,13 +363,6 @@ export const httpHydrologyRepository: HydrologyRepository = {
 	async setDailyLabels(pltaId, labels) {
 		const endpoint = `/api/v1/dashboard/plta/${encodeURIComponent(pltaId)}/daily/labels`;
 		const payload = await apiRequest<unknown>(endpoint, { method: 'PUT', json: { label: labels } });
-
-		return mapVisibility(parseResponse(payload, apiDailyVisibilitySchema, endpoint));
-	},
-
-	async setDailyEntryModes(pltaId, modes) {
-		const endpoint = `/api/v1/dashboard/plta/${encodeURIComponent(pltaId)}/daily/mode-isian`;
-		const payload = await apiRequest<unknown>(endpoint, { method: 'PUT', json: { mode: modes } });
 
 		return mapVisibility(parseResponse(payload, apiDailyVisibilitySchema, endpoint));
 	},

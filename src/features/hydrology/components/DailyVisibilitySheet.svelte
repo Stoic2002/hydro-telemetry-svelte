@@ -12,21 +12,19 @@
 	import { notificationStore } from '$shared/lib/notification.svelte';
 	import {
 		createDailyVisibilityQuery,
-		createSetDailyEntryModesMutation,
 		createSetDailyLabelsMutation,
 		createSetDailyVisibilityMutation
 	} from '../api/queries';
 	import { LABEL_MAX_LENGTH, isCustomLabelValue, labelChanges } from '../labels';
 	import {
 		DAILY_PANEL_LABEL,
-		entryModeChanges,
 		panelOrderChanges,
 		resolvePanelOrder,
 		visibilityChanges,
 		type PanelOrderDraft
 	} from '../daily-visibility';
-	import type { DailyEntryMode, DailyReportPanel } from '../model';
-	import { getEntryModeErrorDetail, getHydrologyErrorMessage, getLabelErrorDetail } from '../error';
+	import type { DailyReportPanel } from '../model';
+	import { getHydrologyErrorMessage, getLabelErrorDetail } from '../error';
 
 	interface Props {
 		isOpen: boolean;
@@ -40,23 +38,10 @@
 		 * hanya dirender untuk admin.
 		 */
 		canRename?: boolean;
-		/**
-		 * Admin juga bisa mengalihkan baris hitungan/konstanta menjadi diisi
-		 * operator (`PUT …/daily/mode-isian`, 12 Des 2026).
-		 */
-		canSetEntryMode?: boolean;
 		onClose: () => void;
 	}
 
-	let {
-		isOpen,
-		pltaId,
-		plantName,
-		panel,
-		canRename = false,
-		canSetEntryMode = false,
-		onClose
-	}: Props = $props();
+	let { isOpen, pltaId, plantName, panel, canRename = false, onClose }: Props = $props();
 
 	/**
 	 * Tata letak SATU panel harian untuk satu PLTA: metrik mana yang ditampilkan
@@ -73,7 +58,6 @@
 	);
 	const saveMutation = createSetDailyVisibilityMutation();
 	const labelsMutation = createSetDailyLabelsMutation();
-	const entryModesMutation = createSetDailyEntryModesMutation();
 
 	const metrics = $derived(
 		(visibilityQuery.data?.metrics ?? []).filter((metric) => metric.panel === panel)
@@ -98,8 +82,6 @@
 		orderDraft = {};
 		labelDraft = {};
 		labelProblems = null;
-		modeDraft = {};
-		modeProblems = null;
 	});
 
 	function isHiddenInDraft(key: string, saved: boolean): boolean {
@@ -109,19 +91,6 @@
 	/** Hanya isian nama yang disentuh admin (lihat `labelChanges`). */
 	let labelDraft = $state<Record<string, string>>({});
 	let labelProblems = $state<{ message: string; problems: string[] } | null>(null);
-
-	/** Hanya sakelar mode yang disentuh admin. */
-	let modeDraft = $state<Record<string, DailyEntryMode>>({});
-	let modeProblems = $state<{ message: string; problems: string[] } | null>(null);
-	/** Baris yang dapat dialihkan; `null` = diukur sensor atau di luar fitur ini. */
-	const switchableMetrics = $derived(
-		canSetEntryMode ? metrics.filter((metric) => metric.entryMode !== null) : []
-	);
-	const modeChanges = $derived(entryModeChanges(switchableMetrics, modeDraft));
-
-	function entryModeInDraft(key: string, saved: DailyEntryMode | null): DailyEntryMode | null {
-		return modeDraft[key] ?? saved;
-	}
 
 	const hiddenChanges = $derived(visibilityChanges(metrics, draft));
 	const orderChanges = $derived(panelOrderChanges(metrics, orderDraft));
@@ -141,9 +110,7 @@
 	const layoutChangeCount = $derived(
 		Object.keys(hiddenChanges).length + Object.keys(orderChanges).length
 	);
-	const changeCount = $derived(
-		layoutChangeCount + Object.keys(nameChanges).length + Object.keys(modeChanges).length
-	);
+	const changeCount = $derived(layoutChangeCount + Object.keys(nameChanges).length);
 
 	/** Kotak nama selalu berisi nama yang berlaku, bawaan pun. */
 	function labelInputValue(key: string, label: string, defaultLabel: string, isCustom: boolean) {
@@ -152,9 +119,7 @@
 	const hiddenInDraft = $derived(
 		metrics.filter((metric) => isHiddenInDraft(metric.key, metric.hidden)).length
 	);
-	const isPending = $derived(
-		saveMutation.isPending || labelsMutation.isPending || entryModesMutation.isPending
-	);
+	const isPending = $derived(saveMutation.isPending || labelsMutation.isPending);
 
 	function setHidden(key: string, hidden: boolean) {
 		draft = { ...draft, [key]: hidden };
@@ -197,7 +162,6 @@
 		event.preventDefault();
 		if (changeCount === 0) return;
 		labelProblems = null;
-		modeProblems = null;
 
 		// Dua permintaan terpisah (tata letak dan nama punya endpoint dan hak
 		// akses sendiri). Tata letak lebih dulu; bila nama ditolak, tata letak
@@ -219,23 +183,9 @@
 		try {
 			if (Object.keys(nameChanges).length > 0) {
 				await labelsMutation.mutateAsync({ pltaId, labels: nameChanges });
-				labelDraft = {};
 			}
 		} catch (error) {
 			labelProblems = getLabelErrorDetail(error);
-			return;
-		}
-
-		// Mode isian terakhir: dampaknya paling besar (server berhenti/kembali
-		// menghitung), dan satu kunci ditolak = tidak ada mode yang berubah.
-		try {
-			if (Object.keys(modeChanges).length > 0) {
-				await entryModesMutation.mutateAsync({ pltaId, modes: modeChanges });
-				modeDraft = {};
-			}
-		} catch (error) {
-			const labels = new Map(metrics.map((metric) => [metric.key, metric.label]));
-			modeProblems = getEntryModeErrorDetail(error, (key) => labels.get(key) ?? key);
 			return;
 		}
 
@@ -286,16 +236,6 @@
 						</ul>
 					{/if}
 					Nama belum tersimpan; perubahan tampil/urutan sudah tersimpan.
-				</Banner>
-			{/if}
-			{#if modeProblems}
-				<Banner tone="danger" title={modeProblems.message}>
-					{#if modeProblems.problems.length > 0}
-						<ul class="list-disc pl-4">
-							{#each modeProblems.problems as problem (problem)}<li>{problem}</li>{/each}
-						</ul>
-					{/if}
-					Mode isian belum berubah; perubahan lain sudah tersimpan.
 				</Banner>
 			{/if}
 			<div class="flex flex-col gap-2">
@@ -407,47 +347,6 @@
 					{/snippet}
 				</SortableList>
 			</div>
-
-			{#if switchableMetrics.length > 0}
-				<section class="flex flex-col gap-2" aria-labelledby="daily-entry-mode-title">
-					<div class="flex items-center gap-1.5">
-						<h3 id="daily-entry-mode-title" class="text-xs font-semibold text-text-strong">
-							Mode isian
-						</h3>
-						<InfoTip
-							label="Keterangan mode isian"
-							text="Diisi operator: server berhenti menghitung baris ini mulai siklus jam berikutnya, dan operator mengisinya lewat Input data. Isian realisasi (inflow, debit, head) berlaku 3 jam; konstanta dan SWC berlaku sampai diubah. Otomatis: kembali dihitung server atau memakai nilai dasar."
-						/>
-					</div>
-					<ul class="flex flex-col divide-y divide-border-subtle">
-						{#each switchableMetrics as metric (metric.key)}
-							{@const mode = entryModeInDraft(metric.key, metric.entryMode)}
-							<li class="flex flex-col gap-1 py-2">
-								<StatusToggle
-									label={metric.label}
-									activeLabel="Diisi operator"
-									inactiveLabel="Otomatis"
-									align="stretch"
-									isActive={mode === 'manual'}
-									disabled={isPending}
-									onChange={(manual) =>
-										(modeDraft = { ...modeDraft, [metric.key]: manual ? 'manual' : 'otomatis' })}
-								/>
-								<!-- `mode_isian_keterangan` server sengaja tidak dirender: isinya catatan
-								     teknis ("… (POST /telemetry/upload); berlaku sampai diubah"), bukan untuk
-								     operator (permintaan tim 13 Des 2026). -->
-								{#if mode !== metric.entryMode}
-									<p class="text-xs text-text-muted">
-										{mode === 'manual'
-											? 'Setelah disimpan, baris ini mendapat tombol Input data; server berhenti menghitungnya mulai siklus jam berikutnya.'
-											: 'Setelah disimpan, server kembali menghitung baris ini mulai siklus jam berikutnya.'}
-									</p>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
 		</form>
 	{/if}
 

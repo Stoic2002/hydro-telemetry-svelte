@@ -74,13 +74,6 @@
 	let dailyUploadTarget = $state<DailyTelemetryUploadTarget | null>(null);
 	/** Panel yang tata letaknya sedang diatur; `null` = sheet tertutup. */
 	let layoutPanel = $state<DailyReportPanel | null>(null);
-	/**
-	 * Bagian **Mode isian** di sheet panel disembunyikan dulu (permintaan tim
-	 * 14 Des 2026, ada kesalahpahaman soal fiturnya). Kodenya tetap; ubah ke
-	 * `true` untuk menampilkannya lagi. Metrik yang sudah `manual` di server
-	 * tetap manual — menyembunyikan sakelarnya tidak mengembalikannya.
-	 */
-	const ENTRY_MODE_ENABLED = false;
 
 	// Satu sheet per panel, dibuka dari ikon di sebelah judul kartunya: operator
 	// mengatur panel yang sedang dilihatnya, bukan mencari di daftar 69 metrik.
@@ -603,7 +596,6 @@
 		panel={layoutPanel}
 		plantName={displayName}
 		canRename={canConfigureDisplay(authStore.user)}
-		canSetEntryMode={ENTRY_MODE_ENABLED && canConfigureDisplay(authStore.user)}
 		onClose={() => (layoutPanel = null)}
 	/>
 {/if}

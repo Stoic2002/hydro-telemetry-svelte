@@ -2,7 +2,6 @@ import { createMutation, createQuery, useQueryClient } from '@tanstack/svelte-qu
 import { invalidateUploadAudit } from '../../audit/api/queries';
 import type {
 	DailyEmptyCellMode,
-	DailyEntryMode,
 	DailyLayoutChanges,
 	DailyTemplateRows,
 	LabelChanges,
@@ -367,29 +366,6 @@ export function createSetDailyVisibilityMutation() {
 			await queryClient.invalidateQueries({
 				queryKey: hydrologyQueryKeys.dashboardRoot(visibility.pltaId)
 			});
-		}
-	}));
-}
-
-/**
- * Mode isian berlaku per PLTA. Panel harian diambil ulang (baris `manual`
- * kini membawa `input`), begitu juga riwayat konfigurasi tag — peralihan
- * mengaktifkan/menonaktifkan tag isian dan tercatat di audit `jenis=tag`.
- */
-export function createSetDailyEntryModesMutation() {
-	const queryClient = useQueryClient();
-
-	return createMutation(() => ({
-		mutationFn: ({ pltaId, modes }: { pltaId: string; modes: Record<string, DailyEntryMode> }) =>
-			hydrologyRepository.setDailyEntryModes(pltaId, modes),
-		onSuccess: async (visibility) => {
-			await Promise.all([
-				queryClient.invalidateQueries({
-					queryKey: hydrologyQueryKeys.dashboardRoot(visibility.pltaId)
-				}),
-				queryClient.invalidateQueries({ queryKey: ['plta', 'detail', visibility.pltaId] }),
-				invalidateUploadAudit(queryClient)
-			]);
 		}
 	}));
 }

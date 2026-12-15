@@ -356,46 +356,6 @@ describe('klasifikasi sumber panel harian (empat penanda)', () => {
 		expect(row.sourceType).toBe('api');
 	});
 
-	it('manual: isian konstanta = Konstanta (input), isian lain = Input', () => {
-		const [constantRow, plainRow, withoutInput] = dashboardMetricRows(
-			{
-				batas_tma_mol: {
-					...measuredMetric,
-					source: 'manual',
-					input: { parameter: 'const_tma_mol', station: '' }
-				},
-				debit_irigasi: {
-					...measuredMetric,
-					source: 'manual',
-					input: { parameter: 'irrigation_outflow', station: 'kanan' }
-				},
-				debit_hjv: { ...measuredMetric, source: 'manual', input: null }
-			},
-			false
-		);
-
-		expect(constantRow).toMatchObject({
-			sourceType: 'constant-input',
-			source: 'Konstanta (input)'
-		});
-		expect(plainRow).toMatchObject({ sourceType: 'input', source: 'Input' });
-		expect(withoutInput).toMatchObject({ sourceType: 'input', source: 'Input' });
-	});
-
-	it('isian manual tidak ditimpa nilai realtime dan tanpa badge umur', () => {
-		const [row] = dashboardMetricRows(
-			{ debit_turbin_total: { ...measuredMetric, source: 'manual', value: 42 } },
-			false,
-			{},
-			{ debit_turbin_total: { value: 40, source: 'Realtime', time: '2026-01-01T00:00:00Z' } },
-			undefined,
-			Date.parse('2026-12-13T05:00:00Z')
-		);
-
-		expect(row).toMatchObject({ sourceType: 'input', value: '42' });
-		expect(row.freshness).toBeUndefined();
-	});
-
 	it('panel kosong tidak menghasilkan baris N/A tanpa nama', () => {
 		expect(dashboardMetricRows({}, false)).toEqual([]);
 		expect(dashboardMetricRows(undefined, true)).toHaveLength(1);

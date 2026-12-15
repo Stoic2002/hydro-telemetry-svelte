@@ -948,9 +948,7 @@ describe('visibilitas metrik harian', () => {
 				isCustomOrder: false,
 				// Server lama tanpa `label_bawaan`: nama bawaan = nama yang berlaku.
 				defaultLabel: 'TMA Waduk',
-				isLabelCustom: false,
-				entryMode: null,
-				entryModeNote: null
+				isLabelCustom: false
 			},
 			{
 				key: 'ph_hulu',
@@ -959,38 +957,9 @@ describe('visibilitas metrik harian', () => {
 				hidden: true,
 				isCustomOrder: true,
 				defaultLabel: 'pH Hulu',
-				isLabelCustom: false,
-				entryMode: null,
-				entryModeNote: null
+				isLabelCustom: false
 			}
 		]);
-	});
-
-	it('membaca mode isian dan mengirim perubahannya ke `mode-isian`', async () => {
-		apiRequestMock.mockResolvedValue({
-			...VISIBILITY,
-			metrik: [
-				{
-					...VISIBILITY.metrik[0],
-					key: 'inflow',
-					mode_isian: 'manual',
-					mode_isian_keterangan: 'Diisi operator lewat inflow.'
-				}
-			]
-		});
-
-		const visibility = await httpHydrologyRepository.setDailyEntryModes(PLTA_ID, {
-			inflow: 'manual'
-		});
-
-		const [endpoint, options] = apiRequestMock.mock.calls[0];
-		expect(endpoint).toBe(`/api/v1/dashboard/plta/${PLTA_ID}/daily/mode-isian`);
-		expect(options?.method).toBe('PUT');
-		expect(options?.json).toEqual({ mode: { inflow: 'manual' } });
-		expect(visibility.metrics[0]).toMatchObject({
-			entryMode: 'manual',
-			entryModeNote: 'Diisi operator lewat inflow.'
-		});
 	});
 
 	it('mengirim ganti nama metrik dalam kunci `label`', async () => {

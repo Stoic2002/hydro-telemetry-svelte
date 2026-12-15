@@ -1,7 +1,6 @@
 import type {
 	DailyExcelUploadOptions,
 	DailyTemplateOptions,
-	DailyEntryMode,
 	DailyLayoutChanges,
 	DailyVisibility,
 	LabelChanges,
@@ -49,11 +48,6 @@ export interface HydrologyRepository {
 	setDailyVisibility(pltaId: string, changes: DailyLayoutChanges): Promise<DailyVisibility>;
 	/** Nama metrik panel harian satu PLTA — khusus admin. */
 	setDailyLabels(pltaId: string, labels: LabelChanges): Promise<DailyVisibility>;
-	/** Mode isian per kunci, parsial (khusus admin). */
-	setDailyEntryModes(
-		pltaId: string,
-		modes: Record<string, DailyEntryMode>
-	): Promise<DailyVisibility>;
 	getMonthlyFieldLabels(options?: HydrologyRequestOptions): Promise<MonthlyFieldLabels>;
 	/**
 	 * Kelas kondisi hidrologi yang diterima isian bulanan (Kering … Basah).

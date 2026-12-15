@@ -2,7 +2,7 @@ import type { AchievementStatusLabels } from './energy-unit';
 
 export type NullableMetric = number | null;
 
-export type DashboardMetricSource = 'measured' | 'derived' | 'plan' | 'constant' | 'manual';
+export type DashboardMetricSource = 'measured' | 'derived' | 'plan' | 'constant';
 
 /** Tujuan isian manual sebuah metrik. `null` bila baris itu tidak bisa diisi. */
 export interface DashboardMetricInput {
@@ -300,20 +300,7 @@ export interface DailyMetricVisibility {
 	defaultLabel: string;
 	/** `true` = nama khusus dari admin sedang berlaku. */
 	isLabelCustom: boolean;
-	/**
-	 * Mode isian baris ini; `null` = tidak dapat dialihkan dari panel (diukur
-	 * sensor, sudah punya tag, atau bukan baris hitungan/konstanta).
-	 */
-	entryMode: DailyEntryMode | null;
-	/** Cara nilai terisi pada mode sekarang, atau alasan tak dapat dialihkan. */
-	entryModeNote: string | null;
 }
-
-/**
- * `otomatis` = dihitung server / nilai dasar konstanta; `manual` = diisi
- * operator lewat `input` di panel harian (12 Des 2026, khusus admin).
- */
-export type DailyEntryMode = 'otomatis' | 'manual';
 
 /**
  * Ganti nama, parsial: kunci yang tidak disebut tidak berubah, `null`

@@ -35,7 +35,6 @@ export type {
 	DailyEmptyCellMode,
 	DailyTemplateRows,
 	DailyLayoutChanges,
-	DailyEntryMode,
 	DailyHydrologyExcelResult,
 	DailyMetricVisibility,
 	DailyVisibility,

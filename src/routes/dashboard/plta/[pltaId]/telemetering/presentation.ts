@@ -287,7 +287,7 @@ export function monitoringSource(reading: MonitoringParameterLatest | undefined)
 }
 
 const dashboardSourceType: Record<
-	Exclude<DashboardMetric['source'], 'manual'>,
+	DashboardMetric['source'],
 	Exclude<MetricSource, 'unavailable'>
 > = {
 	measured: 'api',
@@ -302,17 +302,6 @@ const sourceTypeLabel: Record<Exclude<MetricSource, 'unavailable'>, string> = {
 	input: 'Input',
 	'constant-input': 'Konstanta (input)'
 };
-
-/**
- * `manual` (sejak 12 Des 2026) tidak diberi penanda kelima (keputusan 13 Des
- * 2026): artinya sama dengan dua penanda isian yang sudah ada. Isian konstanta
- * (`const_*`, mis. batas TMA limpas/MOL PBS atau SWC unit) = Konstanta (input),
- * selebihnya (debit HJV, irigasi Sidorejo, pintu Jelok, …) = Input.
- */
-function metricSourceType(metric: DashboardMetric): Exclude<MetricSource, 'unavailable'> {
-	if (metric.source !== 'manual') return dashboardSourceType[metric.source];
-	return metric.input?.parameter.startsWith('const_') ? 'constant-input' : 'input';
-}
 
 /**
  * Satu stasiun tidak dijadikan sub-baris: nilai induknya sudah nilai stasiun itu,
@@ -365,14 +354,10 @@ export function dashboardMetricRow(
 	metric: DashboardMetric,
 	isLoading: boolean,
 	uploadTarget?: DailyTelemetryUploadTarget,
-	realtimeOverride?: MetricOverride,
+	override?: MetricOverride,
 	now?: number
 ): MetricRow {
-	// Isian operator tidak ditimpa nilai realtime: aliran WebSocket ikut
-	// menyiarkan titik `quality: manual`, dan angka itu tidak boleh terbaca
-	// sebagai sensor. Cache panel harian sudah disegarkan setiap kali unggah.
-	const override = metric.source === 'manual' ? undefined : realtimeOverride;
-	const sourceType = override ? 'api' : metricSourceType(metric);
+	const sourceType = override ? 'api' : dashboardSourceType[metric.source];
 	const source = override?.source ?? sourceTypeLabel[sourceType];
 
 	if (isLoading) {

@@ -1,7 +1,6 @@
 import { ApiError } from '../../api/http';
 import {
 	apiDailyHydrologyExcelErrorSchema,
-	apiEntryModeErrorSchema,
 	apiLabelErrorSchema,
 	apiMonthlyHydrologyExcelErrorSchema
 } from './api/schemas';
@@ -79,34 +78,6 @@ export function getLabelErrorDetail(error: unknown): { message: string; problems
 		if (parsed.success) return { message: parsed.data.pesan, problems: parsed.data.masalah };
 		if (error.status === 403) {
 			return { message: 'Hanya admin yang dapat mengganti nama.', problems: [] };
-		}
-	}
-	return { message: getHydrologyErrorMessage(error), problems: [] };
-}
-
-/**
- * `400` dari `PUT …/daily/mode-isian` (`GalatModeIsian`): `tidak_dapat` memuat
- * alasan per kunci. Tidak ada mode yang berubah bila satu kunci ditolak.
- */
-export function getEntryModeErrorDetail(
-	error: unknown,
-	labelFor: (key: string) => string = (key) => key
-): { message: string; problems: string[] } {
-	if (ApiError.isApiError(error)) {
-		const parsed = apiEntryModeErrorSchema.safeParse(error.details);
-		if (parsed.success) {
-			return {
-				message: parsed.data.pesan,
-				problems: [
-					...Object.entries(parsed.data.tidak_dapat).map(
-						([key, reason]) => `${labelFor(key)}: ${reason}`
-					),
-					...parsed.data.tidak_dikenal.map((key) => `${labelFor(key)}: tidak dikenal`)
-				]
-			};
-		}
-		if (error.status === 403) {
-			return { message: 'Hanya admin yang dapat mengubah mode isian.', problems: [] };
 		}
 	}
 	return { message: getHydrologyErrorMessage(error), problems: [] };

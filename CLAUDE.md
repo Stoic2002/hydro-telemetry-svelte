@@ -669,18 +669,12 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   slot bernilai sama menjadi rentang (`scheduleSegments`), rentang berlaku
   ditandai. `rencana_debit_turbin_total` kini **volume harian m³**, satuannya
   dari `unit` server.
-- **Mode isian (13 Des 2026, admin = `canConfigureDisplay`)** — **disembunyikan
-  sejak 14 Des 2026** karena ada kesalahpahaman di tim: `ENTRY_MODE_ENABLED =
-false` di halaman Harian, kodenya tetap, dan bab panduannya dihapus. Metrik
-  yang sudah `manual` di server tetap manual. Bagian **Mode
-  isian** di `DailyVisibilitySheet`, hanya untuk metrik ber-`mode_isian` tidak
-  `null` (otomatis ↔ manual, `PUT …/daily/mode-isian`, parsial). Dikirim
-  sesudah tata letak dan nama; satu kunci ditolak `400 GalatModeIsian` = tidak
-  ada yang berubah, alasannya per baris (`getEntryModeErrorDetail`). Baris
-  `manual` lalu membawa `input`, jadi tombol Input data muncul dengan sendirinya.
-  `mode_isian_keterangan` **tidak dirender** (permintaan tim 13 Des 2026):
-  isinya catatan teknis seperti "diisi operator (POST /telemetry/upload);
-  berlaku sampai diubah".
+- **Mode isian dan `source: manual` dibatalkan backend (Swagger 15 Des 2026)**: `PUT …/daily/mode-isian`, `mode_isian`/`mode_isian_keterangan` di
+  visibilitas, dan `manual` di enum `source` dihapus. FE ikut membuang seluruh
+  kodenya (sakelar Mode isian di `DailyVisibilitySheet`, penanda `manual` →
+  Input/Konstanta (input), baris manual tak ditimpa realtime) atas permintaan
+  tim. Fitur itu hidup 13–14 Des 2026 (commit `b8bd38a`, `8cbcfc4`); bila
+  kembali, mulai dari sana.
 - **Prediksi usang (13 Des 2026)**: Forecasting memberi badge **Usang** dan
   catatan bila `generated_at` lebih tua dari 26 jam (`isForecastStale`; run
   harian 00.30 WIB + tenggang). Server menyajikan run sah terakhir, jadi run
@@ -729,13 +723,7 @@ false` di halaman Harian, kodenya tetap, dan bab panduannya dihapus. Metrik
   sama dengan penanda Realtime. "Konstanta" polos dan "Belum tersedia" dihapus atas permintaan
   tim; baris tanpa nilai tampil N/A dengan penanda sumbernya.
   `unavailable` hanya tersisa untuk sel kosong tabel Hidrologi Bulanan.
-  **`source: "manual"` (prod 12 Des 2026)** = nilai yang diisi operator
-  (bacaan `quality: manual`, unggahan `const_*`, atau baris bermode isian
-  manual). **Tidak diberi penanda kelima** (keputusan 13 Des 2026): isian
-  `const_*` (dilihat dari `input.parameter`) = Konstanta (input), selebihnya =
-  Input (`metricSourceType`). Baris `manual` juga tidak ditimpa nilai realtime
-  — WebSocket ikut menyiarkan titik `quality: manual`. Dulu enum Zod empat
-  nilai menolak seluruh panel harian begitu satu baris `manual`.
+  `source: manual` sempat ada 12–14 Des 2026 dan sudah dibatalkan (lihat di atas).
   Formulasi yang N/A karena datanya belum ada (kurva, TMA) ditandai
   `value: null` + `derived`, **bukan** lewat `pending_formulas` — bidang itu
   selalu `[]` sejak 9 Des 2026 (catatan backend D5). Banner "N formula masih
@@ -756,7 +744,9 @@ false` di halaman Harian, kodenya tetap, dan bab panduannya dihapus. Metrik
   seperti Hidrologi Bulanan** (Target / Prediksi / Realisasi): kelompok blok
   **`bulanan`** (total seluruh rentang) lalu **`akumulasi`** (posisi bulan
   terakhir berdata), masing-masing dengan baris Prosentase dari
-  **`prosentase_rata2`** / `prosentase_realisasi_rata2` (`_n` tidak
+  **`prosentase_rata2`** / `prosentase_realisasi_rata2`, barisnya bernama
+  **"Prosentase rata-rata PLTA terhadap target"** (15 Des 2026, Robi: nama
+  lama "Prosentase pencapaian" tidak terbaca sebagai rata-rata PLTA) (`_n` tidak
   ditampilkan; badge = rata-rata ≥ 100, `isAverageAchieved`, karena server
   tidak menilai rata-rata ini). `jumlah_*` (Status per PLTA) hanya dari blok
   akumulasi; `rerata` dan `prosentase_agregat` tidak dipakai lagi. **Periode
