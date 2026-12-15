@@ -34,7 +34,8 @@ laptop 1366 px.
   2. **Energi akumulasi s.d. {bulan}** — dari blok `akumulasi` (Januari s.d.
      bulan terakhir berdata pada rentang itu; hanya ujung rentang yang
      berpengaruh, sesuai backend).
-- Tiap kelompok punya baris **Prosentase pencapaian terhadap target**:
+- Tiap kelompok punya baris **Prosentase rata-rata PLTA terhadap target**
+  (nama ini sejak 15 Des 2026; sebelumnya "Prosentase pencapaian terhadap target"):
   Prediksi = `prosentase_rata2`, Realisasi = `prosentase_realisasi_rata2`.
   `prosentase_rata2_n` / `_realisasi_rata2_n` tidak ditampilkan.
 - Baris **Status per PLTA** (`jumlah_tercapai` / `jumlah_tidak_tercapai` /

@@ -165,12 +165,12 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya Januari sampai bulan berjalan.',
 					'Pilih periode di baris tepat di atas kartu: **Dari** (bulan — atau **Sepanjang tahun** — dan tahun) dan **Sampai**. Kosongkan **Sampai** (—) untuk satu bulan saja; tekan tanda silang di sebelahnya untuk menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
-					'Kartu berisi tabel seperti Hidrologi Bulanan: kolom **Target**, **Prediksi**, dan **Realisasi** (GWh). Baris **Energi** adalah total seluruh bulan dalam periode; baris **Energi akumulasi** adalah posisi Januari s.d. bulan terakhir yang berdata. Di bawah masing-masing ada **Prosentase pencapaian terhadap target**, dan di bawah akumulasi ada **Status per PLTA**.',
+					'Kartu berisi tabel seperti Hidrologi Bulanan: kolom **Target**, **Prediksi**, dan **Realisasi** (GWh). Baris **Energi** adalah total seluruh bulan dalam periode; baris **Energi akumulasi** adalah posisi Januari s.d. bulan terakhir yang berdata. Di bawah masing-masing ada **Prosentase rata-rata PLTA terhadap target**, dan di bawah akumulasi ada **Status per PLTA**.',
 					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di ujung kanan baris periode.',
 					'Grafik **Energi seluruh PLTA** memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu, untuk target, prediksi, dan realisasi.'
 				],
 				notes: [
-					'**Prosentase pencapaian** adalah rata-rata persentase tiap PLTA: setiap PLTA, besar maupun kecil, berbobot sama. Badge **Tercapai** berarti rata-ratanya 100% atau lebih.',
+					'**Prosentase rata-rata PLTA** adalah rata-rata persentase pencapaian tiap PLTA: setiap PLTA, besar maupun kecil, berbobot sama. Badge **Tercapai** berarti rata-ratanya 100% atau lebih.',
 					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai pada akumulasi, untuk prediksi dan realisasi. Jumlah yang tidak tercapai ditulis merah.',
 					'Data yang prediksi atau targetnya belum diisi tidak dihitung sebagai "tidak tercapai" dan tidak ikut angka gabungan.',
 					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di kanan judul grafik, dan hitungan yang belum lengkap berwarna jingga. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',

@@ -234,9 +234,9 @@
 								class={`${CELL} px-3 py-[9px] text-left text-xs font-normal text-text-muted`}
 							>
 								<span class="ml-1 flex items-center gap-1 border-l-2 border-border-strong pl-2">
-									Prosentase pencapaian terhadap target
+									Prosentase rata-rata PLTA terhadap target
 									<InfoTip
-										label="Keterangan prosentase pencapaian"
+										label="Keterangan prosentase rata-rata PLTA"
 										text="Rata-rata persentase tiap PLTA dengan bobot sama — PLTA 1 MW dihitung sama dengan PLTA 179 MW."
 									/>
 								</span>
