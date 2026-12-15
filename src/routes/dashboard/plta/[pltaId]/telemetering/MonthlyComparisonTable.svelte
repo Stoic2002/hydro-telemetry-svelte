@@ -1,10 +1,8 @@
 <script lang="ts">
-	import SourceMarker from '$components/controls/SourceMarker.svelte';
 	import AchievementBadge from '$features/hydrology/components/AchievementBadge.svelte';
 	import HydrologyConditionBadge from '$features/hydrology/components/HydrologyConditionBadge.svelte';
 	import {
 		MONTHLY_COLUMNS,
-		type MetricSource,
 		type MonthlyAchievementView,
 		type MonthlyCell,
 		type MonthlyComparison,
@@ -22,14 +20,6 @@
 	 * dulu hanya garis horizontal dan kolomnya sulit diikuti.
 	 */
 	let { comparison }: { comparison: MonthlyComparison } = $props();
-
-	const sourceClasses: Record<MetricSource, string> = {
-		api: 'text-brand-primary-pressed',
-		formula: 'text-source-formula-text',
-		input: 'text-status-warning-strong',
-		'constant-input': 'text-status-warning-strong',
-		unavailable: 'text-text-muted'
-	};
 
 	const CELL = 'border border-border-subtle';
 
@@ -50,17 +40,14 @@
 </script>
 
 {#snippet value(cell: MonthlyCell, kind: MonthlyComparisonRow['kind'])}
-	<span
-		title={cell.source}
-		class={`inline-flex items-center justify-end gap-[7px] ${sourceClasses[cell.sourceType]}`}
-	>
-		<!--
-			Sel kosong tanpa penanda: garis pendek "belum tersedia" di depan N/A
-			terbaca "– N/A" (minus).
-		-->
-		{#if cell.sourceType !== 'unavailable'}
-			<SourceMarker type={cell.sourceType} />
-		{/if}
+	<!--
+		Tanpa penanda sumber (bulat biru Realtime, kotak jingga Input): penanda
+		itu milik Hidrologi Harian, tempat asal tiap angka berbeda-beda. Di sini
+		seluruh sel berasal dari data bulanan (Input data atau Excel Bulanan),
+		jadi penandanya hanya mengulang hal yang sama (permintaan Robi 15 Des
+		2026).
+	-->
+	<span title={cell.source} class="inline-flex items-center justify-end">
 		<span class="sr-only">{cell.source}</span>
 		{#if kind === 'condition' && cell.sourceType !== 'unavailable'}
 			<HydrologyConditionBadge value={cell.value} />
@@ -126,9 +113,15 @@
 	</span>
 {/snippet}
 
-<table class="w-full border-collapse text-left">
+<!--
+	Badan tabel putih dan baris kepala abu-abu, seperti tabel ringkasan
+	Overview (permintaan Robi 15 Des 2026). Tabel ini tidak berada di kartu
+	putih, jadi tanpa latar sendiri baris kepalanya sewarna halaman dan tidak
+	terbedakan.
+-->
+<table class="w-full border-collapse bg-surface-raised text-left">
 	<thead>
-		<tr class="bg-surface-base">
+		<tr class="bg-surface-overlay">
 			<th scope="col" class={`${CELL} table-head-cell px-3 py-2 font-medium`}>Parameter</th>
 			{#each MONTHLY_COLUMNS as column (column.key)}
 				<th scope="col" class={`${CELL} table-head-cell px-3 py-2 text-right font-medium`}>

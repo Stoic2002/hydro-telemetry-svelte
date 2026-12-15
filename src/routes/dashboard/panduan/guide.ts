@@ -224,8 +224,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				example: 'source-markers',
 				notes: [
 					'Menampilkan kondisi **hari ini** untuk tiga zona: hulu, bendungan, dan hilir.',
-					'Penanda sumber ada di kanan atas, di bawah pemilih PLTA. Penanda **Realtime aktif** berarti koneksi ke server terbuka dan nilai sensor langsung masuk begitu dikirim. Bila tertulis **Realtime belum aktif**, tekan **Hubungkan ulang** bila tombol itu muncul.',
-					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda — tepat di atas kartu Hulu, Bendungan, dan Hilir — tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
+					'Legenda penanda sumber ada di bawah citra bendungan, tepat di atas kartu Hulu, Bendungan, dan Hilir. Penanda **Realtime aktif** berarti koneksi ke server terbuka dan nilai sensor langsung masuk begitu dikirim. Bila tertulis **Realtime belum aktif**, tekan **Hubungkan ulang** bila tombol itu muncul.',
+					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
 					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian, Isian manual, atau Ringkas). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.',
 					'Rencana debit turbin per unit menampilkan rencana yang berlaku saat ini. Tekan **Jadwal** di barisnya untuk melihat rencana sehari penuh per rentang jam; rentang yang sedang berlaku ditandai **berlaku**.'
 				]

@@ -782,7 +782,9 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   aktif"/"Realtime belum aktif") — dulu titik status terpisah yang terbaca
   sama dengan penanda Realtime. "Konstanta" polos dan "Belum tersedia" dihapus atas permintaan
   tim; baris tanpa nilai tampil N/A dengan penanda sumbernya.
-  `unavailable` hanya tersisa untuk sel kosong tabel Hidrologi Bulanan.
+  **Tabel Hidrologi Bulanan tanpa penanda sumber sejak 15 Des 2026** (Robi:
+  penanda milik Harian saja); baris kepalanya `bg-surface-overlay` di atas
+  badan putih karena tabelnya tidak di kartu putih seperti Overview.
   `source: manual` sempat ada 12–14 Des 2026 dan sudah dibatalkan (lihat di atas).
   Formulasi yang N/A karena datanya belum ada (kurva, TMA) ditandai
   `value: null` + `derived`, **bukan** lewat `pending_formulas` — bidang itu
