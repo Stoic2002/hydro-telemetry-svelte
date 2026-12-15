@@ -27,6 +27,12 @@
 		isFiltered?: boolean;
 		/** Pesan kartu yang tidak punya baris setelah disaring. */
 		emptyMessage?: string;
+		/**
+		 * Legenda penanda sumber, di antara citra bendungan dan kartu zona —
+		 * tepat di atas angka yang ditandainya (permintaan tim 15 Des 2026;
+		 * dulu di kepala halaman dan dinilai terlalu jauh dari datanya).
+		 */
+		legend?: Snippet;
 	}
 
 	let {
@@ -41,7 +47,8 @@
 		zoneAction,
 		zones = HYDROLOGY_ZONES,
 		isFiltered = false,
-		emptyMessage
+		emptyMessage,
+		legend
 	}: Props = $props();
 
 	/** Satu zona saja: kartunya selebar halaman dan barisnya dua kolom. */
@@ -116,10 +123,15 @@
 		grid meregangkan ketiganya setinggi kartu terpanjang, sehingga zona dengan
 		10 parameter menyisakan ruang kosong sepanjang zona dengan 41 parameter.
 	-->
-	<div
-		class={`grid items-start divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface-raised lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
-	>
-		{@render zoneCards()}
+	<div class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
+		{#if legend}
+			<div class="border-b border-border-subtle px-4 py-2.5">{@render legend()}</div>
+		{/if}
+		<div
+			class={`grid items-start divide-y divide-border-subtle lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
+		>
+			{@render zoneCards()}
+		</div>
 	</div>
 	<div class="mt-5">
 		<GenericHydrologySchematic {plantName} />
@@ -133,6 +145,9 @@
 			onImageError={() => (failedImageUrl = imagery.imageUrl)}
 			onZoneSelect={selectZone}
 		/>
+		{#if legend}
+			<div class="border-t border-border-subtle px-4 py-2.5">{@render legend()}</div>
+		{/if}
 		<div
 			class={`grid items-start divide-y divide-border-subtle border-t border-border-subtle lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
 		>

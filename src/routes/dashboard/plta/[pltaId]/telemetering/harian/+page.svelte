@@ -399,12 +399,6 @@
 		description="Kondisi hulu, bendungan, dan hilir hari ini"
 	>
 		{#snippet actions()}
-			<!--
-				Kontrol dan penanda sumber dalam SATU kolom yang rata kanan di layar
-				lebar. Baris penanda lebih lebar daripada kontrol; tanpa kolom ini
-				pemilih PLTA ikut rata kiri di blok yang melebar dan tampak di
-				tengah kepala halaman.
-			-->
 			<div class="flex w-full flex-col gap-2 xl:items-end">
 				<div class="flex flex-wrap items-center gap-2 xl:justify-end">
 					{#if daily}
@@ -418,42 +412,6 @@
 						rowOptions={rowFilterOptions}
 						onChange={setViewMode}
 					/>
-				</div>
-				<!--
-					Penanda sumber di bawah pemilih PLTA (23 Okt 2026); dulu satu baris
-					sendiri di bawah kepala halaman. "Realtime aktif" dan penanda
-					Realtime digabung: dulu dua tanda terpisah yang terbaca sama.
-				-->
-				<div
-					class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium tracking-wide text-text-muted uppercase xl:justify-end"
-				>
-					{#each DAILY_SOURCE_TYPES as type (type)}
-						{#if type === 'api'}
-							<span
-								class={`flex items-center gap-1.5 ${
-									monitoringStream.status === 'open' ? '' : 'text-status-warning-strong'
-								}`}
-							>
-								<SourceMarker {type} />
-								{monitoringStream.status === 'open' ? 'Realtime aktif' : 'Realtime belum aktif'}
-							</span>
-						{:else}
-							<span class="flex items-center gap-1.5"
-								><SourceMarker {type} />{SOURCE_MARKER_LABEL[type]}</span
-							>
-						{/if}
-					{/each}
-
-					{#if monitoringStream.status === 'error' || monitoringStream.status === 'closed'}
-						<button
-							type="button"
-							onclick={monitoringStream.reconnect}
-							class="inline-flex cursor-pointer items-center gap-1 text-status-danger-strong"
-						>
-							<IconRefresh class="size-3" />
-							Hubungkan ulang
-						</button>
-					{/if}
 				</div>
 			</div>
 		{/snippet}
@@ -573,6 +531,47 @@
 		/>
 	{/snippet}
 
+	<!--
+		Legenda penanda sumber di antara citra bendungan dan kartu zona, tepat di
+		atas angka yang ditandainya (permintaan tim 15 Des 2026). 23 Okt–15 Des
+		2026 di kepala halaman, di bawah pemilih PLTA — dinilai terlalu jauh dari
+		datanya dan tidak terlihat. "Realtime aktif" dan penanda Realtime tetap
+		digabung: dulu dua tanda terpisah yang terbaca sama.
+	-->
+	{#snippet sourceLegend()}
+		<div
+			class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium tracking-wide text-text-muted uppercase"
+		>
+			{#each DAILY_SOURCE_TYPES as type (type)}
+				{#if type === 'api'}
+					<span
+						class={`flex items-center gap-1.5 ${
+							monitoringStream.status === 'open' ? '' : 'text-status-warning-strong'
+						}`}
+					>
+						<SourceMarker {type} />
+						{monitoringStream.status === 'open' ? 'Realtime aktif' : 'Realtime belum aktif'}
+					</span>
+				{:else}
+					<span class="flex items-center gap-1.5"
+						><SourceMarker {type} />{SOURCE_MARKER_LABEL[type]}</span
+					>
+				{/if}
+			{/each}
+
+			{#if monitoringStream.status === 'error' || monitoringStream.status === 'closed'}
+				<button
+					type="button"
+					onclick={monitoringStream.reconnect}
+					class="inline-flex cursor-pointer items-center gap-1 text-status-danger-strong"
+				>
+					<IconRefresh class="size-3" />
+					Hubungkan ulang
+				</button>
+			{/if}
+		</div>
+	{/snippet}
+
 	<HydrologySpatialLayout
 		{plant}
 		plantName={displayName}
@@ -586,6 +585,7 @@
 		zoneControlBeforeKeys={{ upstream: 'service_hour_full_load' }}
 		zoneAction={canEditData ? layoutAction : undefined}
 		onUpload={canEditData ? (target) => (dailyUploadTarget = target) : undefined}
+		legend={sourceLegend}
 	/>
 </div>
 

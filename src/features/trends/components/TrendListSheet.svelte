@@ -1,11 +1,13 @@
 <script lang="ts">
 	import IconRefresh from '~icons/ph/arrow-clockwise';
+	import IconPlus from '~icons/ph/plus';
 	import IconSave from '~icons/ph/floppy-disk';
 	import IconX from '~icons/ph/x';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
 	import Banner from '$components/ui/Banner.svelte';
+	import ConfirmDialog from '$components/ui/ConfirmDialog.svelte';
 	import InfoTip from '$components/ui/InfoTip.svelte';
 	import Sheet from '$components/ui/Sheet.svelte';
 	import SortableList from '$components/ui/SortableList.svelte';
@@ -98,12 +100,20 @@
 		)
 	);
 
-	function addCandidate(key: string) {
-		const candidate = candidates.find((item) => item.key === key);
+	/**
+	 * Pilih dulu, lalu tekan **Tambah** (permintaan Robi 15 Des 2026). Dulu
+	 * memilih dari dropdown langsung menambahkan, dan ikon + di sebelahnya
+	 * terbaca sebagai tombol mati.
+	 */
+	function addCandidate() {
+		const candidate = candidates.find((item) => item.key === candidateToAdd);
 		if (!candidate) return;
 		draft = [...draft, draftItemFromCandidate(candidate)];
 		candidateToAdd = '';
 	}
+
+	/** Item yang menunggu konfirmasi dibuang (permintaan Robi 15 Des 2026). */
+	let removeTarget = $state<TrendListDraftItem | null>(null);
 
 	function updateItem(key: string, changes: Partial<TrendListDraftItem>) {
 		draft = draft.map((item) => (item.key === key ? { ...item, ...changes } : item));
@@ -177,19 +187,28 @@
 				</Banner>
 			{/if}
 
-			<!-- Memilih metrik langsung menambahkannya; tidak ada tombol Tambah. Ikon +
-			     di sebelahnya dihapus 15 Des 2026 karena terbaca sebagai tombol mati. -->
-			<div>
-				<Select
-					label="Tambah metrik"
-					placeholder={addOptions.length > 0
-						? 'Pilih metrik — langsung ditambahkan ke daftar'
-						: 'Semua metrik sudah dipakai'}
-					value={candidateToAdd}
-					options={addOptions}
-					disabled={isPending || addOptions.length === 0 || draft.length >= TREND_LIST_LIMITS.items}
-					onValueChange={addCandidate}
-				/>
+			<div class="flex items-end gap-2">
+				<div class="min-w-0 flex-1">
+					<Select
+						label="Tambah metrik"
+						placeholder={addOptions.length > 0 ? 'Pilih metrik' : 'Semua metrik sudah dipakai'}
+						value={candidateToAdd}
+						options={addOptions}
+						disabled={isPending ||
+							addOptions.length === 0 ||
+							draft.length >= TREND_LIST_LIMITS.items}
+						onValueChange={(value) => (candidateToAdd = value)}
+					/>
+				</div>
+				<Button
+					type="button"
+					variant="ghost"
+					disabled={isPending || candidateToAdd === ''}
+					onclick={addCandidate}
+				>
+					{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+					Tambah
+				</Button>
 			</div>
 
 			<div class="flex flex-col gap-2">
@@ -227,7 +246,7 @@
 									<button
 										type="button"
 										disabled={isPending}
-										onclick={() => removeItem(item.key)}
+										onclick={() => (removeTarget = item)}
 										aria-label={`Buang ${item.defaultLabel} dari daftar`}
 										class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted hover:bg-surface-overlay hover:text-status-danger-strong"
 									>
@@ -311,3 +330,19 @@
 		</div>
 	{/snippet}
 </Sheet>
+
+<ConfirmDialog
+	isOpen={removeTarget !== null}
+	title="Buang dari daftar tren?"
+	confirmLabel="Buang"
+	onConfirm={() => {
+		if (removeTarget) removeItem(removeTarget.key);
+		removeTarget = null;
+	}}
+	onClose={() => (removeTarget = null)}
+>
+	{#snippet description()}
+		<strong>{removeTarget?.label || removeTarget?.defaultLabel}</strong> akan dibuang dari daftar.
+		Perubahan baru tersimpan setelah Anda menekan <strong>Simpan daftar</strong>.
+	{/snippet}
+</ConfirmDialog>

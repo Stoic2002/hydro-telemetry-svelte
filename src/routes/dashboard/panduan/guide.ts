@@ -225,7 +225,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				notes: [
 					'Menampilkan kondisi **hari ini** untuk tiga zona: hulu, bendungan, dan hilir.',
 					'Penanda sumber ada di kanan atas, di bawah pemilih PLTA. Penanda **Realtime aktif** berarti koneksi ke server terbuka dan nilai sensor langsung masuk begitu dikirim. Bila tertulis **Realtime belum aktif**, tekan **Hubungkan ulang** bila tombol itu muncul.',
-					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
+					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda — tepat di atas kartu Hulu, Bendungan, dan Hilir — tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
 					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian, Isian manual, atau Ringkas). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.',
 					'Rencana debit turbin per unit menampilkan rencana yang berlaku saat ini. Tekan **Jadwal** di barisnya untuk melihat rencana sehari penuh per rentang jam; rentang yang sedang berlaku ditandai **berlaku**.'
 				]
@@ -386,7 +386,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				access: 'userManagement',
 				steps: [
 					'Tekan **Atur daftar tren** di kanan atas halaman Tren & Grafik.',
-					'Pilih metrik di **Tambah metrik** — metriknya langsung masuk daftar, tanpa tombol tambahan. Seret barisnya untuk mengubah urutan, atau tekan × untuk membuangnya.',
+					'Pilih metrik di **Tambah metrik**, lalu tekan **Tambah**. Seret barisnya untuk mengubah urutan, atau tekan × lalu **Buang** untuk membuangnya.',
 					'Isi **Grup** yang sama pada beberapa metrik untuk menggambarnya dalam satu grafik. Satu grup paling banyak berisi dua satuan berbeda.',
 					'Isi **Nama khusus** bila nama di grafik perlu berbeda dari nama panel harian, lalu tekan **Simpan daftar**.'
 				],

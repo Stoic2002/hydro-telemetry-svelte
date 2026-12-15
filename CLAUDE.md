@@ -242,7 +242,9 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   metrik, jadi peringatannya per sensor (nama dari `GET /parameter` + station),
   bukan per baris. Angka beku TMA Soedirman 30 Okt–6 Nov sudah dihapus backend.
 - **Tren & Grafik — daftar tren per PLTA (13 Okt 2026)**: admin mengatur item,
-  urutan, grup, dan nama khusus lewat **Atur daftar tren**
+  urutan, grup, dan nama khusus lewat **Atur daftar tren** (sejak 15 Des 2026,
+  permintaan Robi: pilih metrik lalu tombol **Tambah**, dan × membuang lewat
+  `ConfirmDialog`)
   (`TrendListSheet`, `PUT /trends/plta/{id}/series`, `canConfigureDisplay` =
   admin). Seluruh grafik datang dari satu `GET …/data`; item segrup = satu
   grafik, satuan kedua di sumbu kanan (dipetakan ke ruang sumbu kiri,
@@ -755,8 +757,10 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   bawahnya.
 - **Penanda sumber panel harian hanya empat** (13 Okt 2026): Realtime
   (`measured`), Formulasi (`derived`), Input (`plan`), Konstanta (input)
-  (`constant`). Sejak 23 Okt 2026 legendanya di kepala halaman, di bawah
-  pemilih PLTA, dan status koneksi digabung ke penanda Realtime ("Realtime
+  (`constant`). **Sejak 15 Des 2026 legendanya di antara citra bendungan dan
+  kartu zona** (prop `legend` `HydrologySpatialLayout`; tanpa citra, di atas
+  kartu zona) — 23 Okt–15 Des di kepala halaman di bawah pemilih PLTA, dinilai
+  tim terlalu jauh dari datanya. Status koneksi digabung ke penanda Realtime ("Realtime
   aktif"/"Realtime belum aktif") — dulu titik status terpisah yang terbaca
   sama dengan penanda Realtime. "Konstanta" polos dan "Belum tersedia" dihapus atas permintaan
   tim; baris tanpa nilai tampil N/A dengan penanda sumbernya.
