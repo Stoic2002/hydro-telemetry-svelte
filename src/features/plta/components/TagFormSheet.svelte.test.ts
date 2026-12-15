@@ -153,4 +153,9 @@ describe('sheet ubah parameter (Swagger 10 Des 2026)', () => {
 		expect(repository.createTag).not.toHaveBeenCalled();
 		expect(repository.updateTag).not.toHaveBeenCalled();
 	});
+
+	it('parameter resmi tidak menawarkan pilihan Panel', () => {
+		renderSheet(SQL_TAG);
+		expect(screen.getByText(/Ditentukan server untuk parameter ini/)).toBeInTheDocument();
+	});
 });

@@ -639,7 +639,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'Untuk parameter yang belum ada di daftar, pilih **Parameter Kustom (nama baru)** paling atas, lalu isi **Nama parameter baru**. **KODE** boleh dikosongkan: dibuat dari namanya (Debit Irigasi Kanan → DEBIT_IRIGASI_KANAN).',
 					'Pilih **Protokol** lalu isi alamatnya: Node ID untuk OPC UA, register untuk Modbus, query SELECT untuk SQL, URL untuk REST, atau biarkan "upload" untuk **Input manual**.',
 					'Untuk REST dan OPC UA, tekan **Uji sumber** untuk membaca nilainya sekarang sebelum menyimpan. Pada REST yang responsnya berupa daftar, isi **Kunci daftar** supaya hasil uji menampilkan isi tiap elemen.',
-					'Bila perlu, isi **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian**, skala/offset, dan batas valid. Tekan **Tambah**.',
+					'Bila perlu, isi **Satuan**, **Nama tampilan**, skala/offset, dan batas valid, lalu tekan **Tambah**. **Panel Hidrologi Harian** hanya bisa dipilih untuk Parameter Kustom dan Rumus kustom; parameter lain letaknya sudah ditentukan server.',
 					'Untuk nilai yang dihitung server, pilih Protokol **Formulasi (dihitung server)** lalu **Jenis formulasi**: **Debit unit dari SWC** (isi **Unit turbin**, mis. T1) atau **Rumus kustom** (isi **Kode rumus**, **Ekspresi**, dan **Variabel**, lalu tekan **Uji rumus** sebelum **Tambah**).'
 				],
 				notes: [
@@ -659,7 +659,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				access: 'userManagement',
 				steps: [
 					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan **Ubah** pada baris parameter yang dimaksud.',
-					'Ubah **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian**, skala/offset, batas valid, status, atau rumusnya. Tekan **Simpan**.',
+					'Ubah **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian** (Parameter Kustom dan Rumus kustom), skala/offset, batas valid, status, atau rumusnya. Tekan **Simpan**.',
 					'Untuk menghapus, tekan ikon tempat sampah pada barisnya lalu **Ya, Hapus**.',
 					'Untuk memeriksa parameter REST atau OPC UA yang sudah tersimpan, tekan ikon segitiga ▶ (**Uji sumber**) pada barisnya.'
 				],

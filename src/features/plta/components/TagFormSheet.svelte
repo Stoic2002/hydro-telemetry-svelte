@@ -140,13 +140,17 @@
 	const isRumus = $derived(isDerived && values.derivedKind === 'rumus');
 	/** Parameter kustom (nama baru, §12.1): nama wajib, station = KODE. */
 	const isCustom = $derived(!isDerived && isCustomParameter(values.parameter));
-	/** Panel kosong untuk parameter kustom = bawaan server, Bendungan. */
-	const panelOptions = $derived(
-		isCustom
-			? TAG_PANEL_OPTIONS.map((option) =>
-					option.value === '' ? { ...option, label: 'Bawaan (Bendungan)' } : option
-				)
-			: TAG_PANEL_OPTIONS
+	/**
+	 * Bidang `panel` tag hanya menentukan letak baris parameter KUSTOM dan
+	 * RUMUS kustom (Swagger `POST /tags`: "bawaan `dam`"). Parameter resmi
+	 * (TMA, beban, …) letaknya tetap di skema panel harian server, jadi
+	 * pilihan Panel tidak ditawarkan untuknya: dulu form menulis "Tidak di
+	 * panel" untuk parameter yang jelas tampil di Hulu (laporan Robi 15 Des
+	 * 2026). Kosong = bawaan server, Bendungan.
+	 */
+	const hasPanelChoice = $derived(isCustom || isRumus);
+	const panelOptions = TAG_PANEL_OPTIONS.map((option) =>
+		option.value === '' ? { ...option, label: 'Bawaan (Bendungan)' } : option
 	);
 
 	// Kamus hanya dimuat saat rumus kustom dipilih; statis per rilis server.
@@ -392,12 +396,22 @@
 					disabled={isPending}
 					error={errors.label}
 				/>
-				<Select
-					label="Panel Hidrologi Harian"
-					bind:value={values.panel}
-					options={panelOptions}
-					disabled={isPending}
-				/>
+				{#if hasPanelChoice}
+					<Select
+						label="Panel Hidrologi Harian"
+						bind:value={values.panel}
+						options={panelOptions}
+						disabled={isPending}
+					/>
+				{:else}
+					<div class="flex flex-col gap-1.5">
+						<span class="field-label">Panel Hidrologi Harian</span>
+						<p class="text-xs leading-5 text-text-muted">
+							Ditentukan server untuk parameter ini. Pilihan panel hanya untuk Parameter Kustom dan
+							Rumus kustom.
+						</p>
+					</div>
+				{/if}
 			</div>
 		</section>
 
