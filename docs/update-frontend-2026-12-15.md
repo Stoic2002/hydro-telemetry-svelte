@@ -13,6 +13,7 @@ lolos `bun run check` (932 test, build sukses) dan dicek tim di browser.
 | 3   | Katalog Data      | Isian **Cara hitung inflow** dibuang dari sheet Konstanta      | ✅ Selesai     |
 | 4   | Hidrologi Harian  | `source` yang belum dikenal tidak lagi menggagalkan panel      | ✅ Selesai     |
 | 5   | Overview          | Baris "Prosentase rata-rata PLTA terhadap target"              | ✅ Selesai     |
+| 5b  | Overview          | Baris **"Prosentase agregat terhadap target"** kembali tampil  | ✅ Selesai     |
 | 6   | Overview          | Daftar PLTA **tercapai / tidak tercapai / belum dinilai**      | ✅ Selesai     |
 | 7   | Hidrologi Bulanan | Baris **Inflow** (m³/s) target / prediksi / realisasi + status | ✅ Selesai     |
 | 8   | Hidrologi Bulanan | **Target kondisi hidrologi**                                   | ✅ Selesai     |
@@ -55,6 +56,15 @@ Katalog Data → tab PLTA → **Skema debit** (khusus admin, di sebelah
   lama tetap terbaca.
 - Nilai `source` yang belum dikenal dibaca sebagai **Formulasi**, tidak lagi
   menolak seluruh panel harian.
+
+### 5b. Overview — prosentase agregat
+
+Di kartu ringkasan, tiap kelompok (Energi dan Energi akumulasi) kini punya dua
+baris prosentase: **Prosentase agregat terhadap target** (`prosentase_agregat`
+/ `prosentase_realisasi_agregat`, total seluruh PLTA ÷ total target, PLTA
+besar berbobot lebih besar) di atas **Prosentase rata-rata PLTA terhadap
+target** (`prosentase_rata2`, tiap PLTA berbobot sama). Badge keduanya
+**Tercapai** bila ≥ 100%, karena server tidak menilai kedua angka ini.
 
 ### 6. Overview — daftar PLTA per status
 

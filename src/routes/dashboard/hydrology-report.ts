@@ -259,11 +259,11 @@ export function reportFilename(input: {
 }
 
 /**
- * Status rata-rata pencapaian antar-PLTA (`prosentase_rata2` /
- * `prosentase_realisasi_rata2`) — persentase yang dipakai ringkasan seluruh
- * PLTA sejak 14 Des 2026. Server tidak menilai rata-rata ini, jadi
- * statusnya dibaca dari angkanya sendiri: ≥ 100 = tercapai. `null` bila
- * periodenya belum bisa dinilai.
+ * Status prosentase ringkasan seluruh PLTA — rata-rata antar-PLTA
+ * (`prosentase_rata2`, sejak 14 Des 2026) dan agregat (`prosentase_agregat`,
+ * kembali 15 Des 2026). Server tidak menilai keduanya, jadi statusnya dibaca
+ * dari angkanya sendiri: ≥ 100 = tercapai. `null` bila periodenya belum bisa
+ * dinilai.
  */
 export function isAverageAchieved(percent: number | null): boolean | null {
 	if (percent === null || !Number.isFinite(percent)) return null;

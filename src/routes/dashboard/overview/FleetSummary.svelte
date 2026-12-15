@@ -5,7 +5,7 @@
 	import type { OverviewAchievement } from '$features/hydrology';
 	import AchievementBadge from '$features/hydrology/components/AchievementBadge.svelte';
 	import { formatNumber } from '$shared/utils/number';
-	import { hasReportRange, reportPeriodLabel } from '../hydrology-report';
+	import { hasReportRange, isAverageAchieved, reportPeriodLabel } from '../hydrology-report';
 	import FleetPlantStatus from './FleetPlantStatus.svelte';
 	import { createFleetSummary } from './fleet-summary.svelte';
 
@@ -29,6 +29,11 @@
 	 * dari blok akumulasi; `rerata` tidak lagi dipakai. Dulu tabel dua baris
 	 * Prognosa/Realisasi dengan persentase agregat + tabel mini rata-rata per
 	 * PLTA.
+	 *
+	 * **15 Des 2026 (Robi)**: prosentase **agregat** (`prosentase_agregat` /
+	 * `prosentase_realisasi_agregat`, total ÷ total target) kembali tampil
+	 * sebagai baris tersendiri di atas rata-rata PLTA — keduanya angka yang
+	 * berbeda. Server tidak menilai keduanya, jadi badge = ≥ 100%.
 	 */
 	let { registeredPlantCount }: Props = $props();
 
@@ -64,20 +69,26 @@
 		unassessedCount: number;
 	}
 
+	interface PercentRow {
+		label: string;
+		tip: string;
+		values: Record<'prediction' | 'actual', Percent>;
+	}
+
 	interface Group {
 		label: string;
 		note?: string;
 		energy: Record<Column, string | null>;
-		percent: Record<'prediction' | 'actual', Percent>;
+		percents: PercentRow[];
 		/** Hanya blok akumulasi (permintaan tim 14 Des 2026). */
 		counts?: Record<'prediction' | 'actual', Counts>;
 	}
 
-	function group(
-		block: OverviewAchievement,
-		achieved: { prediction: boolean | null; actual: boolean | null },
-		label: string
-	): Omit<Group, 'counts' | 'note'> {
+	function percent(value: number | null): Percent {
+		return { value, achieved: isAverageAchieved(value) };
+	}
+
+	function group(block: OverviewAchievement, label: string): Omit<Group, 'counts' | 'note'> {
 		const predictionCount = block.averagePercent.count;
 		const actualCount = block.actual.averagePercent.count;
 		return {
@@ -87,23 +98,33 @@
 				prediction: energyValue(block.totalPredictedMwh, predictionCount),
 				actual: energyValue(block.actual.totalActualMwh, actualCount)
 			},
-			percent: {
-				prediction: { value: block.averagePercent.value, achieved: achieved.prediction },
-				actual: { value: block.actual.averagePercent.value, achieved: achieved.actual }
-			}
+			percents: [
+				{
+					label: 'Prosentase agregat terhadap target',
+					tip: 'Total seluruh PLTA dibagi total target. PLTA besar berbobot lebih besar. Kolom Realisasi hanya memakai target PLTA yang realisasinya sudah diisi.',
+					values: {
+						prediction: percent(block.aggregatePercent),
+						actual: percent(block.actual.aggregatePercent)
+					}
+				},
+				{
+					label: 'Prosentase rata-rata PLTA terhadap target',
+					tip: 'Rata-rata persentase tiap PLTA dengan bobot sama — PLTA 1 MW dihitung sama dengan PLTA 179 MW.',
+					values: {
+						prediction: percent(block.averagePercent.value),
+						actual: percent(block.actual.averagePercent.value)
+					}
+				}
+			]
 		};
 	}
 
 	const groups = $derived<Group[]>(
 		overview
 			? [
-					group(overview.monthly, summary.monthlyAchieved, `Energi ${summary.monthlyPeriod}`),
+					group(overview.monthly, `Energi ${summary.monthlyPeriod}`),
 					{
-						...group(
-							overview.accumulated,
-							summary.accumulatedAchieved,
-							`Energi akumulasi s.d. ${summary.accumulatedThrough}`
-						),
+						...group(overview.accumulated, `Energi akumulasi s.d. ${summary.accumulatedThrough}`),
 						note: showsAccumulationNote
 							? `Akumulasi = posisi ${summary.accumulatedThrough} (Januari s.d. bulan itu), bukan jumlah seluruh bulan dalam rentang.`
 							: undefined,
@@ -227,44 +248,43 @@
 								</td>
 							{/each}
 						</tr>
-						<tr>
-							<!-- Target tidak berlaku: sel namanya digabung ke kolom itu (14 Des 2026). -->
-							<th
-								scope="row"
-								colspan="2"
-								class={`${CELL} px-3 py-[9px] text-left text-xs font-normal text-text-muted`}
-							>
-								<span class="ml-1 flex items-center gap-1 border-l-2 border-border-strong pl-2">
-									Prosentase rata-rata PLTA terhadap target
-									<InfoTip
-										label="Keterangan prosentase rata-rata PLTA"
-										text="Rata-rata persentase tiap PLTA dengan bobot sama — PLTA 1 MW dihitung sama dengan PLTA 179 MW."
-									/>
-								</span>
-							</th>
-							{#each ['prediction', 'actual'] as const as key (key)}
-								{@const percent = item.percent[key]}
-								<td class={`${CELL} px-3 py-[9px] text-right`}>
-									<span class="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
-										<span
-											class={`metric-value text-sm ${percent.value === null ? 'text-text-muted' : 'text-text-primary'}`}
-										>
-											{percent.value === null
-												? 'N/A'
-												: formatNumber(percent.value, 2)}{#if percent.value !== null}<span
-													class="metric-unit ml-1">%</span
-												>{/if}
-										</span>
-										{#if percent.achieved !== null}
-											<AchievementBadge
-												achieved={percent.achieved}
-												labels={overview.statusLabels}
-											/>
-										{/if}
+						{#each item.percents as row (row.label)}
+							<tr>
+								<!-- Target tidak berlaku: sel namanya digabung ke kolom itu (14 Des 2026). -->
+								<th
+									scope="row"
+									colspan="2"
+									class={`${CELL} px-3 py-[9px] text-left text-xs font-normal text-text-muted`}
+								>
+									<span class="ml-1 flex items-center gap-1 border-l-2 border-border-strong pl-2">
+										{row.label}
+										<InfoTip label={`Keterangan ${row.label}`} text={row.tip} />
 									</span>
-								</td>
-							{/each}
-						</tr>
+								</th>
+								{#each ['prediction', 'actual'] as const as key (key)}
+									{@const percent = row.values[key]}
+									<td class={`${CELL} px-3 py-[9px] text-right`}>
+										<span class="inline-flex flex-wrap items-center justify-end gap-x-2 gap-y-1">
+											<span
+												class={`metric-value text-sm ${percent.value === null ? 'text-text-muted' : 'text-text-primary'}`}
+											>
+												{percent.value === null
+													? 'N/A'
+													: formatNumber(percent.value, 2)}{#if percent.value !== null}<span
+														class="metric-unit ml-1">%</span
+													>{/if}
+											</span>
+											{#if percent.achieved !== null}
+												<AchievementBadge
+													achieved={percent.achieved}
+													labels={overview.statusLabels}
+												/>
+											{/if}
+										</span>
+									</td>
+								{/each}
+							</tr>
+						{/each}
 						{#if item.counts}
 							<tr>
 								<th

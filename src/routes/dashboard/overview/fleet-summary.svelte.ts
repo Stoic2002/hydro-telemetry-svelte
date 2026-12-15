@@ -8,7 +8,6 @@ import {
 	fleetSummarySearch,
 	formatReportMonthKey,
 	hasReportRange,
-	isAverageAchieved,
 	missingPlantCount,
 	overviewPeriodLabel,
 	previousReportMonth,
@@ -44,18 +43,6 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 	);
 	const overview = $derived(query.data);
 
-	/**
-	 * Status pencapaian dari rata-rata antar-PLTA (`prosentase_rata2`), angka
-	 * yang dipakai tabel ringkasan sejak 14 Des 2026.
-	 */
-	const monthlyAchieved = $derived({
-		prediction: isAverageAchieved(overview?.monthly.averagePercent.value ?? null),
-		actual: isAverageAchieved(overview?.monthly.actual.averagePercent.value ?? null)
-	});
-	const accumulatedAchieved = $derived({
-		prediction: isAverageAchieved(overview?.accumulated.averagePercent.value ?? null),
-		actual: isAverageAchieved(overview?.accumulated.actual.averagePercent.value ?? null)
-	});
 	/**
 	 * Bulan yang diwakili baris akumulasi. Blok itu memakai SATU bulan — yang
 	 * terakhir berdata dalam rentang — karena akumulasi tiap bulan sudah
@@ -127,12 +114,6 @@ export function createFleetSummary(registeredPlantCount: () => number | null) {
 		},
 		get overview() {
 			return overview;
-		},
-		get monthlyAchieved() {
-			return monthlyAchieved;
-		},
-		get accumulatedAchieved() {
-			return accumulatedAchieved;
 		},
 		get accumulatedThrough() {
 			return accumulatedThrough;

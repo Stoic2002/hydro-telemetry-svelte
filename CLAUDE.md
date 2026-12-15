@@ -784,10 +784,13 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   terakhir berdata), masing-masing dengan baris Prosentase dari
   **`prosentase_rata2`** / `prosentase_realisasi_rata2`, barisnya bernama
   **"Prosentase rata-rata PLTA terhadap target"** (15 Des 2026, Robi: nama
-  lama "Prosentase pencapaian" tidak terbaca sebagai rata-rata PLTA) (`_n` tidak
+  lama "Prosentase pencapaian" tidak terbaca sebagai rata-rata PLTA). **Sejak
+  15 Des 2026 (Robi) baris "Prosentase agregat terhadap target"**
+  (`prosentase_agregat` / `prosentase_realisasi_agregat`, total ÷ total target)
+  tampil di atasnya — keduanya angka berbeda; badge keduanya ≥ 100 (`_n` tidak
   ditampilkan; badge = rata-rata ≥ 100, `isAverageAchieved`, karena server
   tidak menilai rata-rata ini). `jumlah_*` (Status per PLTA) hanya dari blok
-  akumulasi; `rerata` dan `prosentase_agregat` tidak dipakai lagi. **Periode
+  akumulasi; `rerata` tidak dipakai lagi. **Periode
   bawaan Januari s.d. bulan berjalan** (`fleetSummaryPeriod`; begitu satu
   parameter periode ada di URL, URL dibaca apa adanya, dan `fleetSummarySearch`
   menulis bawaannya dulu supaya mengganti bulan awal tidak menghapus rentang).
