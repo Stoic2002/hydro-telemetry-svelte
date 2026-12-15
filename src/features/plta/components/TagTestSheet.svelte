@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import IconPlay from '~icons/ph/play';
 	import Button from '$components/controls/Button.svelte';
 	import Banner from '$components/ui/Banner.svelte';
@@ -38,8 +39,12 @@
 	}
 
 	// Membuka sheet untuk tag lain menguji tag itu, bukan menampilkan hasil lama.
+	// `untrack`: `runTest` membaca status mutation, dan tanpa ini setiap
+	// perubahan status (pending → selesai) memicu uji baru tanpa henti — sheet
+	// tertahan di "Menguji sumber…" (laporan 15 Des 2026).
 	$effect(() => {
-		if (isOpen) void runTest(tag.id);
+		const tagId = tag.id;
+		if (isOpen) untrack(() => void runTest(tagId));
 	});
 </script>
 

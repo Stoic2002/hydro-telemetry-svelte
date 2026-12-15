@@ -62,6 +62,10 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   `authStore` harus `await authStore.initialize()` sendiri, dan `load` yang
   memanggil API harus `await parent()`. Pernah membuat setiap refresh browser
   terlempar ke Overview.
+- **`$effect` yang menjalankan mutation harus `untrack`.** `mutateAsync`
+  membaca status mutation, jadi effect-nya ikut bergantung pada status itu dan
+  berjalan lagi setiap kali status berubah. `TagTestSheet` (15 Des 2026) menguji
+  ulang tanpa henti dan tertahan di "Menguji sumber…".
 - **`jsdom` di-pin ke `26.1.0`.** Versi 30 mensyaratkan Node ≥ 22; mesin dev
   memakai Node 20 dan seluruh test DOM gagal dengan
   `webidl.util.markAsUncloneable is not a function`.
