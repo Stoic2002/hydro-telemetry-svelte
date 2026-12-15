@@ -386,7 +386,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				access: 'userManagement',
 				steps: [
 					'Tekan **Atur daftar tren** di kanan atas halaman Tren & Grafik.',
-					'Pilih metrik di **Tambah metrik**. Seret barisnya untuk mengubah urutan, atau tekan × untuk membuangnya.',
+					'Pilih metrik di **Tambah metrik** — metriknya langsung masuk daftar, tanpa tombol tambahan. Seret barisnya untuk mengubah urutan, atau tekan × untuk membuangnya.',
 					'Isi **Grup** yang sama pada beberapa metrik untuk menggambarnya dalam satu grafik. Satu grup paling banyak berisi dua satuan berbeda.',
 					'Isi **Nama khusus** bila nama di grafik perlu berbeda dari nama panel harian, lalu tekan **Simpan daftar**.'
 				],

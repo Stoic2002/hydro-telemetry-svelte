@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconPlus from '~icons/ph/plus';
 	import IconRefresh from '~icons/ph/arrow-clockwise';
 	import IconSave from '~icons/ph/floppy-disk';
 	import IconX from '~icons/ph/x';
@@ -178,20 +177,19 @@
 				</Banner>
 			{/if}
 
-			<div class="flex items-end gap-2">
-				<div class="min-w-0 flex-1">
-					<Select
-						label="Tambah metrik"
-						placeholder={addOptions.length > 0 ? 'Pilih metrik' : 'Semua metrik sudah dipakai'}
-						value={candidateToAdd}
-						options={addOptions}
-						disabled={isPending ||
-							addOptions.length === 0 ||
-							draft.length >= TREND_LIST_LIMITS.items}
-						onValueChange={addCandidate}
-					/>
-				</div>
-				<IconPlus class="mb-3 size-4 shrink-0 text-text-muted" aria-hidden="true" />
+			<!-- Memilih metrik langsung menambahkannya; tidak ada tombol Tambah. Ikon +
+			     di sebelahnya dihapus 15 Des 2026 karena terbaca sebagai tombol mati. -->
+			<div>
+				<Select
+					label="Tambah metrik"
+					placeholder={addOptions.length > 0
+						? 'Pilih metrik — langsung ditambahkan ke daftar'
+						: 'Semua metrik sudah dipakai'}
+					value={candidateToAdd}
+					options={addOptions}
+					disabled={isPending || addOptions.length === 0 || draft.length >= TREND_LIST_LIMITS.items}
+					onValueChange={addCandidate}
+				/>
 			</div>
 
 			<div class="flex flex-col gap-2">
