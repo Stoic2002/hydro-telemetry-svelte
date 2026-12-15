@@ -636,7 +636,9 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan **Tambah parameter** di kanan atas tabel.',
 					'Pilih **Parameter**. Isi **Station** bila parameter itu punya beberapa sumber (mis. pintu G1–G4); kosongkan bila hanya satu.',
+					'Untuk parameter yang belum ada di daftar, pilih **Parameter Kustom (nama baru)** paling atas, lalu isi **Nama parameter baru**. **KODE** boleh dikosongkan: dibuat dari namanya (Debit Irigasi Kanan → DEBIT_IRIGASI_KANAN).',
 					'Pilih **Protokol** lalu isi alamatnya: Node ID untuk OPC UA, register untuk Modbus, query SELECT untuk SQL, URL untuk REST, atau biarkan "upload" untuk **Input manual**.',
+					'Untuk REST dan OPC UA, tekan **Uji sumber** untuk membaca nilainya sekarang sebelum menyimpan. Pada REST yang responsnya berupa daftar, isi **Kunci daftar** supaya hasil uji menampilkan isi tiap elemen.',
 					'Bila perlu, isi **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian**, skala/offset, dan batas valid. Tekan **Tambah**.',
 					'Untuk nilai yang dihitung server, pilih Protokol **Formulasi (dihitung server)** lalu **Jenis formulasi**: **Debit unit dari SWC** (isi **Unit turbin**, mis. T1) atau **Rumus kustom** (isi **Kode rumus**, **Ekspresi**, dan **Variabel**, lalu tekan **Uji rumus** sebelum **Tambah**).'
 				],
@@ -645,7 +647,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'**Deret** tiap variabel dipilih dari parameter aktif PLTA itu, termasuk hasil rumus lain, jadi station tidak perlu diketik. Untuk deret yang tidak ada di daftar, pilih **Lainnya** lalu isi **Parameter** dan **Station** sendiri.',
 					'**Uji rumus** menghitung rumus dengan data jam berjalan tanpa menyimpan apa pun. Bila masih ada masalah, rumus belum bisa disimpan. Satu PLTA paling banyak punya 50 rumus.',
 					'Formulasi dihitung tiap jam, mulai siklus jam berikutnya setelah disimpan.',
-					'Satu PLTA hanya boleh punya satu parameter dengan station yang sama; yang sudah terdaftar ditolak.',
+					'Satu PLTA hanya boleh punya satu parameter dengan station yang sama; yang sudah terdaftar ditolak. Begitu juga KODE parameter kustom.',
+					'Parameter kustom tampil seperti parameter lain: di panel Hidrologi Harian (bawaannya Bendungan), pilihan **Tambah metrik** di Atur daftar tren, dan laporan. Namanya bisa diubah kapan saja lewat **Ubah**; KODE-nya tidak.',
+					'**Uji sumber** tidak menyimpan apa pun. Hasilnya menyebut nilai yang akan tersimpan (sesudah skala dan offset), nilai mentahnya, dan mutunya; pada REST tersedia cuplikan respons untuk mencari **Jalur nilai**. OPC UA bisa butuh sampai ±14 detik untuk node yang belum dipantau.',
+					'Satu node OPC UA hanya boleh dipakai satu parameter aktif. Node yang sudah dipakai ditolak, dan pesannya menyebut parameter pemakainya; untuk sekadar melihat nilainya, pakai **Uji sumber**.',
 					'OPC UA mulai terbaca paling lambat 5 menit setelah disimpan; SQL, REST, dan Modbus pada putaran baca berikutnya; Input manual langsung bisa diisi.'
 				]
 			},
@@ -655,7 +660,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan **Ubah** pada baris parameter yang dimaksud.',
 					'Ubah **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian**, skala/offset, batas valid, status, atau rumusnya. Tekan **Simpan**.',
-					'Untuk menghapus, tekan ikon tempat sampah pada barisnya lalu **Ya, Hapus**.'
+					'Untuk menghapus, tekan ikon tempat sampah pada barisnya lalu **Ya, Hapus**.',
+					'Untuk memeriksa parameter REST atau OPC UA yang sudah tersimpan, tekan ikon segitiga ▶ (**Uji sumber**) pada barisnya.'
 				],
 				notes: [
 					'**Parameter** dan **Station** tidak bisa diubah. Untuk memindahkannya, tambah parameter baru lalu hapus yang lama.',

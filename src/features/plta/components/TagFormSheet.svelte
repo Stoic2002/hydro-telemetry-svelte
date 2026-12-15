@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconPlay from '~icons/ph/play';
 	import IconPlus from '~icons/ph/plus';
 	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
@@ -15,9 +16,11 @@
 		createPLTATagsQuery,
 		createParameterCatalogQuery,
 		createProtocolCatalogQuery,
+		createTestTagSourceMutation,
 		createUpdateTagMutation
 	} from '../api/queries';
 	import FormulaEditor from './FormulaEditor.svelte';
+	import TagTestResult from './TagTestResult.svelte';
 	import {
 		emptyFormulaForm,
 		formulaCodePattern,
@@ -26,8 +29,8 @@
 		parseFormulaForm,
 		type FormulaFormValues
 	} from '../formula-form';
-	import { getTagSaveErrorDetail } from '../error';
-	import type { PlantTag, TagInputProtocol } from '../model';
+	import { getTagSaveErrorDetail, getTagTestErrorDetail } from '../error';
+	import type { PlantTag, TagInputProtocol, TagSourceTestResult } from '../model';
 	import {
 		DERIVED_KIND_OPTIONS,
 		TAG_ADDRESS_MAX_LENGTH,
@@ -36,7 +39,12 @@
 		TAG_PATH_MAX_LENGTH,
 		TAG_PROTOCOL_OPTIONS,
 		TAG_STATION_MAX_LENGTH,
+		CUSTOM_CODE_MAX_LENGTH,
 		derivedKindConfig,
+		isCustomParameter,
+		isTestableProtocol,
+		parseTagSourceTest,
+		TAG_LIST_KEY_MAX_LENGTH,
 		emptyTagForm,
 		parseTagEdit,
 		parseTagForm,
@@ -83,6 +91,33 @@
 	/** Satuan terakhir yang diisi otomatis; isian tangan pengguna tidak ditimpa. */
 	let autoUnit = $state('');
 
+	/**
+	 * Uji sumber REST / OPC UA dari isian form, tanpa menyimpan (`POST
+	 * /tags/uji`, Swagger 15 Des 2026). `listKey` hanya bantuan mencari Jalur
+	 * nilai pada respons berupa list dan tidak ikut disimpan.
+	 */
+	const testMutation = createTestTagSourceMutation();
+	let listKey = $state('');
+	let listKeyError = $state<string | undefined>(undefined);
+	let testResult = $state<TagSourceTestResult | null>(null);
+	let testFailure = $state<{ message: string; problems: string[] } | null>(null);
+
+	async function testSource() {
+		testResult = null;
+		testFailure = null;
+		const parsedTest = parseTagSourceTest(values, listKey);
+		listKeyError = parsedTest.ok ? undefined : parsedTest.errors.listKey;
+		if (!parsedTest.ok) {
+			showErrors = true;
+			return;
+		}
+		try {
+			testResult = await testMutation.mutateAsync(parsedTest.input);
+		} catch (error) {
+			testFailure = getTagTestErrorDetail(error);
+		}
+	}
+
 	// Membuka sheet untuk tag lain tidak boleh membawa isian lama.
 	$effect(() => {
 		if (!isOpen) return;
@@ -93,12 +128,26 @@
 		showErrors = false;
 		serverProblems = null;
 		autoUnit = '';
+		listKey = '';
+		listKeyError = undefined;
+		testResult = null;
+		testFailure = null;
 	});
 
 	const isEdit = $derived(tag !== null);
 	const isDerived = $derived(values.protocol === 'derived');
 	const isSwc = $derived(isDerived && values.derivedKind === 'swc');
 	const isRumus = $derived(isDerived && values.derivedKind === 'rumus');
+	/** Parameter kustom (nama baru, §12.1): nama wajib, station = KODE. */
+	const isCustom = $derived(!isDerived && isCustomParameter(values.parameter));
+	/** Panel kosong untuk parameter kustom = bawaan server, Bendungan. */
+	const panelOptions = $derived(
+		isCustom
+			? TAG_PANEL_OPTIONS.map((option) =>
+					option.value === '' ? { ...option, label: 'Bawaan (Bendungan)' } : option
+				)
+			: TAG_PANEL_OPTIONS
+	);
 
 	// Kamus hanya dimuat saat rumus kustom dipilih; statis per rilis server.
 	const dictionaryQuery = createFormulaDictionaryQuery(() => isOpen && isRumus);
@@ -165,11 +214,15 @@
 			? ` Tersedia: ${serverProtocol.envPlaceholders.map((name) => `\${${name}}`).join(', ')}.`
 			: ''
 	);
-	/** Tag formulasi tidak bisa berganti protokol: parameternya dikunci jenisnya. */
+	/**
+	 * Tag formulasi tidak bisa berganti protokol: parameternya dikunci jenisnya.
+	 * Parameter kustom bukan formulasi — hitungan dari parameter lain memakai
+	 * rumus kustom, dan server menolak `derived` untuknya.
+	 */
 	const protocolOptions = $derived(
-		TAG_PROTOCOL_OPTIONS.filter((option) => !isEdit || option.value !== 'derived').map(
-			(option) => ({ value: option.value, label: option.label })
-		)
+		TAG_PROTOCOL_OPTIONS.filter(
+			(option) => !(isEdit || isCustom) || option.value !== 'derived'
+		).map((option) => ({ value: option.value, label: option.label }))
 	);
 	const tagName = $derived(
 		tag
@@ -241,7 +294,9 @@
 				created.parameter;
 			notificationStore.addToast({
 				type: 'success',
-				message: `${name}${created.station ? ` · ${created.station}` : ''} ditambahkan ke ${plantName}`
+				message: isCustomParameter(created.parameter)
+					? `${name} ditambahkan ke ${plantName} dengan KODE ${created.station}`
+					: `${name}${created.station ? ` · ${created.station}` : ''} ditambahkan ke ${plantName}`
 			});
 			onClose();
 		} catch (error) {
@@ -289,13 +344,27 @@
 				error={errors.parameter}
 				hint={isDerived
 					? 'Ditentukan jenis formulasi yang dipilih di bawah.'
-					: 'Untuk parameter yang dihitung server, pilih protokol Formulasi.'}
+					: isCustom
+						? 'Parameter dengan nama baru: isi namanya di bawah. Datanya tampil di panel harian, tren, dan laporan seperti parameter lain.'
+						: 'Belum ada di daftar? Pilih Parameter Kustom. Untuk parameter yang dihitung server, pilih protokol Formulasi.'}
 			/>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<Input
-					label={isSwc ? 'Unit turbin' : isRumus ? 'Kode rumus' : 'Station (opsional)'}
-					placeholder={isSwc ? 'mis. T1' : isRumus ? 'mis. EFISIENSI_TOTAL' : 'mis. G1, KANAN'}
-					maxlength={TAG_STATION_MAX_LENGTH}
+					label={isSwc
+						? 'Unit turbin'
+						: isRumus
+							? 'Kode rumus'
+							: isCustom
+								? 'KODE (opsional)'
+								: 'Station (opsional)'}
+					placeholder={isSwc
+						? 'mis. T1'
+						: isRumus
+							? 'mis. EFISIENSI_TOTAL'
+							: isCustom
+								? 'mis. DEBIT_IRIGASI_KANAN'
+								: 'mis. G1, KANAN'}
+					maxlength={isCustom ? CUSTOM_CODE_MAX_LENGTH : TAG_STATION_MAX_LENGTH}
 					bind:value={values.station}
 					disabled={isPending || isEdit}
 					error={errors.station}
@@ -303,7 +372,9 @@
 						? 'Satu tag per unit turbin.'
 						: isRumus
 							? 'Huruf besar, angka, dan garis bawah. Hasilnya tampil sebagai deret rumus dengan kode ini di panel harian, tren, dan laporan.'
-							: 'Kosongkan bila hanya satu sumber.'}
+							: isCustom
+								? 'Kosongkan agar dibuat dari nama (Debit Irigasi Kanan → DEBIT_IRIGASI_KANAN). Tidak bisa diubah sesudah disimpan.'
+								: 'Kosongkan bila hanya satu sumber.'}
 				/>
 				<Input
 					label="Satuan (opsional)"
@@ -314,7 +385,8 @@
 			</div>
 			<div class="grid gap-4 sm:grid-cols-2">
 				<Input
-					label="Nama tampilan (opsional)"
+					label={isCustom ? 'Nama parameter baru' : 'Nama tampilan (opsional)'}
+					placeholder={isCustom ? 'mis. Debit Irigasi Kanan' : undefined}
 					maxlength={TAG_LABEL_MAX_LENGTH}
 					bind:value={values.label}
 					disabled={isPending}
@@ -323,7 +395,7 @@
 				<Select
 					label="Panel Hidrologi Harian"
 					bind:value={values.panel}
-					options={TAG_PANEL_OPTIONS}
+					options={panelOptions}
 					disabled={isPending}
 				/>
 			</div>
@@ -442,6 +514,59 @@
 							disabled={isPending}
 							error={errors.timestampPath}
 						/>
+					</div>
+				{/if}
+
+				{#if isTestableProtocol(values.protocol)}
+					<!--
+						Uji sumber (15 Des 2026): membaca nilai sekarang dengan isian di
+						atas plus skala, offset, dan batas di bawah — tanpa menyimpan.
+					-->
+					<div
+						class="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface-overlay/40 p-3.5"
+					>
+						{#if values.protocol === 'rest'}
+							<Input
+								label="Kunci daftar (opsional, hanya untuk uji)"
+								placeholder="data.nama_station"
+								maxlength={TAG_LIST_KEY_MAX_LENGTH}
+								bind:value={listKey}
+								disabled={isPending || testMutation.isPending}
+								error={listKeyError}
+								hint="Untuk respons berupa daftar: sub-jalur pembeda tiap elemen, supaya hasil uji menampilkan isi tiap elemen dan Jalur nilai mudah ditemukan."
+							/>
+						{/if}
+						<div class="flex flex-wrap items-center gap-3">
+							<Button
+								type="button"
+								variant="ghost"
+								isLoading={testMutation.isPending}
+								disabled={isPending || testMutation.isPending}
+								onclick={() => void testSource()}
+							>
+								{#snippet leftIcon()}<IconPlay class="size-4" />{/snippet}
+								Uji sumber
+							</Button>
+							<span class="text-xs text-text-muted" role="status">
+								{testMutation.isPending
+									? values.protocol === 'opcua'
+										? 'Menguji… node yang belum dipantau bisa sampai ±14 detik.'
+										: 'Menguji…'
+									: 'Membaca nilai sekarang tanpa menyimpan.'}
+							</span>
+						</div>
+						{#if testFailure}
+							<Banner tone="danger" title="Uji tidak bisa dijalankan">
+								{testFailure.message}
+								{#if testFailure.problems.length > 0}
+									<ul class="list-disc pl-4">
+										{#each testFailure.problems as problem (problem)}<li>{problem}</li>{/each}
+									</ul>
+								{/if}
+							</Banner>
+						{:else if testResult}
+							<TagTestResult result={testResult} />
+						{/if}
 					</div>
 				{/if}
 			{/if}

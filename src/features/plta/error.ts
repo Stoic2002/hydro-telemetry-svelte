@@ -34,6 +34,39 @@ export function getPLTASaveErrorMessage(error: unknown): string {
 	return error instanceof Error && error.message ? error.message : 'Perubahan belum tersimpan.';
 }
 
+/**
+ * Galat uji sumber REST / OPC UA (Swagger 15 Des 2026). Kegagalan DI SUMBER
+ * bukan galat — itu `isSuccess: false` di hasilnya. Yang sampai ke sini:
+ * `400` isian ditolak (`detail.masalah[]`) atau tag bukan REST/OPC, dan galat
+ * khusus OPC: `503` subscriber tak tersambung/OPC mati, `504` subscriber tak
+ * menjawab, `429` antrean uji penuh.
+ */
+export function getTagTestErrorDetail(error: unknown): { message: string; problems: string[] } {
+	if (ApiError.isApiError(error)) {
+		if (error.status === 503) {
+			return {
+				message:
+					'Pembaca OPC UA di server sedang tidak tersambung atau dimatikan, jadi belum bisa diuji.',
+				problems: []
+			};
+		}
+		if (error.status === 504) {
+			return { message: 'Pembaca OPC UA tidak menjawab. Coba uji lagi.', problems: [] };
+		}
+		if (error.status === 429) {
+			return { message: 'Antrean uji sedang penuh. Coba lagi sebentar.', problems: [] };
+		}
+		if (error.status === 403) {
+			return { message: 'Hanya admin yang dapat menguji sumber parameter.', problems: [] };
+		}
+		if (error.status === 404) {
+			return { message: 'Parameter ini sudah terhapus. Muat ulang halaman.', problems: [] };
+		}
+		if (error.status === 400) return getTagSaveErrorDetail(error);
+	}
+	return { message: getPLTASaveErrorMessage(error), problems: [] };
+}
+
 /** Galat saat menghapus Wilayah Sungai; `409` = masih membawahi PLTA. */
 export function getRiverBasinDeleteErrorMessage(error: unknown): string {
 	if (ApiError.isApiError(error) && error.status === 409) {
@@ -66,14 +99,19 @@ export function getTagDeleteErrorMessage(error: unknown): string {
 
 /**
  * Galat saat mendaftarkan tag. `400` membawa `detail.masalah[]` (satu kalimat
- * per konfigurasi yang ditolak) dan `409` berarti kombinasi PLTA, parameter,
- * dan station itu sudah terdaftar.
+ * per konfigurasi yang ditolak). `409` = kombinasi PLTA, parameter, dan
+ * station (KODE parameter kustom) sudah terdaftar, **atau** node OPC UA sudah
+ * dipakai tag aktif lain (Swagger 15 Des 2026) — pesan server menyebut tag
+ * itu, jadi pesan server yang tampil bila ada.
  */
 export function getTagSaveErrorDetail(error: unknown): { message: string; problems: string[] } {
 	if (ApiError.isApiError(error)) {
 		if (error.status === 409) {
 			return {
-				message: 'Parameter dengan station yang sama sudah terdaftar di PLTA ini.',
+				message:
+					error.message && error.message !== 'Conflict'
+						? error.message
+						: 'Parameter dengan station atau KODE yang sama sudah terdaftar di PLTA ini.',
 				problems: []
 			};
 		}

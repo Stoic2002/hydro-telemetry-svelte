@@ -18,7 +18,8 @@ import type {
 	TagBounds,
 	TagChanges,
 	TagFormula,
-	TagInput
+	TagInput,
+	TagSourceTestInput
 } from '../model';
 import { invalidateUploadAudit } from '../../audit/api/queries';
 import { hydrologyQueryKeys } from '../../hydrology/api/queries';
@@ -135,6 +136,19 @@ export function createTestFormulaMutation() {
 	return createMutation(() => ({
 		mutationFn: (input: { pltaId: string; formula: TagFormula; code?: string }) =>
 			pltaRepository.testFormula(input.pltaId, input.formula, input.code)
+	}));
+}
+
+/**
+ * Uji sumber REST / OPC UA (Swagger 15 Des 2026). Tidak menulis apa pun, jadi
+ * tidak ada cache yang perlu disegarkan. `tagId` = uji tag tersimpan.
+ */
+export function createTestTagSourceMutation() {
+	return createMutation(() => ({
+		mutationFn: (input: TagSourceTestInput | { tagId: string }) =>
+			'tagId' in input
+				? pltaRepository.testSavedTag(input.tagId)
+				: pltaRepository.testTagSource(input)
 	}));
 }
 

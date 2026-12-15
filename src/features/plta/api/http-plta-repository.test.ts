@@ -631,3 +631,83 @@ describe('skema debit unit (Swagger 15 Des 2026)', () => {
 		expect(result.warnings).toEqual(['Tag beban unit 2 nonaktif.']);
 	});
 });
+
+describe('uji sumber REST / OPC UA (Swagger 15 Des 2026)', () => {
+	const RESULT = {
+		berhasil: true,
+		protokol: 'rest',
+		nilai_mentah: 12.5,
+		nilai: 26,
+		mutu: 'good',
+		waktu_sumber: '2026-12-15T14:00:00+07:00',
+		durasi_ms: 180,
+		pesan: 'OK — nilai terbaca: 26 (mentah 12.5, sesudah scale/offset)',
+		rincian: { http_status: 200, cuplikan: '{"data":{"tma":12.5}}', daftar: null }
+	};
+
+	it('isian form: bidang REST dan list_key hanya untuk REST', async () => {
+		apiRequestMock.mockResolvedValue(RESULT);
+
+		const result = await httpPltaRepository.testTagSource({
+			protocol: 'rest',
+			address: 'https://contoh.example/api',
+			httpHeaders: null,
+			valuePath: 'data.tma',
+			timestampPath: null,
+			listKey: 'data.nama_station',
+			scale: 2,
+			offset: 1,
+			minValid: null,
+			maxValid: null
+		});
+
+		const [endpoint, options] = apiRequestMock.mock.calls[0];
+		expect(endpoint).toBe('/api/v1/tags/uji');
+		expect(options?.json).toEqual({
+			protocol: 'rest',
+			address: 'https://contoh.example/api',
+			scale: 2,
+			offset: 1,
+			min_valid: null,
+			max_valid: null,
+			http_headers: null,
+			value_path: 'data.tma',
+			timestamp_path: null,
+			list_key: 'data.nama_station'
+		});
+		expect(result).toMatchObject({
+			isSuccess: true,
+			value: 26,
+			rawValue: 12.5,
+			quality: 'good',
+			details: { httpStatus: 200, excerpt: '{"data":{"tma":12.5}}', list: null, status: null }
+		});
+	});
+
+	it('tag tersimpan: tanpa badan, dan rincian OPC terpetakan', async () => {
+		apiRequestMock.mockResolvedValue({
+			...RESULT,
+			berhasil: false,
+			protokol: 'opcua',
+			nilai_mentah: null,
+			nilai: null,
+			mutu: null,
+			pesan: 'Node tidak dikenal',
+			rincian: { status: 'BadNodeIdUnknown', tipe_nilai: null, lewat: 'sesi_subscriber' }
+		});
+
+		const result = await httpPltaRepository.testSavedTag('tag-9');
+
+		const [endpoint, options] = apiRequestMock.mock.calls[0];
+		expect(endpoint).toBe('/api/v1/tags/tag-9/uji');
+		expect(options?.json).toBeUndefined();
+		expect(result.isSuccess).toBe(false);
+		expect(result.details).toEqual({
+			httpStatus: null,
+			excerpt: null,
+			list: null,
+			status: 'BadNodeIdUnknown',
+			valueType: null
+		});
+	});
+});

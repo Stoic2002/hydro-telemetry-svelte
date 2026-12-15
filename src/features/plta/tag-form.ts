@@ -6,7 +6,8 @@ import type {
 	TagFormula,
 	TagInput,
 	TagInputProtocol,
-	TagPanel
+	TagPanel,
+	TagSourceTestInput
 } from './model';
 import type { FormErrors, ParsedForm } from './plant-form';
 
@@ -15,6 +16,21 @@ export const TAG_STATION_MAX_LENGTH = 64;
 export const TAG_LABEL_MAX_LENGTH = 128;
 export const TAG_ADDRESS_MAX_LENGTH = 512;
 export const TAG_PATH_MAX_LENGTH = 256;
+
+/**
+ * Parameter kustom = parameter dengan nama baru (Swagger 15 Des 2026, dokumen
+ * integrasi §12.1): tag biasa ber-`parameter: "kustom"`, namanya `label`
+ * (wajib) dan KODE-nya `station`. KODE kosong = diturunkan server dari nama
+ * (`Debit Irigasi Kanan` → `DEBIT_IRIGASI_KANAN`) dan dibaca dari respons.
+ * KODE tidak bisa diubah sesudahnya; sumbernya bukan `derived`.
+ */
+export const CUSTOM_PARAMETER = 'kustom';
+export const CUSTOM_CODE_MAX_LENGTH = 32;
+export const CUSTOM_CODE_PATTERN = /^[A-Z][A-Z0-9_]*$/;
+
+export function isCustomParameter(parameter: string): boolean {
+	return parameter === CUSTOM_PARAMETER;
+}
 
 /**
  * Pilihan parameter dari katalog resmi `GET /parameter`, dengan kuncinya di
@@ -28,12 +44,22 @@ export function tagParameterOptions(catalog: readonly ParameterInfo[] | undefine
 			? catalog.filter((item) => item.key !== 'rumus' && item.group !== 'rumus')
 			: MONITORING_PARAMETERS.filter((key) => key !== 'rumus').map((key) => ({ key, label: '' }));
 
+	// Parameter kustom paling atas dan ditulis "nama baru", supaya tidak
+	// tenggelam di antara ±50 parameter resmi.
 	return items
 		.map((item) => ({
 			value: item.key,
-			label: item.label ? `${item.label} · ${item.key}` : item.key
+			label: isCustomParameter(item.key)
+				? `${item.label || 'Parameter Kustom'} (nama baru) · ${item.key}`
+				: item.label
+					? `${item.label} · ${item.key}`
+					: item.key
 		}))
-		.sort((left, right) => left.label.localeCompare(right.label, 'id-ID'));
+		.sort(
+			(left, right) =>
+				Number(isCustomParameter(right.value)) - Number(isCustomParameter(left.value)) ||
+				left.label.localeCompare(right.label, 'id-ID')
+		);
 }
 
 /**
@@ -232,15 +258,25 @@ export function parseTagForm(
 
 	const parameter = values.parameter;
 	if (!parameter) errors.parameter = 'Pilih parameter.';
+	const isCustom = isCustomParameter(parameter);
 
-	const station = values.station.trim();
-	if (station.length > TAG_STATION_MAX_LENGTH) {
+	// KODE parameter kustom dibesarkan otomatis, seperti kode rumus.
+	const station = isCustom ? values.station.trim().toUpperCase() : values.station.trim();
+	if (isCustom) {
+		if (station.length > CUSTOM_CODE_MAX_LENGTH) {
+			errors.station = `Maksimal ${CUSTOM_CODE_MAX_LENGTH} karakter.`;
+		} else if (station && !CUSTOM_CODE_PATTERN.test(station)) {
+			errors.station = 'Huruf besar, angka, dan garis bawah; diawali huruf.';
+		}
+	} else if (station.length > TAG_STATION_MAX_LENGTH) {
 		errors.station = `Maksimal ${TAG_STATION_MAX_LENGTH} karakter.`;
 	}
 
 	const label = optionalText(values.label);
 	if (label && label.length > TAG_LABEL_MAX_LENGTH) {
 		errors.label = `Maksimal ${TAG_LABEL_MAX_LENGTH} karakter.`;
+	} else if (isCustom && !label) {
+		errors.label = 'Isi nama parameter baru.';
 	}
 
 	const address = values.address.trim();
@@ -364,6 +400,69 @@ function parseDerivedTagForm(
 			enabled: values.enabled,
 			panel: values.panel === '' ? null : values.panel,
 			formula: kind.value === 'rumus' ? formula : null
+		}
+	};
+}
+
+export const TAG_LIST_KEY_MAX_LENGTH = 128;
+
+/** Protokol yang bisa diuji sumbernya (`POST /tags/uji`). */
+export function isTestableProtocol(protocol: string): protocol is 'rest' | 'opcua' {
+	return protocol === 'rest' || protocol === 'opcua';
+}
+
+/**
+ * Isian form → bidang sumber untuk Uji (Swagger 15 Des 2026). Hanya bidang
+ * sumber yang dinilai — parameter, nama, dan KODE tidak diperlukan — dengan
+ * aturan yang sama dengan `parseTagForm`. `listKey` hanya bantuan mencari
+ * Jalur nilai dan tidak ikut disimpan.
+ */
+export function parseTagSourceTest(
+	values: TagFormValues,
+	listKey = ''
+): ParsedForm<TagSourceTestInput, TagFormField | 'listKey'> {
+	const protocol = values.protocol;
+	if (!isTestableProtocol(protocol)) {
+		return { ok: false, errors: { protocol: 'Uji hanya untuk REST dan OPC UA.' } };
+	}
+	const parsed = parseTagForm('', { ...values, parameter: values.parameter || 'uji' });
+	const sourceFields: (TagFormField | 'listKey')[] = [
+		'address',
+		'httpHeaders',
+		'valuePath',
+		'timestampPath',
+		'scale',
+		'offset',
+		'maxValid'
+	];
+	const errors: FormErrors<TagFormField | 'listKey'> = parsed.ok
+		? {}
+		: Object.fromEntries(
+				Object.entries(parsed.errors).filter(([field]) =>
+					sourceFields.includes(field as TagFormField)
+				)
+			);
+	const key = protocol === 'rest' ? optionalText(listKey) : null;
+	if (key && key.length > TAG_LIST_KEY_MAX_LENGTH) {
+		errors.listKey = `Maksimal ${TAG_LIST_KEY_MAX_LENGTH} karakter.`;
+	}
+	if (Object.keys(errors).length > 0) return { ok: false, errors };
+
+	const isRest = protocol === 'rest';
+	const headers = isRest ? parseHttpHeaders(values.httpHeaders) : null;
+	return {
+		ok: true,
+		input: {
+			protocol,
+			address: values.address.trim(),
+			httpHeaders: headers && Object.keys(headers).length > 0 ? headers : null,
+			valuePath: isRest ? optionalText(values.valuePath) : null,
+			timestampPath: isRest ? optionalText(values.timestampPath) : null,
+			listKey: key,
+			scale: values.scale as number,
+			offset: values.offset as number,
+			minValid: numberOrNull(values.minValid),
+			maxValid: numberOrNull(values.maxValid)
 		}
 	};
 }

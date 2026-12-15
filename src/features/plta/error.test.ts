@@ -3,7 +3,8 @@ import { ApiError } from '../../api/http';
 import {
 	getFlowSchemeSaveErrorDetail,
 	getRiverBasinDeleteErrorMessage,
-	getTagSaveErrorDetail
+	getTagSaveErrorDetail,
+	getTagTestErrorDetail
 } from './error';
 
 function apiError(status: number, details: unknown, message = 'Bad Request') {
@@ -15,6 +16,11 @@ describe('galat tag baru', () => {
 		expect(getTagSaveErrorDetail(apiError(409, null, 'Conflict')).message).toContain(
 			'sudah terdaftar'
 		);
+	});
+
+	it('409: node OPC UA sudah dipakai tag aktif lain — pesan server yang tampil', () => {
+		const message = "Node sudah dipakai tag aktif PLTA-001: total_outflow @ 'T1'";
+		expect(getTagSaveErrorDetail(apiError(409, null, message)).message).toBe(message);
 	});
 
 	it('400: menampilkan setiap masalah dari server', () => {
@@ -74,6 +80,20 @@ describe('galat skema debit', () => {
 	it('403: hanya admin', () => {
 		expect(getFlowSchemeSaveErrorDetail(apiError(403, null, 'Forbidden')).message).toContain(
 			'admin'
+		);
+	});
+});
+
+describe('galat uji sumber', () => {
+	it('galat khusus OPC punya kalimatnya sendiri', () => {
+		expect(getTagTestErrorDetail(apiError(503, null, 'Service Unavailable')).message).toContain(
+			'tidak tersambung'
+		);
+		expect(getTagTestErrorDetail(apiError(504, null, 'Gateway Timeout')).message).toContain(
+			'tidak menjawab'
+		);
+		expect(getTagTestErrorDetail(apiError(429, null, 'Too Many Requests')).message).toContain(
+			'Antrean uji'
 		);
 	});
 });

@@ -5,6 +5,7 @@ import {
 	parseHttpHeaders,
 	parseTagEdit,
 	parseTagForm,
+	parseTagSourceTest,
 	tagFormFromTag,
 	tagParameterOptions,
 	TAG_PROTOCOL_OPTIONS,
@@ -318,5 +319,100 @@ describe('form Ubah parameter (PATCH /tags, Swagger 10 Des 2026)', () => {
 			ok: true,
 			input: { formula: next }
 		});
+	});
+});
+
+describe('parameter kustom (Swagger 15 Des 2026)', () => {
+	const custom = (patch: Partial<TagFormValues> = {}) =>
+		form({ parameter: 'kustom', label: 'Debit Irigasi Kanan', ...patch });
+
+	it('KODE kosong dikirim kosong supaya diturunkan server dari nama', () => {
+		const result = parseTagForm(PLTA_ID, custom());
+		expect(result.ok && result.input).toMatchObject({
+			parameter: 'kustom',
+			station: '',
+			label: 'Debit Irigasi Kanan'
+		});
+	});
+
+	it('mewajibkan nama, dan KODE dibesarkan lalu dicek polanya', () => {
+		const noName = parseTagForm(PLTA_ID, custom({ label: '  ' }));
+		expect(noName.ok ? null : noName.errors.label).toBe('Isi nama parameter baru.');
+
+		const lower = parseTagForm(PLTA_ID, custom({ station: 'debit_kanan' }));
+		expect(lower.ok && lower.input.station).toBe('DEBIT_KANAN');
+
+		for (const station of ['1DEBIT', 'DEBIT-KANAN', 'A'.repeat(33)]) {
+			const result = parseTagForm(PLTA_ID, custom({ station }));
+			expect(result.ok).toBe(false);
+		}
+	});
+
+	it('nama parameter kustom tidak bisa dikosongkan saat Ubah', () => {
+		const tag: PlantTag = {
+			id: 'tag-k',
+			pltaId: PLTA_ID,
+			parameter: 'kustom',
+			station: 'DEBIT_IRIGASI_KANAN',
+			protocol: 'upload',
+			address: 'upload',
+			httpHeaders: {},
+			valuePath: null,
+			timestampPath: null,
+			scale: 1,
+			offset: 0,
+			unit: 'm3/s',
+			enabled: true,
+			label: 'Debit Irigasi Kanan',
+			minValid: null,
+			maxValid: null,
+			panel: 'dam',
+			formula: null
+		};
+		const initial = tagFormFromTag(tag);
+		const cleared = parseTagEdit(tag, initial, { ...initial, label: '' });
+		expect(cleared.ok ? null : cleared.errors.label).toBe('Isi nama parameter baru.');
+
+		const renamed = parseTagEdit(tag, initial, { ...initial, label: 'Debit Kanan' });
+		expect(renamed).toStrictEqual({ ok: true, input: { label: 'Debit Kanan' } });
+	});
+});
+
+describe('uji sumber dari isian form', () => {
+	it('hanya REST dan OPC UA, tanpa perlu parameter', () => {
+		const upload = parseTagSourceTest(form());
+		expect(upload.ok).toBe(false);
+
+		const opc = parseTagSourceTest(
+			form({ parameter: '', protocol: 'opcua', address: 'ns=2;s=Ch1.TMA', valuePath: 'x' }),
+			'data.nama'
+		);
+		expect(opc).toStrictEqual({
+			ok: true,
+			input: {
+				protocol: 'opcua',
+				address: 'ns=2;s=Ch1.TMA',
+				httpHeaders: null,
+				valuePath: null,
+				timestampPath: null,
+				listKey: null,
+				scale: 1,
+				offset: 0,
+				minValid: null,
+				maxValid: null
+			}
+		});
+	});
+
+	it('menahan hanya galat bidang sumber', () => {
+		const result = parseTagSourceTest(
+			form({ parameter: '', protocol: 'rest', address: 'ftp://x', scale: 0 }),
+			'a'.repeat(129)
+		);
+		expect(result.ok ? null : Object.keys(result.errors).sort()).toEqual([
+			'address',
+			'listKey',
+			'scale'
+		]);
 	});
 });

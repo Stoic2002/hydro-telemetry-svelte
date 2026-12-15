@@ -224,6 +224,56 @@ export interface FormulaTestResult {
 	problems: string[];
 }
 
+/**
+ * Sumber yang diuji lewat `POST /tags/uji` tanpa menyimpan apa pun (Swagger
+ * 15 Des 2026, dokumen integrasi §12.2). Hanya REST dan OPC UA; aturannya
+ * sama dengan `POST /tags`.
+ */
+export interface TagSourceTestInput {
+	protocol: 'rest' | 'opcua';
+	address: string;
+	httpHeaders: Record<string, string> | null;
+	valuePath: string | null;
+	timestampPath: string | null;
+	/** Khusus REST: sub-path pembeda tiap elemen respons list, untuk mencari `valuePath`. */
+	listKey: string | null;
+	scale: number;
+	offset: number;
+	minValid: number | null;
+	maxValid: number | null;
+}
+
+export type TagSourceQuality = 'good' | 'impossible' | 'uncertain' | 'bad';
+
+/**
+ * Hasil `POST /tags/uji` dan `POST /tags/{id}/uji` (`HasilUjiTag`). Kegagalan
+ * DI SUMBER (HTTP 4xx/5xx, `value_path` meleset, node tak dikenal) tetap
+ * respons sukses dengan `isSuccess: false`.
+ */
+export interface TagSourceTestResult {
+	/** `true` = nilai terbaca dan akan tersimpan sebagai bacaan (cek juga `quality`). */
+	isSuccess: boolean;
+	protocol: 'rest' | 'opcua';
+	rawValue: number | null;
+	/** Nilai yang AKAN tersimpan: mentah × skala + offset. */
+	value: number | null;
+	quality: TagSourceQuality | null;
+	sourceTime: string | null;
+	durationMs: number;
+	/** Vonis siap tampil, ditampilkan apa adanya. */
+	message: string;
+	details: {
+		httpStatus: number | null;
+		/** REST: isi respons, maks. 2.000 karakter. */
+		excerpt: string | null;
+		/** REST + `listKey`: satu baris per elemen respons list. */
+		list: string[] | null;
+		/** OPC UA: StatusCode, mis. `Good`, `BadNodeIdUnknown`, `Timeout`. */
+		status: string | null;
+		valueType: string | null;
+	};
+}
+
 /** Panel Hidrologi Harian tempat parameter ini tampil; `null` = tidak di panel. */
 export type TagPanel = 'hulu' | 'dam' | 'hilir';
 

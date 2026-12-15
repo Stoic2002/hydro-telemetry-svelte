@@ -2,6 +2,7 @@
 	import IconBuilding from '~icons/ph/buildings';
 	import IconDatabase from '~icons/ph/database';
 	import IconPencil from '~icons/ph/pencil-line';
+	import IconPlay from '~icons/ph/play';
 	import IconPlus from '~icons/ph/plus';
 	import IconTag from '~icons/ph/tag';
 	import IconTrash from '~icons/ph/trash';
@@ -23,6 +24,7 @@
 	} from '$features/plta';
 	import TagBoundsSheet from '$features/plta/components/TagBoundsSheet.svelte';
 	import TagFormSheet from '$features/plta/components/TagFormSheet.svelte';
+	import TagTestSheet from '$features/plta/components/TagTestSheet.svelte';
 	import { notificationStore } from '$shared/lib/notification.svelte';
 	import CatalogTable from './CatalogTable.svelte';
 	import TagHistory from './TagHistory.svelte';
@@ -47,6 +49,8 @@
 	/** Tag yang dibuka di form Ubah parameter (admin); `null` = form tambah. */
 	let tagToEdit = $state<PlantTag | null>(null);
 	let tagToDelete = $state<PlantTag | null>(null);
+	/** Tag REST / OPC UA yang sedang diuji sumbernya (admin, 15 Des 2026). */
+	let tagToTest = $state<PlantTag | null>(null);
 	const deleteMutation = createDeleteTagMutation();
 
 	function tagDisplayName(tag: PlantTag) {
@@ -307,6 +311,19 @@
 								{#snippet leftIcon()}<IconPencil class="size-3" />{/snippet}
 								Ubah
 							</Button>
+							{#if tag.protocol === 'rest' || tag.protocol === 'opcua'}
+								<Button
+									type="button"
+									size="sm"
+									variant="ghost"
+									onclick={() => (tagToTest = tag)}
+									aria-label={`Uji sumber ${tagDisplayName(tag)}`}
+									title="Uji sumber"
+									class="text-brand-primary-strong"
+								>
+									<IconPlay class="size-3.5" />
+								</Button>
+							{/if}
 							<Button
 								type="button"
 								size="sm"
@@ -359,6 +376,15 @@
 			tagToEdit = null;
 		}}
 	/>
+
+	{#if tagToTest}
+		<TagTestSheet
+			isOpen
+			tag={tagToTest}
+			tagName={tagDisplayName(tagToTest)}
+			onClose={() => (tagToTest = null)}
+		/>
+	{/if}
 
 	<ConfirmDialog
 		isOpen={tagToDelete !== null}

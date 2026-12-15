@@ -14,7 +14,9 @@ import type {
 	TagFormula,
 	TagChanges,
 	TagFormulaVariable,
-	TagInput
+	TagInput,
+	TagSourceTestInput,
+	TagSourceTestResult
 } from '../model';
 import type { PLTARepository } from './plta-repository';
 import {
@@ -26,6 +28,7 @@ import {
 	apiPlantTagSchema,
 	apiProtocolInfoListSchema,
 	apiRiverBasinSchema,
+	apiTagTestSchema,
 	paginatedPlantTagsSchema,
 	paginatedPlantsSchema,
 	paginatedRiverBasinsSchema,
@@ -272,6 +275,47 @@ function tagBody(input: TagInput): Record<string, unknown> {
 	};
 }
 
+function tagTestBody(input: TagSourceTestInput): Record<string, unknown> {
+	return {
+		protocol: input.protocol,
+		address: input.address,
+		scale: input.scale,
+		offset: input.offset,
+		min_valid: input.minValid,
+		max_valid: input.maxValid,
+		// Bidang REST hanya untuk REST, seperti `POST /tags`.
+		...(input.protocol === 'rest'
+			? {
+					http_headers: input.httpHeaders,
+					value_path: input.valuePath,
+					timestamp_path: input.timestampPath,
+					list_key: input.listKey
+				}
+			: {})
+	};
+}
+
+function mapTagTest(payload: unknown, endpoint: string): TagSourceTestResult {
+	const result = parseResponse(payload, apiTagTestSchema, endpoint);
+	return {
+		isSuccess: result.berhasil,
+		protocol: result.protokol,
+		rawValue: result.nilai_mentah,
+		value: result.nilai,
+		quality: result.mutu,
+		sourceTime: result.waktu_sumber,
+		durationMs: result.durasi_ms,
+		message: result.pesan,
+		details: {
+			httpStatus: result.rincian.http_status ?? null,
+			excerpt: result.rincian.cuplikan ?? null,
+			list: result.rincian.daftar ?? null,
+			status: result.rincian.status ?? null,
+			valueType: result.rincian.tipe_nilai ?? null
+		}
+	};
+}
+
 function listQuery(params: ListParams) {
 	return {
 		page: params.page,
@@ -423,6 +467,21 @@ export const httpPltaRepository: PLTARepository = {
 			})),
 			problems: result.masalah
 		};
+	},
+
+	async testTagSource(input) {
+		const endpoint = '/api/v1/tags/uji';
+		const payload = await apiRequest<unknown>(endpoint, {
+			method: 'POST',
+			json: tagTestBody(input)
+		});
+		return mapTagTest(payload, endpoint);
+	},
+
+	async testSavedTag(tagId) {
+		const endpoint = `/api/v1/tags/${encodeURIComponent(tagId)}/uji`;
+		const payload = await apiRequest<unknown>(endpoint, { method: 'POST' });
+		return mapTagTest(payload, endpoint);
 	},
 
 	async createTag(input) {

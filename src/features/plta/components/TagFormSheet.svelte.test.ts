@@ -11,7 +11,8 @@ vi.mock('../api/repository', () => ({
 		createTag: vi.fn(),
 		updateTag: vi.fn(),
 		listParameters: vi.fn(),
-		listProtocols: vi.fn()
+		listProtocols: vi.fn(),
+		testTagSource: vi.fn()
 	}
 }));
 
@@ -109,5 +110,47 @@ describe('sheet ubah parameter (Swagger 10 Des 2026)', () => {
 
 		expect(await screen.findByText(/Klien Modbus TCP tidak menyala/)).toBeInTheDocument();
 		expect(screen.getByRole('textbox', { name: 'Register' })).toHaveAttribute('placeholder', '100');
+	});
+
+	it('parameter kustom: nama wajib dan station menjadi KODE', () => {
+		renderSheet({
+			...SQL_TAG,
+			parameter: 'kustom',
+			station: 'DEBIT_IRIGASI_KANAN',
+			label: 'Debit Irigasi Kanan'
+		});
+
+		expect(screen.getByLabelText('Nama parameter baru')).toHaveValue('Debit Irigasi Kanan');
+		expect(screen.getByLabelText('KODE (opsional)')).toBeDisabled();
+	});
+
+	it('Uji sumber membaca isian REST tanpa menyimpan', async () => {
+		const user = userEvent.setup();
+		repository.testTagSource.mockResolvedValue({
+			isSuccess: true,
+			protocol: 'rest',
+			rawValue: 12.5,
+			value: 12.5,
+			quality: 'good',
+			sourceTime: null,
+			durationMs: 120,
+			message: 'OK — nilai terbaca: 12.5',
+			details: { httpStatus: 200, excerpt: null, list: null, status: null, valueType: null }
+		});
+		renderSheet({
+			...SQL_TAG,
+			protocol: 'rest',
+			address: 'https://contoh.example/api/awlr',
+			valuePath: 'data.tma'
+		});
+
+		await user.click(screen.getByRole('button', { name: 'Uji sumber' }));
+
+		expect(await screen.findByText('OK — nilai terbaca: 12.5')).toBeInTheDocument();
+		expect(repository.testTagSource).toHaveBeenCalledWith(
+			expect.objectContaining({ protocol: 'rest', valuePath: 'data.tma', listKey: null })
+		);
+		expect(repository.createTag).not.toHaveBeenCalled();
+		expect(repository.updateTag).not.toHaveBeenCalled();
 	});
 });

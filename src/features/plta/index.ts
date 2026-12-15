@@ -19,6 +19,7 @@ export {
 	createUpdateTagBoundsMutation,
 	createUpdateTagMutation,
 	createProtocolCatalogQuery,
+	createTestTagSourceMutation,
 	ensurePlantCatalog,
 	ensurePlantDetail,
 	pickDefaultPlant
@@ -31,7 +32,8 @@ export {
 	getPLTASaveErrorMessage,
 	getRiverBasinDeleteErrorMessage,
 	getTagDeleteErrorMessage,
-	getTagSaveErrorDetail
+	getTagSaveErrorDetail,
+	getTagTestErrorDetail
 } from './error';
 export { getPlantDisplayName, plantMatchesIdentity } from './presentation';
 export {
@@ -59,6 +61,7 @@ export type {
 	TagBounds,
 	TagChanges,
 	TagInput,
+	TagSourceTestResult,
 	ProtocolInfo,
 	TagInputProtocol,
 	TagPanel

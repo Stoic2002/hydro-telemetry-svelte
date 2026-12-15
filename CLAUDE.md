@@ -400,6 +400,24 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   menyebut kodenya). Petunjuk alamat dan peringatan "klien tidak menyala"
   (`aktif: false`, mis. Modbus di staging) dari `GET /protocol`. **Riwayat
   konfigurasi** (`audit jenis=tag`, `TagHistory`) di bawah tabel, semua peran.
+  **Parameter kustom (Swagger 15 Des 2026, dokumen integrasi §12.1)** =
+  parameter dengan nama baru: entri `kustom` di `GET /parameter`, ditaruh
+  paling atas pilihan Parameter sebagai "(nama baru)". Nama (`label`) wajib,
+  station = **KODE** (opsional; kosong = diturunkan server dari nama, huruf
+  besar/angka/_ maks 32, dibesarkan otomatis, tidak bisa diubah), protokol
+  Formulasi tidak ditawarkan, panel kosong = bawaan Bendungan. Data datang
+  sebagai parameter `kustom` + station KODE (sudah di `MONITORING_PARAMETERS`)
+  dan metrik/item tren `kustom:<KODE>`. `409` kini juga berarti node OPC UA
+  sudah dipakai tag aktif lain; pesan server (menyebut tag itu) yang tampil.
+  **Uji sumber REST/OPC UA** (sama-sama 15 Des 2026): tombol **Uji sumber** di
+  `TagFormSheet` (`POST /tags/uji`, `parseTagSourceTest`; isian **Kunci
+  daftar** = `list_key`, hanya untuk uji) dan ikon ▶ per baris tag
+  REST/OPC di Katalog untuk admin (`TagTestSheet`, `POST /tags/{id}/uji`).
+  Hasil (`TagTestResult`): `pesan` server apa adanya + nilai, mentah, mutu,
+  waktu sumber, cuplikan/daftar REST, status OPC. Gagal di sumber tetap `200`
+  `berhasil: false`; `503`/`504`/`429` OPC punya pesan sendiri
+  (`getTagTestErrorDetail`). OPC dibaca lewat sesi subscriber yang sudah ada
+  (±14 dtk untuk node baru); `POST /opc/read`/`browse` jangan dipakai.
   OPC browse belum.
 - **Overview**: peta Jawa Tengah dengan batas kabupaten/kota, garis aliran
   sungai, dan overlay **awan hujan Himawari-9** (NASA GIBS, kanal 13

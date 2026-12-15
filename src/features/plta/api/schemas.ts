@@ -113,6 +113,25 @@ export const apiFormulaTestSchema = z.object({
 	masalah: z.array(z.string())
 });
 
+/** `HasilUjiTag` (Swagger 15 Des 2026); bidang wajib tanpa `default`. */
+export const apiTagTestSchema = z.object({
+	berhasil: z.boolean(),
+	protokol: z.enum(['rest', 'opcua']),
+	nilai_mentah: z.number().nullable(),
+	nilai: z.number().nullable(),
+	mutu: z.enum(['good', 'impossible', 'uncertain', 'bad']).nullable(),
+	waktu_sumber: z.string().nullable(),
+	durasi_ms: z.number(),
+	pesan: z.string(),
+	rincian: z.object({
+		http_status: z.number().nullable().optional(),
+		cuplikan: z.string().nullable().optional(),
+		daftar: z.array(z.string()).nullable().optional(),
+		status: z.string().nullable().optional(),
+		tipe_nilai: z.string().nullable().optional()
+	})
+});
+
 function paginatedSchema<TSchema extends z.ZodType>(itemSchema: TSchema) {
 	return z.object({
 		items: z.array(itemSchema),

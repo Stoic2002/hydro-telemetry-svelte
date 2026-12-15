@@ -53,7 +53,10 @@ export const MONITORING_PARAMETERS = [
 	'const_unit_capacity_mw',
 	'const_n_units',
 	// Hasil rumus kustom (`POST /tags` protokol `derived`); `station` = kode rumus.
-	'rumus'
+	'rumus',
+	// Parameter kustom = parameter dengan nama baru (Swagger 15 Des 2026);
+	// `station` = KODE-nya, nama dari `label` tag.
+	'kustom'
 ] as const;
 
 export type MonitoringParameter = (typeof MONITORING_PARAMETERS)[number];

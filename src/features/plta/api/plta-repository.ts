@@ -19,7 +19,9 @@ import type {
 	TagBounds,
 	TagChanges,
 	TagFormula,
-	TagInput
+	TagInput,
+	TagSourceTestInput,
+	TagSourceTestResult
 } from '../model';
 
 export interface PLTARepository {
@@ -85,4 +87,12 @@ export interface PLTARepository {
 	 * diubah (rujukan melingkar); kosongkan untuk rumus baru.
 	 */
 	testFormula(pltaId: string, formula: TagFormula, code?: string): Promise<FormulaTestResult>;
+	/**
+	 * Khusus admin. Membaca sumber REST / OPC UA dari isian form tanpa menyimpan
+	 * (`POST /tags/uji`). OPC dibaca lewat sesi subscriber yang sudah berjalan;
+	 * node yang belum dilanggan bisa ±14 detik.
+	 */
+	testTagSource(input: TagSourceTestInput): Promise<TagSourceTestResult>;
+	/** Khusus admin. Uji tag REST / OPC UA tersimpan (`POST /tags/{id}/uji`), nonaktif pun bisa. */
+	testSavedTag(tagId: string): Promise<TagSourceTestResult>;
 }
