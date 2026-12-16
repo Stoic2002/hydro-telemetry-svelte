@@ -98,17 +98,22 @@
 	}
 </script>
 
+<!--
+	Lebar minimum 1056 px = jumlah lebar kolom, supaya muat di wadah tabel laptop
+	1366 px dengan sidebar terbuka (±1060 px). Dulu 1120 px, dan tombol ⋯ di ujung
+	kanan tersembunyi di balik gulir samping (16 Des 2026).
+-->
 <CatalogTable
 	columns={[
 		{ key: 'order', label: 'Urutan', class: 'w-20' },
 		{ key: 'plant', label: 'PLTA', class: 'min-w-52' },
-		{ key: 'river-basin', label: 'Wilayah Sungai', class: 'min-w-44' },
-		{ key: 'capacity', label: 'Kapasitas', class: 'w-32' },
-		{ key: 'coordinates', label: 'Koordinat', class: 'min-w-52' },
+		{ key: 'river-basin', label: 'Wilayah Sungai', class: 'min-w-40' },
+		{ key: 'capacity', label: 'Kapasitas', class: 'w-28' },
+		{ key: 'coordinates', label: 'Koordinat', class: 'min-w-44' },
 		{ key: 'status', label: 'Status', class: 'w-28' },
 		{ key: 'action', label: 'Aksi', class: canManage ? 'w-52' : 'w-36' }
 	]}
-	minWidthClass="min-w-[1120px]"
+	minWidthClass="min-w-[1056px]"
 	{searchInput}
 	searchPlaceholder="Cari kode atau nama PLTA…"
 	onSearchInputChange={(value) => (searchInput = value)}

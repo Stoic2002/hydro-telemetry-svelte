@@ -58,4 +58,22 @@ describe('Uji sumber tag tersimpan', () => {
 		expect(repository.testSavedTag).toHaveBeenCalledTimes(1);
 		expect(screen.queryByText(/Menguji sumber/)).not.toBeInTheDocument();
 	});
+
+	it('menulis waktu sumber sekali, tanpa jam ganda', async () => {
+		repository.testSavedTag.mockResolvedValue({
+			isSuccess: true,
+			protocol: 'opcua',
+			rawValue: 42,
+			value: 42,
+			quality: 'good',
+			sourceTime: '2026-12-16T03:46:00Z',
+			durationMs: 2,
+			message: 'OK — nilai terbaca: 42',
+			details: { httpStatus: null, excerpt: null, list: null, status: 'Good', valueType: 'Float' }
+		});
+		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		render(Harness, { props: { queryClient, tag: OPC_TAG } });
+
+		expect(await screen.findByText('16 Des 2026 10:46 WIB')).toBeInTheDocument();
+	});
 });

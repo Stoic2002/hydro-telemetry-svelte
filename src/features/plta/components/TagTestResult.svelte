@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Banner from '$components/ui/Banner.svelte';
-	import { formatDateWIB, formatTimeWIB } from '$shared/lib/date';
+	import { formatDateWIB } from '$shared/lib/date';
 	import type { TagSourceQuality, TagSourceTestResult } from '../model';
 
 	interface Props {
@@ -49,9 +49,9 @@
 			['Mutu', result.quality ? QUALITY_LABEL[result.quality] : '—'],
 			[
 				'Waktu sumber',
-				result.sourceTime
-					? `${formatDateWIB(result.sourceTime)} ${formatTimeWIB(result.sourceTime)} WIB`
-					: '—'
+				// `formatDateWIB` sudah memuat jam dan "WIB"; dulu jamnya ditempel lagi
+				// sehingga tertulis "16 Des 2026 10:46 WIB 10:46 WIB".
+				result.sourceTime ? formatDateWIB(result.sourceTime) : '—'
 			],
 			result.details.httpStatus !== null
 				? ['Status HTTP', String(result.details.httpStatus)]
