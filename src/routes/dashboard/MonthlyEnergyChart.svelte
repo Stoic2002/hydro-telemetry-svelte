@@ -41,9 +41,11 @@
 		actual: 'stroke-[2.5]'
 	};
 
-	const hasAnyValue = $derived(
-		hasEnergyValue(months, 'monthly') || hasEnergyValue(months, 'accumulated')
-	);
+	// Sumbu tanpa data tidak digambar: domain cadangannya 0–1, dan skala itu
+	// terbaca seolah ada akumulasi bernilai di bawah satu.
+	const hasMonthly = $derived(hasEnergyValue(months, 'monthly'));
+	const hasAccumulated = $derived(hasEnergyValue(months, 'accumulated'));
+	const hasAnyValue = $derived(hasMonthly || hasAccumulated);
 
 	function maximum(scope: 'monthly' | 'accumulated'): number {
 		const values = months.flatMap((month) =>
@@ -110,7 +112,7 @@
 				x1Domain={ENERGY_SERIES.map((item) => item.key)}
 				x1Range={({ xScale }) => [0, xScale.bandwidth()]}
 				yDomain={leftDomain}
-				padding={{ top: 14, right: 62, bottom: 28, left: 62 }}
+				padding={{ top: 14, right: hasAccumulated ? 62 : 14, bottom: 28, left: 62 }}
 				tooltipContext={{ mode: 'band' }}
 			>
 				<Svg>
@@ -119,18 +121,20 @@
 						rule={false}
 						tickMarks={false}
 						grid={{ class: 'stroke-chart-grid' }}
-						format={(value: number) => formatNumber(value, 0)}
+						format={(value: number) => (hasMonthly ? formatNumber(value, 0) : '')}
 						classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
 					/>
-					<Axis
-						placement="right"
-						rule={false}
-						tickMarks={false}
-						ticks={rightTicksInLeftSpace}
-						format={(value: number) =>
-							formatNumber(mapping.toRight(value), rightAxis.fractionDigits)}
-						classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
-					/>
+					{#if hasAccumulated}
+						<Axis
+							placement="right"
+							rule={false}
+							tickMarks={false}
+							ticks={rightTicksInLeftSpace}
+							format={(value: number) =>
+								formatNumber(mapping.toRight(value), rightAxis.fractionDigits)}
+							classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
+						/>
+					{/if}
 					<Axis
 						placement="bottom"
 						rule={false}
@@ -205,19 +209,23 @@
 						</span>
 					{/each}
 				</span>
-				<span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-					<span class="font-medium text-text-secondary">Akumulasi · sumbu kanan</span>
-					{#each series as item (item.key)}
-						<span class="flex items-center gap-1.5">
-							{#if item.key === 'target'}
-								<span class="w-4 border-t-2 border-dashed" style:border-color={item.color}></span>
-							{:else}
-								<span class="h-0.5 w-4 rounded-full" style:background-color={item.color}></span>
-							{/if}
-							{item.label}
-						</span>
-					{/each}
-				</span>
+				{#if hasAccumulated}
+					<span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+						<span class="font-medium text-text-secondary">Akumulasi · sumbu kanan</span>
+						{#each series as item (item.key)}
+							<span class="flex items-center gap-1.5">
+								{#if item.key === 'target'}
+									<span class="w-4 border-t-2 border-dashed" style:border-color={item.color}></span>
+								{:else}
+									<span class="h-0.5 w-4 rounded-full" style:background-color={item.color}></span>
+								{/if}
+								{item.label}
+							</span>
+						{/each}
+					</span>
+				{:else}
+					<span>Akumulasi belum diisi</span>
+				{/if}
 			</div>
 			<span class="flex items-center gap-1.5">
 				Satuan {unit}

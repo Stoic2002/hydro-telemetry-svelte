@@ -14,6 +14,11 @@ import type { MonitoringParameterLatest } from './model';
  *   jam** untuk kedua jenis itu, jadi angkanya langsung mm/jam dan bisa
  *   dipetakan ke kategori intensitas BMKG. Dulu FE mengambil nilai mentah dan
  *   meringkas 60 menit bergulir dengan maksimum, yang bisa mencampur dua jam.
+ * - **Sejak 17 Des 2026 titik `1h` berlabel AKHIR jam** (Swagger; dibuktikan
+ *   di staging: hujan 12:26–12:56 tercatat di titik 13:00), dan jam berjalan
+ *   menjadi titik pada waktu permintaan (mis. 10:42 = total 10:00–10:42).
+ *   Titik itu hanya ada bila penakar sudah mengirim di jam itu. Sampai 16 Des
+ *   titik berlabel awal jam — `rainHourFromPoint` menerjemahkannya.
  * - Penakar mengirim 0 saat kering. Jadi 0 berarti tidak hujan, sedangkan
  *   tidak ada pembacaan berarti penakarnya bermasalah — keduanya harus tampil
  *   berbeda.
@@ -37,10 +42,23 @@ const HOUR_MS = 60 * 60_000;
  */
 export const RAIN_GAUGE_STALE_MINUTES = 180;
 
-/** Total hujan satu jam; `start` = awal jam (bucket `1h` dari `/trends`). */
+/** Total hujan satu jam; `start` = awal jam yang dijumlah. */
 export interface RainHour {
 	start: string;
 	total: number;
+}
+
+/**
+ * Titik `1h` `/trends` → jam yang dijumlahnya. Titik tepat di pergantian jam
+ * menutup jam sebelumnya (10:00 = 09:00–10:00); titik di tengah jam adalah jam
+ * berjalan sampai waktu permintaan (10:42 = 10:00–sekarang). Pergantian jam
+ * UTC sama dengan WIB (+7 jam bulat).
+ */
+export function rainHourFromPoint(time: string, total: number): RainHour {
+	const end = Date.parse(time);
+	if (Number.isNaN(end)) return { start: time, total };
+	const start = Math.ceil(end / HOUR_MS) * HOUR_MS - HOUR_MS;
+	return { start: new Date(start).toISOString(), total };
 }
 
 export interface RainStationWindow {

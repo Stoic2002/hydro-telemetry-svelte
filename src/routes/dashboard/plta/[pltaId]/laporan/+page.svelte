@@ -42,6 +42,7 @@
 		toISODateWIB
 	} from '$shared/lib/date';
 	import { notificationStore } from '$shared/lib/notification.svelte';
+	import { displayUnit } from '$shared/utils/unit';
 	import HydrologyReportDownloads from './HydrologyReportDownloads.svelte';
 	import TimeseriesQuickDownload from './TimeseriesQuickDownload.svelte';
 
@@ -159,6 +160,13 @@
 		endDate = range.end;
 	}
 	let selectedParameters = $state<string[]>([]);
+	// Pilihan parameter milik satu PLTA. Halaman ini tidak dipasang ulang saat PLTA
+	// berganti, dan parameter yang tidak ada di PLTA baru ikut terkirim tanpa
+	// terlihat di daftarnya.
+	$effect(() => {
+		void pltaId;
+		selectedParameters = [];
+	});
 	let page = $state(1);
 	let searchInput = $state('');
 	let search = $state('');
@@ -549,7 +557,9 @@
 									<span class="block text-sm text-text-secondary">{option.label}</span>
 									<span class="mt-0.5 block truncate text-xs text-text-muted">
 										{option.stations.length > 0 ? `${option.stations.length} stasiun` : 'Tag aktif'}
-										{option.units.length > 0 ? ` · ${option.units.join(', ')}` : ''}
+										{option.units.length > 0
+											? ` · ${option.units.map((unit) => displayUnit(unit)).join(', ')}`
+											: ''}
 									</span>
 								</span>
 							</label>

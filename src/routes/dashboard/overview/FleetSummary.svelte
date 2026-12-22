@@ -303,7 +303,7 @@
 											<span class="font-mono tabular-nums">{counts.achievedCount}</span> tercapai
 										</span>
 										<span
-											class={`block ${counts.notAchievedCount > 0 ? 'font-medium text-status-danger-strong' : ''}`}
+											class={`block ${counts.notAchievedCount > 0 ? 'font-medium text-text-primary' : ''}`}
 										>
 											<span class="font-mono tabular-nums">{counts.notAchievedCount}</span> tidak tercapai
 										</span>

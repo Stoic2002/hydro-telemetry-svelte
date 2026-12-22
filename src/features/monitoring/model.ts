@@ -74,5 +74,4 @@ export interface PLTALatestMonitoring {
 	parameters: MonitoringParameterLatest[];
 }
 
-export type MonitoringConnectionStatus =
-	'idle' | 'connecting' | 'open' | 'reconnecting' | 'closed' | 'error';
+export type MonitoringConnectionStatus = 'idle' | 'connecting' | 'open' | 'reconnecting' | 'error';

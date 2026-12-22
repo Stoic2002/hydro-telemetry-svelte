@@ -27,6 +27,15 @@ const QUALITY_KIND: Readonly<Record<string, SensorProblemKind>> = {
 	impossible: 'impossible'
 };
 
+/**
+ * Pembacaan yang boleh tampil sebagai nilai: berisi angka dan mutunya tidak
+ * dinyatakan bermasalah. `impossible` tetap membawa angka (untuk penelusuran),
+ * jadi memeriksa `value !== null` saja tidak cukup.
+ */
+export function isUsableReading(reading: MonitoringParameterLatest): boolean {
+	return reading.value !== null && !((reading.quality?.trim().toLowerCase() ?? '') in QUALITY_KIND);
+}
+
 /** Komunikasi putus lebih genting dari nilai mustahil, jadi diurutkan lebih dulu. */
 const KIND_ORDER: Readonly<Record<SensorProblemKind, number>> = {
 	communication: 0,

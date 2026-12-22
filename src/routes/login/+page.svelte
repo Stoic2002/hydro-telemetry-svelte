@@ -10,6 +10,7 @@
 	import Input from '$components/controls/Input.svelte';
 	import Banner from '$components/ui/Banner.svelte';
 	import { Form } from '$shared/lib/form.svelte';
+	import logoUrl from '$shared/assets/logo.png';
 	import {
 		RETURN_PATH_PARAM,
 		SESSION_EXPIRED_PARAM,
@@ -53,7 +54,7 @@
 	<div class="flex h-fit w-fit flex-col items-center gap-6">
 		<div class="flex flex-col items-center gap-3">
 			<div class="flex size-14 shrink-0 items-center justify-center">
-				<img src="/logo.png" alt="Logo PLN Indonesia Power" class="size-14 object-contain" />
+				<img src={logoUrl} alt="Logo PLN Indonesia Power" class="size-14 object-contain" />
 			</div>
 			<div class="flex flex-col items-center gap-0.5">
 				<h1

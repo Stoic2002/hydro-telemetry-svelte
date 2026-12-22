@@ -81,6 +81,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				notes: [
 					'Seluruh menu ada di sidebar kiri. Menu yang tampil menyesuaikan peran akun Anda.',
 					'Tombol panel di kiri logo, di pojok kiri atas sidebar, menciutkan sidebar menjadi deretan ikon. Tekan lagi untuk memperluasnya. Saat ciut, arahkan kursor ke ikon untuk melihat nama menunya.',
+					'**Sembunyikan menu** di dasar sidebar, di atas nama akun, menyembunyikan sidebar sepenuhnya sehingga halaman selebar layar. Tombol panel di pojok kiri atas menampilkannya kembali. Pintasannya **Ctrl+B** (**⌘B** di Mac), dan pilihan ini diingat browser.',
 					'Di layar kecil, sidebar tersembunyi. Buka dengan tombol menu di kiri atas.'
 				]
 			},
@@ -224,7 +225,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				example: 'source-markers',
 				notes: [
 					'Menampilkan kondisi **hari ini** untuk tiga zona: hulu, bendungan, dan hilir.',
-					'Legenda penanda sumber ada di bawah citra bendungan, tepat di atas kartu Hulu, Bendungan, dan Hilir. Penanda **Realtime aktif** berarti koneksi ke server terbuka dan nilai sensor langsung masuk begitu dikirim. Bila tertulis **Realtime belum aktif**, tekan **Hubungkan ulang** bila tombol itu muncul.',
+					'Legenda penanda sumber ada di bawah citra bendungan, tepat di atas kartu Hulu, Bendungan, dan Hilir. Penanda **Realtime aktif** berarti koneksi ke server terbuka. Seluruh angka panel diperbarui otomatis paling lama tiap satu menit, tanpa memuat ulang halaman. Bila tertulis **Realtime belum aktif**, aplikasi terus mencoba menyambung sendiri; tekan **Hubungkan ulang** bila tombol itu muncul dan Anda tidak ingin menunggu.',
 					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
 					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian, Isian manual, atau Ringkas). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.',
 					'Rencana debit turbin per unit menampilkan rencana yang berlaku saat ini. Tekan **Jadwal** di barisnya untuk melihat rencana sehari penuh per rentang jam; rentang yang sedang berlaku ditandai **berlaku**.'

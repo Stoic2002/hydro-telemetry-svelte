@@ -21,8 +21,8 @@
  *    tetap, dan menambah tema gelap berarti mengukur ulang seluruh warna zona,
  *    seri grafik, dan ubin radar peta.
  *
- * Nama token dipertahankan dari versi React (`surface-*`, `text-*`, `border-*`)
- * supaya `system-style-design-guide.md` tetap terbaca; yang berubah nilainya.
+ * Nama token dipertahankan dari versi React (`surface-*`, `text-*`, `border-*`);
+ * yang berubah nilainya.
  */
 
 @theme {
@@ -95,8 +95,13 @@
 
 	/* Aksen — satu-satunya. */
 	--color-brand-primary: #22d3ee;
-	--color-brand-primary-strong: #0891b2;
-	--color-brand-primary-pressed: #0e7490;
+	/*
+	 * `-strong` dipakai untuk teks tautan 12px dan latar tombol primer, jadi
+	 * kontrasnya harus lolos AA: #0e7490 = 5,36 : 1 terhadap putih. Dulu #0891b2,
+	 * hanya 3,68 : 1 (22 Des 2026). Warna seri grafik punya tokennya sendiri.
+	 */
+	--color-brand-primary-strong: #0e7490;
+	--color-brand-primary-pressed: #155e75; /* 7,27 : 1 */
 	--color-brand-tint: #ecfeff;
 	--color-brand-tint-border: #a5f3fc;
 

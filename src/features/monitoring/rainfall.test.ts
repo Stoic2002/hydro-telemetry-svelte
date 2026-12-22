@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
 	rainGauges,
+	rainHourFromPoint,
 	rainIntensity,
 	summarizeMeasuredRain,
 	type RainStationWindow
@@ -133,6 +134,40 @@ describe('summarizeMeasuredRain', () => {
 
 	it('menganggap penakar tanpa waktu pembacaan sebagai diam', () => {
 		expect(summarizeMeasuredRain('plta', [station('A', null)], NOW).status).toBe('stale');
+	});
+});
+
+describe('rainHourFromPoint (titik 1h berlabel akhir jam, 17 Des 2026)', () => {
+	it('titik di pergantian jam menutup jam sebelumnya', () => {
+		expect(rainHourFromPoint('2026-12-16T13:00:00+07:00', 5)).toEqual({
+			start: '2026-12-16T05:00:00.000Z',
+			total: 5
+		});
+	});
+
+	it('titik pada waktu permintaan adalah jam berjalan', () => {
+		expect(rainHourFromPoint('2026-12-17T10:42:15+07:00', 1.2).start).toBe(
+			'2026-12-17T03:00:00.000Z'
+		);
+	});
+
+	it('menandai jam berjalan dari titik waktu permintaan, bukan titik jam terakhir', () => {
+		// 11.30 WIB: titik 11:00 = hujan 10:00–11:00 (lengkap), titik 11:30 = jam berjalan.
+		const rain = summarizeMeasuredRain(
+			'plta-1',
+			[
+				{
+					station: 'ARR_GI',
+					latestTime: minutesAgo(5),
+					hours: [
+						rainHourFromPoint('2026-09-25T04:00:00Z', 6),
+						rainHourFromPoint('2026-09-25T04:30:00Z', 2)
+					]
+				}
+			],
+			NOW
+		);
+		expect(rain.peak).toMatchObject({ start: hourStart(1), total: 6, inProgress: false });
 	});
 });
 

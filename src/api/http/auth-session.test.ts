@@ -109,6 +109,18 @@ describe('penyimpanan token', () => {
 });
 
 describe('refreshAuthSession', () => {
+	// Kanal sunyi: `BroadcastChannel` asli mengantar pesan ke salinan modul dari
+	// kasus uji sebelumnya, yang lalu menjawab sebagai "tab lain".
+	beforeEach(() => {
+		vi.stubGlobal(
+			'BroadcastChannel',
+			class {
+				addEventListener() {}
+				postMessage() {}
+			}
+		);
+	});
+
 	it('tidak menghubungi server bila belum ada sesi', async () => {
 		const auth = await loadModule();
 
@@ -307,6 +319,75 @@ describe('berbagi sesi ke tab baru', () => {
 		const tab = await openTab();
 		await expect(tab.requestSessionFromOtherTabs(20)).resolves.toBeNull();
 		expect(tab.getAuthTokens()).toBeNull();
+	});
+
+	/** Tab yang sudah login; storage dikosongkan karena jsdom membaginya antar-"tab". */
+	async function openSignedInTab(tokens = TOKENS): Promise<AuthSessionModule> {
+		window.sessionStorage.clear();
+		const tab = await openTab();
+		tab.setAuthTokens(tokens);
+		return tab;
+	}
+	const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+
+	it('dua tab me-refresh bersamaan: yang kalah cepat memakai token tab lain', async () => {
+		const slow = await openSignedInTab();
+		const fast = await openSignedInTab();
+		const slowResponse = deferred<Response>();
+		fetchMock
+			.mockReturnValueOnce(slowResponse.promise)
+			.mockResolvedValueOnce(jsonResponse(NEXT_TOKENS));
+
+		const slowRefresh = slow.refreshAuthSession();
+		await fast.refreshAuthSession();
+		await flush();
+		slowResponse.resolve(jsonResponse({ ...NEXT_TOKENS, access_token: 'tidak-dipakai' }));
+
+		// Dulu `null`: simpan data yang menunggu refresh ini gagal 401.
+		await expect(slowRefresh).resolves.toEqual(NEXT_TOKENS);
+		expect(slow.getAuthTokens()).toEqual(NEXT_TOKENS);
+	});
+
+	it('tab yang melewatkan siaran rotasi mengambil penggantinya, bukan mengakhiri sesi', async () => {
+		const active = await openSignedInTab();
+		fetchMock.mockResolvedValueOnce(jsonResponse(NEXT_TOKENS));
+		await active.refreshAuthSession();
+		await flush();
+		// Dibuka sesudah siaran lewat, dengan refresh token yang sudah ditukar.
+		const frozen = await openSignedInTab();
+		fetchMock.mockResolvedValueOnce(jsonResponse({ detail: 'sudah ditukar' }, 401));
+
+		await expect(frozen.refreshAuthSession()).resolves.toEqual(NEXT_TOKENS);
+		expect(active.getAuthTokens()).toEqual(NEXT_TOKENS);
+	});
+
+	it('sesi yang ditolak server hanya mengeluarkan tab bersesi sama', async () => {
+		const expired = await openSignedInTab();
+		const twin = await openSignedInTab();
+		const other = await openSignedInTab({ ...TOKENS, refresh_token: 'refresh-akun-lain' });
+		fetchMock.mockResolvedValue(jsonResponse({ detail: 'ditolak' }, 401));
+
+		await expect(expired.refreshAuthSession()).resolves.toBeNull();
+		await flush();
+
+		expect(expired.getAuthTokens()).toBeNull();
+		expect(twin.getAuthTokens()).toBeNull();
+		expect(other.getAuthTokens()?.refresh_token).toBe('refresh-akun-lain');
+	});
+
+	it('logout selama refresh tidak dihidupkan lagi oleh token tab lain', async () => {
+		const active = await openSignedInTab();
+		fetchMock.mockResolvedValueOnce(jsonResponse(NEXT_TOKENS));
+		await active.refreshAuthSession();
+		await flush();
+		const leaving = await openSignedInTab();
+		fetchMock.mockResolvedValueOnce(jsonResponse({}, 401));
+
+		const refreshing = leaving.refreshAuthSession();
+		leaving.clearAuthTokens();
+		await expect(refreshing).resolves.toBeNull();
+		await flush();
+		expect(leaving.getAuthTokens()).toBeNull();
 	});
 
 	it('rotasi refresh token ikut ke tab bersesi sama, tidak ke tab berakun lain', async () => {

@@ -17,11 +17,13 @@
 	import {
 		MONTHLY_HYDROLOGY_CONDITIONS,
 		buildMonthlyHydrologyPayload,
+		clearedMonthlyNumbers,
 		createEmptyMonthlyForm,
 		isEmptyMonthlyHydrologyPayload,
 		isLegacyHydrologyCondition,
 		matchHydrologyCondition,
-		type MonthlyHydrologyFormValues
+		type MonthlyHydrologyFormValues,
+		type MonthlyNumberKey
 	} from '../monthly-form';
 
 	interface Props {
@@ -37,10 +39,6 @@
 
 	let { isOpen, pltaId, plantName, year, month, monthLabel, record, onClose }: Props = $props();
 
-	type NumberKey = Exclude<
-		keyof MonthlyHydrologyFormValues,
-		'hydrologyPrediction' | 'hydrologyTarget' | 'hydrologyActual'
-	>;
 	type ConditionKey = 'hydrologyTarget' | 'hydrologyPrediction' | 'hydrologyActual';
 
 	const CONDITION_FIELDS: { key: ConditionKey; label: string }[] = [
@@ -58,7 +56,7 @@
 			title: string;
 			unit: string;
 			description: string;
-			fields: { key: NumberKey; label: string }[];
+			fields: { key: MonthlyNumberKey; label: string }[];
 		}[]
 	>([
 		{
@@ -162,6 +160,15 @@
 		valuesBaseline = JSON.stringify(next);
 	});
 
+	/** Angka tersimpan yang dikosongkan; server tetap memakai nilai lamanya. */
+	const clearedNumbers = $derived(clearedMonthlyNumbers(values, record));
+
+	function clearedHint(key: MonthlyNumberKey): string | undefined {
+		if (!clearedNumbers.includes(key)) return undefined;
+		const saved = (record?.[key] ?? 0).toLocaleString('id-ID');
+		return `Tidak bisa dikosongkan: nilai tersimpan ${saved} tetap berlaku. Ganti dengan angka yang benar.`;
+	}
+
 	const isPending = $derived(upsertMutation.isPending);
 	const isDirty = $derived(JSON.stringify(values) !== valuesBaseline);
 
@@ -185,12 +192,23 @@
 			return;
 		}
 
+		// Dihitung sebelum menyimpan: sesudahnya data dimuat ulang dan form terisi
+		// kembali dengan nilai lama, sehingga tidak ada lagi yang tampak kosong.
+		const clearedCount = clearedNumbers.length;
+
 		try {
 			await upsertMutation.mutateAsync({ pltaId, year, month, ...payload });
-			notificationStore.addToast({
-				type: 'success',
-				message: `Data hidrologi ${monthLabel} ${year} berhasil disimpan`
-			});
+			notificationStore.addToast(
+				clearedCount > 0
+					? {
+							type: 'warning',
+							message: `Data hidrologi ${monthLabel} ${year} disimpan, kecuali ${clearedCount} angka yang dikosongkan: nilai lamanya tetap berlaku`
+						}
+					: {
+							type: 'success',
+							message: `Data hidrologi ${monthLabel} ${year} berhasil disimpan`
+						}
+			);
 			onClose();
 		} catch (error) {
 			notificationStore.addToast({ type: 'error', message: getHydrologyErrorMessage(error) });
@@ -252,6 +270,7 @@
 						step="any"
 						placeholder="0"
 						disabled={isPending}
+						helperText={clearedHint(field.key)}
 						bind:value={values[field.key]}
 					/>
 				{/each}

@@ -41,6 +41,16 @@ describe('grafik energi bulanan + akumulasi', () => {
 		).toBeInTheDocument();
 	});
 
+	it('tanpa akumulasi, sumbu kanan dan legendanya tidak digambar', () => {
+		render(MonthlyEnergyChart, {
+			props: { months: months([{ month: 1, targetProductionMwh: 100 }]) }
+		});
+
+		expect(screen.getByText('Bulanan · sumbu kiri')).toBeInTheDocument();
+		expect(screen.queryByText('Akumulasi · sumbu kanan')).not.toBeInTheDocument();
+		expect(screen.getByText('Akumulasi belum diisi')).toBeInTheDocument();
+	});
+
 	it('satu grafik dengan legenda batang (sumbu kiri) dan garis (sumbu kanan)', () => {
 		render(MonthlyEnergyChart, {
 			props: {

@@ -3,6 +3,7 @@ import { alignTrendRange, trendsRepository } from '$features/trends';
 import {
 	RAIN_GAUGE_STALE_MINUTES,
 	rainGauges,
+	rainHourFromPoint,
 	summarizeMeasuredRain,
 	type MeasuredRain
 } from '../rainfall';
@@ -127,7 +128,7 @@ async function fetchMeasuredRain(wsIds: string[], signal: AbortSignal): Promise<
 					return {
 						station: gauge.station,
 						latestTime: gauge.time,
-						hours: series.points.map(({ time, value }) => ({ start: time, total: value }))
+						hours: series.points.map(({ time, value }) => rainHourFromPoint(time, value))
 					};
 				})
 			);

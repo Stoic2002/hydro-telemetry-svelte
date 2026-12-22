@@ -61,12 +61,13 @@ bun run build:staging # -> dist-staging/
 
 ## 3. Environment
 
-| Variabel                 | Wajib | Keterangan                                                                                                                                                                                                                               |
-| ------------------------ | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `VITE_API_BASE_URL`      | ya    | **Host saja**, tanpa `/api` atau `/api/v1` — setiap endpoint repository sudah memuat prefix itu. Isi `/` bila backend diproksikan pada origin yang sama (lihat [Proxy API](#proxy-api---api))                                            |
-| `VITE_ERROR_REPORT_URL`  | tidak | Kolektor error di jaringan lokal. Kosong berarti laporan hanya disimpan di memori browser                                                                                                                                                |
-| `VITE_CLOUD_IMAGERY_URL` | tidak | Alamat WMTS NASA GIBS untuk citra awan Himawari di peta Overview (bawaan `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best`). Kosongkan pada jaringan tertutup untuk mematikan overlay sekaligus menghentikan request yang pasti gagal |
-| `VITE_DEV_ALLOWED_HOSTS` | tidak | Dev server saja. Host tambahan yang boleh mengakses `bun run dev`, dipisah koma. Diperlukan saat dev server dibuka lewat tunnel                                                                                                          |
+| Variabel                 | Wajib | Keterangan                                                                                                                                                                                                                                         |
+| ------------------------ | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `VITE_API_BASE_URL`      | ya    | **Host saja**, tanpa `/api` atau `/api/v1` — setiap endpoint repository sudah memuat prefix itu. Isi `/` bila backend diproksikan pada origin yang sama (lihat [Proxy API](#proxy-api---api))                                                      |
+| `VITE_ERROR_REPORT_URL`  | tidak | Kolektor error di jaringan lokal. Kosong berarti laporan hanya disimpan di memori browser                                                                                                                                                          |
+| `VITE_CLOUD_IMAGERY_URL` | tidak | Alamat WMTS NASA GIBS untuk citra awan Himawari di peta Overview (bawaan `https://gibs.earthdata.nasa.gov/wmts/epsg3857/best`). Kosongkan pada jaringan tertutup untuk mematikan overlay sekaligus menghentikan request yang pasti gagal           |
+| `VITE_DEV_ALLOWED_HOSTS` | tidak | Dev server saja. Host tambahan yang boleh mengakses `bun run dev`, dipisah koma. Diperlukan saat dev server dibuka lewat tunnel                                                                                                                    |
+| `API_PROXY_TARGET`       | tidak | `vite dev`/`vite preview` saja. Backend tujuan proxy `/api` (termasuk WebSocket), dipasangkan dengan `VITE_API_BASE_URL=/` — mis. untuk penguji lewat tunnel yang hanya meneruskan port frontend. Tanpa awalan `VITE_`, jadi tidak ikut ter-bundle |
 
 Nama variabel sengaja **tidak** dipindahkan ke konvensi `PUBLIC_` milik
 SvelteKit: `import.meta.env.VITE_*` tetap bekerja lewat Vite, dan mengubahnya
@@ -104,7 +105,7 @@ Alias: `$api`, `$components`, `$core`, `$features`, `$shared`.
 dihapus dan composition root memakai `src/core`.
 
 Detail lapisan dan arah dependensi ada di [`docs/architecture.md`](docs/architecture.md).
-Aturan visual ada di [`system-style-design-guide.md`](system-style-design-guide.md).
+Bahasa visual ada di [`docs/design-system.md`](docs/design-system.md); token dan penyimpangan yang disengaja ada di `src/routes/layout.css`.
 
 ---
 
@@ -124,6 +125,11 @@ Server statisnya sendiri ditulis sengaja, tidak memakai `vite preview` seperti
 versi React: SvelteKit mengabaikan `--outDir` dan menyajikan hasil build
 terakhir apa pun itu, sehingga service staging bisa menyajikan bundle production
 tanpa satu pun pesan error.
+
+Berkas teks (JS, CSS, JSON, HTML) dikirim terkompresi brotli/gzip dan hasilnya
+disimpan di memori. Aset di `/_app/` yang tidak ada dijawab 404, bukan
+`index.html`. Perubahan pada server ini baru berlaku sesudah service-nya
+di-restart (`deploy.sh` sudah melakukannya).
 
 ### Proxy API (`--api`)
 

@@ -153,6 +153,29 @@ export function buildMonthlyHydrologyPayload(
 	};
 }
 
+export type MonthlyNumberKey = Exclude<
+	keyof MonthlyHydrologyFormValues,
+	'hydrologyPrediction' | 'hydrologyTarget' | 'hydrologyActual'
+>;
+
+/**
+ * Angka tersimpan yang dikosongkan di form. Server tidak punya cara
+ * menghapusnya (`null` = tidak menimpa), jadi form harus mengatakannya —
+ * dulu simpannya dilaporkan berhasil padahal angka lama tetap berlaku.
+ */
+export function clearedMonthlyNumbers(
+	values: MonthlyHydrologyFormValues,
+	saved: Partial<Record<MonthlyNumberKey, number | null>> | undefined
+): MonthlyNumberKey[] {
+	const keys = Object.keys(createEmptyMonthlyForm()) as (keyof MonthlyHydrologyFormValues)[];
+	return keys.filter(
+		(key): key is MonthlyNumberKey =>
+			!key.startsWith('hydrology') &&
+			typeof saved?.[key as MonthlyNumberKey] === 'number' &&
+			optionalNumber(values[key as MonthlyNumberKey]) === undefined
+	);
+}
+
 /** Kiriman tanpa satu pun nilai akan menimpa seluruh data dengan "tidak ada". */
 export function isEmptyMonthlyHydrologyPayload(payload: MonthlyHydrologyPayload): boolean {
 	return Object.values(payload).every((value) => value === undefined);

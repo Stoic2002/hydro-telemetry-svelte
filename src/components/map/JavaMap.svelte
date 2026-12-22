@@ -138,6 +138,22 @@
 
 	const isMapReady = $derived(Boolean(mapLayers && !plantsQuery.isPending));
 
+	/**
+	 * Lapisan hujan dimuat sesudah peta: citra awan dari NASA GIBS (±1–2 dtk)
+	 * dan hujan terukur dari snapshot monitoring per Wilayah Sungai (±3 dtk di
+	 * staging, 17 Des 2026, hampir seluruhnya menunggu server). Peta tidak
+	 * ditahan; selama itu panel Awan Hujan menampilkan shimmer di tempat isinya
+	 * dan pojok peta memberi tahu lapisannya menyusul. Dulu bagian Hujan terukur
+	 * tidak dirender sama sekali sampai datanya ada, lalu muncul tiba-tiba.
+	 */
+	const isMeasuredRainLoading = $derived(
+		measuredRainQuery.isPending && measuredRainQuery.fetchStatus !== 'idle'
+	);
+	const isCloudLoading = $derived(isPrecipitationVisible && cloudStatus === 'loading');
+	const isRainLayerLoading = $derived(
+		showPrecipitation && (isCloudLoading || isMeasuredRainLoading)
+	);
+
 	$effect(() => {
 		const container = mapContainer;
 		if (!container || !isMapReady) return;
@@ -755,6 +771,17 @@
 				</div>
 			{/if}
 
+			{#if isRainLayerLoading}
+				<!-- Kanan atas: kiri atas dipakai kartu sorot PLTA, kiri bawah penunjuk utara. -->
+				<div
+					class="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-2 rounded-full border border-border-subtle bg-surface-raised/95 px-3 py-1.5 text-xs text-text-muted shadow-panel backdrop-blur-sm sm:top-4 sm:right-4"
+				>
+					<span aria-hidden="true" class="size-2 animate-pulse rounded-full bg-brand-primary-strong"
+					></span>
+					Memuat lapisan hujan…
+				</div>
+			{/if}
+
 			{#if plantList.length === 0}
 				<div
 					class="absolute inset-x-4 top-4 rounded-xl border border-border-subtle bg-surface-raised/95 px-4 py-3 text-center text-sm text-text-muted backdrop-blur-sm"
@@ -856,9 +883,20 @@
 								{:else if cloudStatus === 'error'}
 									<span class="text-status-warning-strong">Tidak tersedia</span>
 								{:else if cloudStatus === 'loading'}
-									<span class="animate-pulse text-text-muted">Memuat…</span>
+									<span aria-hidden="true" class="skeleton-shimmer h-3.5 w-16 rounded"></span>
+									<span class="sr-only">Memuat citra awan…</span>
 								{/if}
 							</p>
+							{#if cloudStatus === 'loading'}
+								<div aria-hidden="true" class="mt-2 flex flex-col gap-1.5">
+									<div class="skeleton-shimmer h-1.5 w-full rounded-full"></div>
+									<div class="flex justify-between">
+										<div class="skeleton-shimmer h-3 w-14 rounded"></div>
+										<div class="skeleton-shimmer h-3 w-12 rounded"></div>
+									</div>
+									<div class="skeleton-shimmer h-3 w-40 rounded"></div>
+								</div>
+							{/if}
 							{#if cloudStatus === 'ready' && cloudImagery}
 								{#if cloudImagery.hasRainClouds}
 									<div class="mt-2">
@@ -890,13 +928,20 @@
 						awan dimatikan. Daftar, bukan hanya penanda, karena sebagian PLTA
 						berpenakar belum punya koordinat dan tidak muncul di peta.
 					-->
-					{#if measuredRainQuery.isError || measuredRainList.length > 0}
+					{#if isMeasuredRainLoading || measuredRainQuery.isError || measuredRainList.length > 0}
 						<div role="status" class="mt-2.5 border-t border-surface-overlay pt-2">
 							<p class="text-xs font-medium text-text-secondary">
 								Hujan terukur
 								<span class="font-normal text-text-muted">· total per jam</span>
 							</p>
-							{#if measuredRainQuery.isError}
+							{#if isMeasuredRainLoading}
+								<div aria-hidden="true" class="mt-1.5 flex flex-col gap-1.5">
+									<div class="skeleton-shimmer h-3 w-full rounded"></div>
+									<div class="skeleton-shimmer h-3 w-24 rounded"></div>
+									<div class="skeleton-shimmer h-3 w-36 rounded"></div>
+								</div>
+								<span class="sr-only">Memuat hujan terukur…</span>
+							{:else if measuredRainQuery.isError}
 								<p class="mt-1 text-xs text-status-warning-strong">Tidak tersedia</p>
 							{:else}
 								{#if dryRainEntries.length > 0}

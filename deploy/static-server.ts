@@ -27,6 +27,9 @@
  * `VITE_API_BASE_URL=/` saat build.
  */
 
+import { promisify } from 'node:util';
+import { brotliCompress, constants, gzip } from 'node:zlib';
+
 const KNOWN_FLAGS = new Set(['--dir', '--port', '--api']);
 
 const args = new Map<string, string>();
@@ -89,14 +92,93 @@ if (!(await indexFile.exists())) {
 	process.exit(1);
 }
 
+const NO_STORE = 'no-cache, no-store, must-revalidate';
+
 /**
  * Aset ber-hash aman di-cache selamanya; `index.html` tidak boleh di-cache sama
  * sekali supaya rilis baru langsung terpakai tanpa hard-refresh operator.
  */
 function cacheControlFor(pathname: string): string {
 	if (pathname.startsWith('/_app/immutable/')) return 'public, max-age=31536000, immutable';
+	// Dibaca SvelteKit untuk mengetahui ada rilis baru; salinan basi menahannya.
+	if (pathname === '/_app/version.json') return NO_STORE;
 	if (pathname.endsWith('.json')) return 'public, max-age=3600';
-	return 'no-cache, no-store, must-revalidate';
+	return NO_STORE;
+}
+
+const compressBrotli = promisify(brotliCompress);
+const compressGzip = promisify(gzip);
+
+type Encoding = 'br' | 'gzip';
+
+/** Font dan gambar (woff2, avif, png) sudah terkompresi; hanya teks yang diolah. */
+const COMPRESSIBLE_TYPE = /^(text\/|application\/(javascript|json|manifest\+json|xml)|image\/svg)/;
+/** Di bawah ini penghematannya kalah oleh header tambahannya. */
+const MIN_COMPRESS_BYTES = 1024;
+
+function acceptedEncoding(request: Request): Encoding | null {
+	const offered = new Map(
+		(request.headers.get('accept-encoding') ?? '').split(',').map((part) => {
+			const [name, ...params] = part.trim().toLowerCase().split(';');
+			const quality = params.map((value) => value.trim()).find((value) => value.startsWith('q='));
+			return [name.trim(), quality ? Number(quality.slice(2)) : 1] as const;
+		})
+	);
+	if ((offered.get('br') ?? 0) > 0) return 'br';
+	if ((offered.get('gzip') ?? 0) > 0) return 'gzip';
+	return null;
+}
+
+/**
+ * Hasil kompresi disimpan di memori, jadi tiap berkas hanya dikompresi sekali.
+ * Kuncinya memuat waktu ubah dan ukuran: build baru ke direktori yang sama tidak
+ * boleh tersaji dari salinan lama. Yang disimpan adalah promise-nya, supaya dua
+ * permintaan bersamaan tidak mengompresi berkas yang sama dua kali.
+ */
+const compressed = new Map<string, { version: string; body: Promise<Uint8Array> }>();
+
+function compressFile(file: Bun.BunFile, encoding: Encoding): Promise<Uint8Array> {
+	const key = `${encoding}:${file.name}`;
+	const version = `${file.lastModified}-${file.size}`;
+	const cached = compressed.get(key);
+	if (cached?.version === version) return cached.body;
+
+	const body = file.arrayBuffer().then((content) =>
+		encoding === 'br'
+			? compressBrotli(content, {
+					// Tingkat 11 (bawaan) memakan detik untuk berkas besar.
+					params: { [constants.BROTLI_PARAM_QUALITY]: 9 }
+				})
+			: compressGzip(content)
+	);
+	compressed.set(key, { version, body });
+	// Kegagalan tidak disimpan; permintaan berikutnya mencoba lagi.
+	body.catch(() => compressed.delete(key));
+	return body;
+}
+
+async function serveFile(
+	request: Request,
+	file: Bun.BunFile,
+	cacheControl: string
+): Promise<Response> {
+	const headers = new Headers({ 'Content-Type': file.type, 'Cache-Control': cacheControl });
+	if (!COMPRESSIBLE_TYPE.test(file.type) || file.size < MIN_COMPRESS_BYTES) {
+		return new Response(file, { headers });
+	}
+
+	headers.set('Vary', 'Accept-Encoding');
+	const encoding = acceptedEncoding(request);
+	if (!encoding) return new Response(file, { headers });
+
+	try {
+		const body = await compressFile(file, encoding);
+		headers.set('Content-Encoding', encoding);
+		return new Response(body as Uint8Array<ArrayBuffer>, { headers });
+	} catch (error) {
+		console.error(`Kompresi gagal: ${error instanceof Error ? error.message : String(error)}`);
+		return new Response(file, { headers });
+	}
 }
 
 function isApiPath(pathname: string): boolean {
@@ -214,20 +296,20 @@ Bun.serve<SocketData>({
 
 		const file = Bun.file(`${rootDir}${pathname}`);
 		if (pathname !== '/' && (await file.exists())) {
-			return new Response(file, {
-				headers: { 'Cache-Control': cacheControlFor(pathname) }
-			});
+			return serveFile(request, file, cacheControlFor(pathname));
+		}
+
+		// Aset build yang tidak ada berarti tab masih memakai rilis lama. Jawaban
+		// index.html berstatus 200 membuat browser menolak HTML sebagai modul
+		// JavaScript dengan galat yang menyesatkan; 404 tidak boleh di-cache.
+		if (pathname.startsWith('/_app/')) {
+			return new Response('Not found', { status: 404, headers: { 'Cache-Control': 'no-store' } });
 		}
 
 		// Fallback SPA. Tanpa ini, refresh pada rute dalam seperti
 		// /dashboard/plta/<id>/trends menghasilkan 404 — berkas dengan nama itu
 		// memang tidak ada di disk.
-		return new Response(indexFile, {
-			headers: {
-				'Content-Type': 'text/html; charset=utf-8',
-				'Cache-Control': 'no-cache, no-store, must-revalidate'
-			}
-		});
+		return serveFile(request, indexFile, NO_STORE);
 	},
 	websocket: {
 		open(ws) {

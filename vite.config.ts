@@ -36,6 +36,25 @@ function readAllowedHosts(mode: string): string[] {
 		.filter(Boolean);
 }
 
+/**
+ * Proxy `/api` untuk `vite dev` dan `vite preview`, padanan `--api` pada
+ * `deploy/static-server.ts`. Dipakai bersama `VITE_API_BASE_URL=/` saat
+ * browser tidak bisa menjangkau backend sendiri — mis. penguji lewat tunnel
+ * yang hanya meneruskan port frontend, sementara backend di IP Tailscale.
+ *
+ * Nama variabelnya sengaja tanpa awalan `VITE_` supaya alamat backend tidak
+ * ikut ter-bundle. Kosong = tanpa proxy, perilaku lama.
+ */
+function readApiProxy(mode: string) {
+	const { API_PROXY_TARGET } = loadEnv(mode, process.cwd(), '');
+	const target = API_PROXY_TARGET?.trim();
+	if (!target) return undefined;
+
+	// `ws: true` untuk WebSocket monitoring; header `Sec-WebSocket-Protocol`
+	// (token `bearer`) diteruskan apa adanya beserta jawabannya.
+	return { '/api': { target, changeOrigin: true, ws: true } };
+}
+
 export default defineConfig(({ mode }) => ({
 	plugins: [
 		tailwindcss(),
@@ -150,10 +169,12 @@ export default defineConfig(({ mode }) => ({
 	server: {
 		port: portsForMode(mode).dev,
 		strictPort: true,
-		allowedHosts: readAllowedHosts(mode)
+		allowedHosts: readAllowedHosts(mode),
+		proxy: readApiProxy(mode)
 	},
 	preview: {
 		port: portsForMode(mode).preview,
-		strictPort: true
+		strictPort: true,
+		proxy: readApiProxy(mode)
 	}
 }));

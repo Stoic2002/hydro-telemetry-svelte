@@ -96,8 +96,9 @@ class AuthStore {
 			} catch (error) {
 				const isRejected =
 					ApiError.isApiError(error) && (error.isUnauthorized || error.isForbidden);
+				// Hanya tab bersesi sama; tab yang login dengan akun lain tidak ikut keluar.
 				if (isRejected) {
-					clearAuthTokens({ broadcast: true });
+					clearAuthTokens({ broadcast: 'same-session' });
 				}
 
 				this.user = null;

@@ -116,7 +116,7 @@
 		Tanpa foto bendungan — atau ketika fotonya gagal dimuat — kartu berdiri
 		sendiri dan skema generik yang menggantikan perannya sebagai penjelas
 		urutan aliran. Inilah yang membuat fitur ini aman dirilis sebelum berkas
-		fotonya ada di `static/dam/`.
+		fotonya ada di `features/plta/dam/`.
 	-->
 	<!--
 		`items-start`: tiap kartu setinggi jumlah parameternya sendiri. Tanpa itu

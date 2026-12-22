@@ -192,6 +192,8 @@ Satu komponen per berkas. `SourceMarker`/`SourceMarkerLegend` dan
   unduhan, pelaporan error, `form.svelte.ts`, `object-url.svelte.ts`, dan
   `notification.svelte.ts`.
 - `shared/utils`: fungsi kecil, pure, bebas state — formatter angka dan grafik.
+- `shared/assets`: gambar lintas halaman yang diimpor lewat Vite, mis. logo
+  (login dan sidebar).
 
 Boleh berisi state selama state itu benar-benar lintas fitur.
 `shared/lib/notification.svelte.ts` (toast global) contohnya: dipakai hidrologi,
@@ -204,10 +206,18 @@ yang memilikinya.
 
 ### `static`
 
-Berkas yang harus mempertahankan nama/path dan diakses lewat URL root: logo,
-favicon, GeoJSON peta, template Excel, dan foto bendungan.
+Berkas yang harus mempertahankan nama/path dan diakses lewat URL root: favicon,
+GeoJSON peta, dan template Excel.
 
-**Gambar bendungan** (`static/dam/<nama>.avif`, dirujuk
+`deploy/static-server.ts` mengirim isi `static/` dengan `no-store` tanpa ETag,
+jadi browser mengunduhnya ulang di setiap kunjungan. Gambar yang tidak harus
+berada di URL tetap karena itu **diimpor lewat Vite** (`import url from
+'./x.avif'`): namanya diberi hash dan ikut cache `immutable` satu tahun di
+`/_app/immutable/`. Mengganti isi berkas mengganti hash-nya, jadi tidak ada
+gambar basi. Logo (`shared/assets/logo.png`) dan foto bendungan dipindah ke
+`src/` karena itu (18 Des 2026).
+
+**Gambar bendungan** (`features/plta/dam/<nama>.avif`, diimpor
 `features/plta/dam-imagery.ts`) punya syarat tambahan:
 
 - rasionya **milik masing-masing bendungan**, ditulis di field `frame` pada
@@ -217,7 +227,8 @@ favicon, GeoJSON peta, template Excel, dan foto bendungan.
 - lebar sekitar **1600px**. Memutar citra untuk meluruskan arah aliran memangkas
   sudut-sudut kosong dan bisa membuang lebih dari separuh bingkai, jadi
   pertimbangkan itu sebelum memutar;
-- JPG atau WebP terkompresi, **di bawah ~300 KB**. Foto drone mentah beberapa MB
+- AVIF, **di bawah ~300 KB**. WebP dari sumber yang sama 1,2× lebih besar dan
+  decode-nya lebih lambat (diukur 18 Des 2026). Foto drone mentah beberapa MB
   mengembalikan persis masalah lambat yang justru sedang dihilangkan dengan
   meninggalkan citra satelit on demand;
 - orientasi sudah benar saat disimpan. Tidak ada lagi rotasi di kode — kalau

@@ -17,6 +17,7 @@
 		createTrendCatalogQuery,
 		createUpdatePlantTrendListMutation
 	} from '../api/queries';
+	import { displayUnit } from '$shared/utils/unit';
 	import { getTrendErrorMessage, getTrendListErrorDetail } from '../error';
 	import type { TrendPanel } from '../model';
 	import {
@@ -89,7 +90,7 @@
 			.filter((candidate) => !usedKeys.has(candidate.key))
 			.map((candidate) => ({
 				value: candidate.key,
-				label: `${candidate.label}${candidate.unit ? ` (${candidate.unit})` : ''} · ${PANEL_LABEL[candidate.panel]}${candidate.lastDataDate ? '' : ' · belum ada data'}`
+				label: `${candidate.label}${candidate.unit ? ` (${displayUnit(candidate.unit)})` : ''} · ${PANEL_LABEL[candidate.panel]}${candidate.lastDataDate ? '' : ' · belum ada data'}`
 			}))
 	);
 	const unavailable = $derived(Object.entries(catalogQuery.data?.unavailable ?? {}));
@@ -240,7 +241,7 @@
 									<span class="truncate text-sm text-text-secondary">
 										{item.defaultLabel}
 										<span class="text-xs text-text-muted">
-											· {PANEL_LABEL[item.panel]}{item.unit ? ` · ${item.unit}` : ''}
+											· {PANEL_LABEL[item.panel]}{item.unit ? ` · ${displayUnit(item.unit)}` : ''}
 										</span>
 									</span>
 									<button

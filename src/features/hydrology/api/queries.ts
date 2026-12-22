@@ -16,6 +16,8 @@ import type {
 import { hydrologyRepository } from './repository';
 
 const HYDROLOGY_STALE_TIME = 60_000;
+/** Selang penyegaran panel harian yang sedang dibuka. */
+export const DAILY_REFRESH_MS = 60_000;
 
 /** Bagian kunci untuk periode; yang kosong diberi nama, bukan dibiarkan `undefined`. */
 function periodKey(period: HydrologyPeriod) {
@@ -54,24 +56,36 @@ export const hydrologyQueryKeys = {
 	monthly: (pltaId: string, year: number) =>
 		[...hydrologyQueryKeys.all, 'monthly', pltaId, year] as const,
 	// Di bawah `all`: impor Excel dan isian bulanan PLTA mana pun menginvalidasi `all`.
-	monthlyTotal: (year: number) => [...hydrologyQueryKeys.all, 'monthly-total', year] as const,
+	monthlyTotalRoot: () => [...hydrologyQueryKeys.all, 'monthly-total'] as const,
+	monthlyTotal: (year: number) => [...hydrologyQueryKeys.monthlyTotalRoot(), year] as const,
 	// Tidak bersarang di bawah pltaId: satu gambar dipakai seluruh PLTA, jadi
 	// berpindah PLTA tidak boleh memicu pengambilan ulang gambar yang sama.
 	monthlyImage: (year: number, month: number, kind: MonthlyHydrologyImageKind) =>
 		[...hydrologyQueryKeys.all, 'monthly-image', year, month, kind] as const,
 	// Di bawah `all`: impor Excel dan isian bulanan menginvalidasi `all`, jadi
 	// ringkasan seluruh PLTA ikut segar tanpa wiring tambahan.
+	monthlyOverviewRoot: () => [...hydrologyQueryKeys.all, 'monthly-overview'] as const,
 	monthlyOverview: (period: HydrologyPeriod) =>
-		[...hydrologyQueryKeys.all, 'monthly-overview', ...periodKey(period)] as const,
+		[...hydrologyQueryKeys.monthlyOverviewRoot(), ...periodKey(period)] as const,
 	// Di bawah `dashboardRoot`: grafik ini milik satu PLTA, dan mengubah isian
 	// bulanan PLTA itu sudah menginvalidasi akarnya.
 	monthlyChart: (pltaId: string, period: HydrologyPeriod) =>
 		[...hydrologyQueryKeys.dashboardRoot(pltaId), 'monthly-chart', ...periodKey(period)] as const
 };
 
+/**
+ * `isLive` = panelnya sedang dipantau (halaman Hidrologi Harian): disegarkan
+ * tiap menit dan saat tab kembali dibuka. Aliran realtime hanya menimpa TMA dan
+ * total debit; debit per unit, volume, inflow, dan kualitas air datang dari
+ * sini. Tanpa penyegaran, sensor yang sehat pun ditandai merah sesudah sejam,
+ * dan panel "hari ini" tertinggal di kemarin lewat tengah malam (22 Des 2026).
+ * Tab yang tersembunyi tidak meminta data. Pemanggil lain (konstanta, garis
+ * batas tren) hanya butuh nilai sekali baca.
+ */
 export function createDailyHydrologyQuery(
 	pltaId: () => string,
-	params: () => DailyHydrologyParams = () => ({})
+	params: () => DailyHydrologyParams = () => ({}),
+	isLive: () => boolean = () => false
 ) {
 	return createQuery(() => {
 		const id = pltaId();
@@ -93,7 +107,8 @@ export function createDailyHydrologyQuery(
 			},
 			enabled: Boolean(id),
 			staleTime: HYDROLOGY_STALE_TIME,
-			refetchOnWindowFocus: false
+			refetchInterval: isLive() ? DAILY_REFRESH_MS : false,
+			refetchOnWindowFocus: isLive()
 		};
 	});
 }
@@ -307,6 +322,9 @@ export function createUpsertMonthlyHydrologyMutation() {
 			await queryClient.invalidateQueries({
 				queryKey: hydrologyQueryKeys.dashboardRoot(record.pltaId)
 			});
+			// Ringkasan dan grafik Overview memuat angka PLTA ini juga.
+			await queryClient.invalidateQueries({ queryKey: hydrologyQueryKeys.monthlyOverviewRoot() });
+			await queryClient.invalidateQueries({ queryKey: hydrologyQueryKeys.monthlyTotalRoot() });
 			await invalidateUploadAudit(queryClient);
 		}
 	}));

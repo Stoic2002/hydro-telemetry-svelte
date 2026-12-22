@@ -51,12 +51,16 @@
 				><span class="sr-only">, sumber {SOURCE_MARKER_LABEL[row.sourceType]}</span>
 			</span>
 
+			<!--
+				Tombol 12px diberi bidang klik setinggi 28px (`min-h-7`); margin negatif
+				menahan tinggi barisnya supaya daftar tidak ikut memanjang.
+			-->
 			{#if hasSubRows}
 				<button
 					type="button"
 					onclick={() => (isOpen = !isOpen)}
 					aria-expanded={isOpen}
-					class="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
+					class="-mx-0.5 -my-1 inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
 				>
 					{subRows.length} stasiun
 					<IconCaretDown class={`size-3 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
@@ -69,7 +73,7 @@
 					type="button"
 					onclick={() => (isScheduleOpen = !isScheduleOpen)}
 					aria-expanded={isScheduleOpen}
-					class="inline-flex shrink-0 cursor-pointer items-center gap-0.5 text-xs font-medium text-text-muted transition-colors hover:text-text-primary"
+					class="-mx-0.5 -my-1 inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-0.5 rounded-lg px-1 text-xs font-medium text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
 				>
 					Jadwal<span class="sr-only"> {row.label}</span>
 					<IconCaretDown
@@ -83,7 +87,7 @@
 				<button
 					type="button"
 					onclick={() => onUpload(target)}
-					class="inline-flex shrink-0 cursor-pointer items-center gap-1 text-xs font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed"
+					class="-mx-0.5 -my-1 inline-flex min-h-7 shrink-0 cursor-pointer items-center gap-1 rounded-lg px-1 text-xs font-medium text-brand-primary-strong transition-colors hover:bg-surface-overlay hover:text-brand-primary-pressed"
 				>
 					{row.hasData ? 'Edit data' : 'Input data'}
 					<!--

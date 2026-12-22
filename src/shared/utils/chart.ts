@@ -99,15 +99,25 @@ const FALLBACK_BAR_STEP_MS = 60 * 60 * 1_000;
  *
  * Di skala waktu, LayerChart hanya bisa menghitung lebar batang bila `Chart`
  * diberi `xInterval`; tanpa itu setiap `<rect>` berukuran 0×0 dan grafik curah
- * hujan tampil kosong walau datanya ada (temuan QA 4 Nov 2026). Interval ini
- * tidak membulatkan waktu — titik dari server sudah tepat di awal periodenya
- * (jam atau hari WIB) — dan lebarnya jarak antartitik terkecil, jadi berlaku
- * untuk resolusi apa pun tanpa perlu tahu resolusinya. Bentuknya cukup
- * `floor` dan `offset`, satu-satunya yang dibaca LayerChart, sehingga
- * `d3-time` tidak perlu jadi dependensi langsung.
+ * hujan tampil kosong walau datanya ada (temuan QA 4 Nov 2026). LayerChart
+ * menggambar batang dari `floor(x)` sampai `offset(floor(x))`; hanya dua fungsi
+ * itu yang dibacanya, sehingga `d3-time` tidak perlu jadi dependensi langsung.
+ *
+ * Lebarnya jarak antartitik terkecil, dihitung dari titik yang jatuh tepat di
+ * pergantian jam saja. Sejak 17 Des 2026 deret `/trends` di bawah `1d` diakhiri
+ * titik pada waktu permintaan (mis. 10:42 sesudah 10:00), dan jarak 42 menit
+ * itu dulu akan menyempitkan semua batang.
+ *
+ * Arah batang mengikuti label server:
+ * - Di bawah satu hari (`1h`) titik berlabel AKHIR periodenya: titik 13:00 =
+ *   hujan 12:00–13:00, jadi batangnya 12:00–13:00. Titik waktu permintaan
+ *   (10:42) = jam berjalan, digambar 10:00–11:00.
+ * - Per hari (`1d`) titik berlabel AWAL hari WIB, jadi batangnya ke kanan.
  */
 export function barTimeInterval(times: readonly Date[]): TimeInterval {
-	const sorted = times.map((time) => time.getTime()).sort((a, b) => a - b);
+	const all = times.map((time) => time.getTime());
+	const onTheHour = all.filter((time) => time % HOUR_MS === 0);
+	const sorted = (onTheHour.length >= 2 ? onTheHour : all).sort((a, b) => a - b);
 	let stepMs = Number.POSITIVE_INFINITY;
 	for (let index = 1; index < sorted.length; index += 1) {
 		const gap = sorted[index] - sorted[index - 1];
@@ -115,11 +125,29 @@ export function barTimeInterval(times: readonly Date[]): TimeInterval {
 	}
 	if (!Number.isFinite(stepMs)) stepMs = FALLBACK_BAR_STEP_MS;
 
+	const labelAtEnd = stepMs < DAY_MS;
 	const interval = {
-		floor: (date: Date) => new Date(date.getTime()),
+		floor: (date: Date) =>
+			labelAtEnd
+				? new Date(Math.ceil(date.getTime() / stepMs) * stepMs - stepMs)
+				: new Date(date.getTime()),
 		offset: (date: Date, step = 1) => new Date(date.getTime() + step * stepMs)
 	};
 	return interval as unknown as TimeInterval;
+}
+
+/**
+ * Rentang sumbu waktu grafik batang: dari awal batang pertama sampai ujung
+ * batang terakhir. Tanpa ini LayerChart memakai titik pertama sampai satu
+ * interval sesudah titik terakhir, yang dengan batang per jam ke kiri berarti
+ * batang pertama terpotong dan satu jam kosong di kanan.
+ */
+export function barTimeDomain(times: readonly Date[], interval: TimeInterval): [Date, Date] | null {
+	if (times.length === 0) return null;
+	const values = times.map((time) => time.getTime());
+	const first = interval.floor(new Date(Math.min(...values)));
+	const last = interval.floor(new Date(Math.max(...values)));
+	return [first, interval.offset(last)];
 }
 
 /**

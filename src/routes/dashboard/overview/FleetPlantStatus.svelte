@@ -47,8 +47,11 @@
 	Daftar bernomor, satu PLTA per baris dengan persentase rata kanan
 	(permintaan Robi 15 Des 2026; dulu nama berderet bersambung dan sulit
 	dibaca). Lebih dari enam PLTA dibagi dua kolom, dibaca turun per kolom.
+	Namanya tidak diwarnai menurut status: badge di atas daftar sudah
+	menyebutnya, dan belasan nama merah membuat halaman terbaca seperti alarm
+	(22 Des 2026).
 -->
-{#snippet plantList(list: OverviewPlantAchievement[], tone: 'danger' | 'default' | 'muted')}
+{#snippet plantList(list: OverviewPlantAchievement[], isMuted = false)}
 	{@const showPeriod = needsPeriod(list)}
 	<ol class={`text-sm ${list.length > 6 ? 'gap-x-6 sm:columns-2' : ''}`}>
 		{#each list as plant, index (`${plant.pltaId}-${plant.period}`)}
@@ -57,14 +60,10 @@
 					>{index + 1}.</span
 				>
 				<span class="min-w-0 flex-1 truncate">
-					{#if tone === 'muted'}
+					{#if isMuted}
 						<span class="text-text-muted">{plant.name}</span>
 					{:else}
-						<a
-							href={monthlyHref(plant)}
-							class={`hover:underline ${tone === 'danger' ? 'text-status-danger-strong' : 'text-text-primary'}`}
-							>{plant.name}</a
-						>
+						<a href={monthlyHref(plant)} class="text-text-primary hover:underline">{plant.name}</a>
 					{/if}
 					{#if showPeriod}<span class="ml-1 text-xs text-text-muted"
 							>{formatReportMonthKey(plant.period)}</span
@@ -100,7 +99,7 @@
 									>{status.list.length} PLTA</span
 								>
 							</span>
-							{@render plantList(status.list, status.achieved ? 'default' : 'danger')}
+							{@render plantList(status.list)}
 						</div>
 					{/if}
 				{/each}
@@ -109,7 +108,7 @@
 						<span class="text-xs font-medium text-text-muted"
 							>Belum dinilai · {side.plants.unassessed.length} PLTA</span
 						>
-						{@render plantList(side.plants.unassessed, 'muted')}
+						{@render plantList(side.plants.unassessed, true)}
 					</div>
 				{/if}
 			</div>

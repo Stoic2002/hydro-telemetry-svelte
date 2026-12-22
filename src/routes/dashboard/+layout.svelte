@@ -14,6 +14,7 @@
 	import IconUsers from '~icons/ph/users';
 	import IconLogout from '~icons/ph/sign-out';
 	import IconSidebar from '~icons/ph/sidebar-simple';
+	import IconCaretDoubleLeft from '~icons/ph/caret-double-left';
 	import IconMenu from '~icons/ph/list';
 	import IconX from '~icons/ph/x';
 
@@ -42,10 +43,18 @@
 	import NavItem from './NavItem.svelte';
 	import NavSubItem from './NavSubItem.svelte';
 	import ProfileMenu from './ProfileMenu.svelte';
+	import logoUrl from '$shared/assets/logo.png';
+	import {
+		isSidebarShortcut,
+		readSidebarMode,
+		toggleHidden,
+		writeSidebarMode,
+		type SidebarMode,
+		type VisibleSidebarMode
+	} from './sidebar-mode';
 
 	let { children } = $props();
 
-	let collapsed = $state(false);
 	let isMobileSidebarOpen = $state(false);
 	let isLogoutDialogOpen = $state(false);
 	let mobileMenuButton = $state<HTMLButtonElement | null>(null);
@@ -56,7 +65,61 @@
 	 * tetap masuk urutan Tab dan fokus keyboard menghilang ke luar layar.
 	 */
 	const isDesktop = new MediaQuery('min-width: 1024px', true);
-	const isSidebarInert = $derived(!isDesktop.current && !isMobileSidebarOpen);
+
+	const browserStorage = typeof localStorage === 'undefined' ? undefined : localStorage;
+	/**
+	 * Tiga mode di layar `lg` ke atas (`sidebar-mode.ts`); diingat per browser.
+	 * Di layar kecil sidebar selalu laci lebar penuh, jadi `collapsed` dan
+	 * `isSidebarHidden` hanya benar di desktop — dulu membuka laci mobile harus
+	 * menyetel ulang `collapsed = false` lebih dulu.
+	 */
+	const initialSidebarMode = readSidebarMode(browserStorage);
+	let sidebarMode = $state<SidebarMode>(initialSidebarMode);
+	let lastVisibleMode = $state<VisibleSidebarMode>(
+		initialSidebarMode === 'collapsed' ? 'collapsed' : 'expanded'
+	);
+	/**
+	 * Selama tersembunyi sidebar tetap selebar mode tampil terakhirnya. Dulu
+	 * `collapsed` ikut `false` saat tersembunyi, jadi rail melebar ke 256 px di
+	 * luar layar: menyembunyikan dan memunculkannya kembali terlihat melebar
+	 * dulu lalu menyusut ke rail.
+	 */
+	const visibleMode = $derived<VisibleSidebarMode>(
+		sidebarMode === 'hidden' ? lastVisibleMode : sidebarMode
+	);
+	const collapsed = $derived(isDesktop.current && visibleMode === 'collapsed');
+	const isSidebarHidden = $derived(isDesktop.current && sidebarMode === 'hidden');
+	const isSidebarInert = $derived(isDesktop.current ? isSidebarHidden : !isMobileSidebarOpen);
+	const shortcutLabel =
+		typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.userAgent)
+			? '⌘B'
+			: 'Ctrl+B';
+
+	/**
+	 * Satu rupa untuk tombol di kepala sidebar dan pemuncul saat tersembunyi.
+	 * Ikon panel selalu 18 px dari kiri dan atas layar — tepat di tengah rail
+	 * 72 px — jadi tidak bergeser di mode mana pun.
+	 */
+	const SIDEBAR_TOGGLE_CLASS =
+		'hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary lg:flex';
+
+	let sidebarElement = $state<HTMLElement | null>(null);
+	let collapseButton = $state<HTMLButtonElement | null>(null);
+	let showSidebarButton = $state<HTMLButtonElement | null>(null);
+
+	async function setSidebarMode(next: SidebarMode) {
+		const focusWasInSidebar = sidebarElement?.contains(document.activeElement) ?? false;
+		const focusWasOnShowButton = document.activeElement === showSidebarButton;
+		sidebarMode = next;
+		if (next !== 'hidden') lastVisibleMode = next;
+		writeSidebarMode(browserStorage, next);
+		await tick();
+		// Fokus tidak boleh tertinggal di sidebar yang kini `inert`, atau di
+		// tombol pemunculnya yang hilang. Pintasan dari tengah halaman tidak
+		// memindahkan fokus.
+		if (next === 'hidden' && focusWasInSidebar) showSidebarButton?.focus();
+		if (next !== 'hidden' && focusWasOnShowButton) collapseButton?.focus();
+	}
 
 	const plantsQuery = createPlantCatalogQuery();
 
@@ -120,7 +183,6 @@
 	}
 
 	async function openMobileSidebar() {
-		collapsed = false;
 		isMobileSidebarOpen = true;
 		await tick();
 		mobileCloseButton?.focus();
@@ -138,6 +200,11 @@
 	function handleWindowKeydown(event: KeyboardEvent) {
 		if (event.key === 'Escape' && isMobileSidebarOpen && !isDesktop.current) {
 			closeMobileSidebar();
+			return;
+		}
+		if (isDesktop.current && isSidebarShortcut(event)) {
+			event.preventDefault();
+			void setSidebarMode(toggleHidden(sidebarMode, lastVisibleMode));
 		}
 	}
 
@@ -163,29 +230,33 @@
 	{/if}
 
 	<aside
+		bind:this={sidebarElement}
 		inert={isSidebarInert}
-		class={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col border-r border-border-subtle bg-surface-raised transition-[width,transform] duration-300 lg:translate-x-0 ${
-			isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'
-		} ${collapsed ? 'lg:w-[72px]' : 'lg:w-64'}`}
+		class={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col border-r border-border-subtle bg-surface-raised transition-[width,transform] duration-300 ${
+			isSidebarHidden ? 'lg:-translate-x-full' : 'lg:translate-x-0'
+		} ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} ${
+			collapsed ? 'lg:w-[72px]' : 'lg:w-64'
+		}`}
 	>
 		<!--
-			Tombol ciut/perluas memakai ikon panel sisi yang lazim, di kiri logo —
-			dulu panah kecil yang menempel di tepi sidebar dan mudah terlewat. Saat
-			ciut, rail 72px tidak cukup untuk tombol dan logo berdampingan, jadi yang
-			tersisa hanya tombolnya: fungsi lebih penting daripada merek di rail.
+			Ikon panel di kiri logo = lebar ⇄ rail. Di kedua mode, dan pada
+			pemuncul saat tersembunyi, ikonnya 18 px dari kiri dan atas layar
+			(tengah rail 72 px), jadi tidak pernah bergeser. Tombol sembunyikan
+			ada di dasar sidebar, di atas menu akun (16 Des 2026).
 		-->
 		<div
-			class={`flex h-[72px] shrink-0 items-center gap-2 border-b border-border-subtle transition-all duration-300 ${
+			class={`flex h-[72px] shrink-0 items-center gap-2 border-b border-border-subtle px-4 ${
 				collapsed ? 'lg:justify-center lg:px-0' : ''
-			} px-4`}
+			}`}
 		>
 			<button
+				bind:this={collapseButton}
 				type="button"
 				aria-label={collapsed ? 'Perluas menu navigasi' : 'Ciutkan menu navigasi'}
 				aria-expanded={!collapsed}
 				title={collapsed ? 'Perluas menu' : 'Ciutkan menu'}
-				class="-ml-1.5 hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary lg:flex"
-				onclick={() => (collapsed = !collapsed)}
+				class={`${SIDEBAR_TOGGLE_CLASS} ${collapsed ? '' : 'lg:ml-0.5'}`}
+				onclick={() => void setSidebarMode(collapsed ? 'expanded' : 'collapsed')}
 			>
 				<IconSidebar class="size-5" />
 			</button>
@@ -193,7 +264,7 @@
 			<div
 				class={`flex min-w-0 items-center gap-2.5 overflow-hidden ${collapsed ? 'lg:hidden' : ''}`}
 			>
-				<img src="/logo.png" alt="Logo" class="size-9 shrink-0 rounded-md object-contain" />
+				<img src={logoUrl} alt="Logo" class="size-9 shrink-0 rounded-md object-contain" />
 				<div class="flex flex-col whitespace-nowrap">
 					<span class="font-sans text-base leading-tight font-bold text-text-primary">
 						PLTA Monitoring
@@ -278,6 +349,28 @@
 		</nav>
 
 		<!--
+			Hanya di desktop: di layar kecil sidebar adalah laci yang ditutup lewat
+			× di kepalanya. Rupanya mengikuti `NavItem` supaya terbaca sebagai
+			bagian dari menu, dengan nama di mode lebar dan ikon saja di rail.
+		-->
+		<div class="hidden shrink-0 px-3 pb-2 lg:block">
+			<button
+				type="button"
+				aria-label="Sembunyikan menu navigasi"
+				title={`Sembunyikan menu (${shortcutLabel})`}
+				class={`flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-3 py-1.5 text-sm whitespace-nowrap text-text-muted transition-colors duration-[0.12s] hover:bg-surface-overlay hover:text-text-primary ${
+					collapsed ? 'justify-center px-0 py-2' : ''
+				}`}
+				onclick={() => void setSidebarMode('hidden')}
+			>
+				<IconCaretDoubleLeft aria-hidden="true" class="size-[18px] shrink-0" />
+				{#if !collapsed}
+					<span class="font-sans text-sm text-text-secondary">Sembunyikan menu</span>
+				{/if}
+			</button>
+		</div>
+
+		<!--
 			Satu pemicu untuk semua urusan akun: profil, panduan, dan keluar. Dulu
 			nama pengguna langsung membuka Profil dan ada ikon keluar kecil di
 			sebelahnya — dua sasaran klik berdempetan, dan satu di antaranya aksi
@@ -303,9 +396,30 @@
 		{/if}
 	</aside>
 
+	{#if isSidebarHidden}
+		<!--
+			Pemuncul di titik layar yang sama dengan tombol mode di kepala sidebar
+			(kiri 18 px, atas 18 px), dengan rupa yang sama. Satu klik kembali ke
+			mode tampil terakhir (lebar atau rail). `<main>` diberi selokan
+			kiri 64 px selama sidebar tersembunyi, jadi tombol ini tidak pernah
+			menutupi judul halaman, juga saat digulir.
+		-->
+		<button
+			bind:this={showSidebarButton}
+			type="button"
+			aria-label="Tampilkan menu navigasi"
+			aria-expanded="false"
+			title={`Tampilkan menu (${shortcutLabel})`}
+			class={`fixed top-[18px] left-[18px] z-30 ${SIDEBAR_TOGGLE_CLASS}`}
+			onclick={() => void setSidebarMode(lastVisibleMode)}
+		>
+			<IconSidebar class="size-5" />
+		</button>
+	{/if}
+
 	<div
 		class={`flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-300 ${
-			collapsed ? 'lg:ml-[72px]' : 'lg:ml-64'
+			isSidebarHidden ? 'lg:ml-0' : collapsed ? 'lg:ml-[72px]' : 'lg:ml-64'
 		}`}
 	>
 		<header
@@ -321,11 +435,15 @@
 			>
 				<IconMenu class="size-5" />
 			</button>
-			<img src="/logo.png" alt="" class="size-8 rounded-md object-contain" />
+			<img src={logoUrl} alt="" class="size-8 rounded-md object-contain" />
 			<span class="min-w-0 truncate text-sm font-semibold text-text-strong">PLTA Monitoring</span>
 		</header>
 
-		<main class="mx-auto w-full max-w-[1440px] min-w-0 flex-1 p-3 sm:p-4 lg:p-6">
+		<main
+			class={`mx-auto w-full max-w-[1440px] min-w-0 flex-1 p-3 sm:p-4 lg:p-6 ${
+				isSidebarHidden ? 'lg:pl-16' : ''
+			}`}
+		>
 			{#if isLeavingPage && navigating.to}
 				<!--
 					Padanan `<Suspense>` di versi React. Tujuan navigasi sudah diketahui

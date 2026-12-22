@@ -258,6 +258,35 @@ describe('arah mata angin', () => {
 	});
 });
 
+describe('lapisan hujan yang masih dimuat', () => {
+	it('menahan panel dengan shimmer dan memberi tahu di pojok peta', () => {
+		vi.mocked(createMeasuredRainQuery).mockReturnValue({
+			data: undefined,
+			isPending: true,
+			fetchStatus: 'fetching',
+			isError: false
+		} as unknown as ReturnType<typeof createMeasuredRainQuery>);
+		createCloudImageryQueryMock.mockReturnValue({
+			data: undefined,
+			isError: false,
+			isPending: true,
+			fetchStatus: 'fetching',
+			refetch: vi.fn()
+		} as unknown as ReturnType<typeof createCloudImageryQuery>);
+
+		const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+		render(JavaMapHarness, {
+			props: { queryClient, onPLTAClick: vi.fn(), showPrecipitation: true }
+		});
+
+		expect(screen.getByText('Memuat lapisan hujan…')).toBeInTheDocument();
+		expect(screen.getByText('Memuat citra awan…')).toBeInTheDocument();
+		expect(screen.getByText('Memuat hujan terukur…')).toBeInTheDocument();
+		// Peta sendiri tidak ditahan.
+		expect(screen.getByRole('button', { name: /Buka telemetering Soedirman/ })).toBeInTheDocument();
+	});
+});
+
 describe('kolom samping peta (review klien 13 Nov 2026)', () => {
 	it('menaruh legenda di luar bidang peta, tidak melayang di atasnya', () => {
 		renderMap();

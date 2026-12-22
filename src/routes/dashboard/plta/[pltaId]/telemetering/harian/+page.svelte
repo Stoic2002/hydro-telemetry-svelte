@@ -52,7 +52,7 @@
 		formatHydrologyDate,
 		latestMonitoringParameter,
 		markRecalculating,
-		monitoringSource,
+		realtimeOverride,
 		resolveMetricUploadTargets,
 		staleMetricRows,
 		type MetricSection
@@ -71,7 +71,12 @@
 	const displayName = $derived(activePLTA.displayName);
 	const pltaId = $derived(activePLTA.pltaId);
 
-	let dailyUploadTarget = $state<DailyTelemetryUploadTarget | null>(null);
+	/**
+	 * Isian yang sedang dibuka beserta tanggalnya. Tanggal dikunci saat form
+	 * dibuka: panel berganti hari sendiri lewat tengah malam, dan tanggal yang
+	 * ikut berubah akan menghapus isian yang sedang diketik.
+	 */
+	let dailyUpload = $state<{ target: DailyTelemetryUploadTarget; date: string } | null>(null);
 	/** Panel yang tata letaknya sedang diatur; `null` = sheet tertutup. */
 	let layoutPanel = $state<DailyReportPanel | null>(null);
 
@@ -105,7 +110,8 @@
 
 	const dailyQuery = createDailyHydrologyQuery(
 		() => pltaId,
-		() => ({ units: selectedUnits, dmnMw: manualDmn })
+		() => ({ units: selectedUnits, dmnMw: manualDmn }),
+		() => true
 	);
 
 	// Bootstrap dimatikan di kedua tempat: snapshot awal tidak diperlukan karena
@@ -219,32 +225,29 @@
 		return () => clearInterval(timer);
 	});
 
-	function toOverride(reading: ReturnType<typeof latestMonitoringParameter>) {
-		if (reading?.value === undefined) return undefined;
-		return { value: reading.value, source: monitoringSource(reading), time: reading.time };
-	}
-
+	// Station selalu disebut: `water_level` dan `total_outflow` juga dikirim oleh
+	// AWLR sungai dan sensor per unit (lihat `latestMonitoringParameter`).
 	const reservoirOverride = $derived(
-		toOverride(latestMonitoringParameter(monitoringParameters, 'reservoir', [], true))
+		realtimeOverride(
+			latestMonitoringParameter(monitoringParameters, 'water_level', 'plant'),
+			daily?.upstream.tma_waduk
+		)
 	);
 	const tailraceOverride = $derived(
-		toOverride(
+		realtimeOverride(
 			latestMonitoringParameter(monitoringParameters, 'water_level', [
 				'tailrace',
 				'trailrace',
 				'hilir',
 				'downstream'
-			])
+			]),
+			daily?.downstream.tma_tailrace
 		)
 	);
 	const turbineDischargeOverride = $derived(
-		toOverride(
-			latestMonitoringParameter(
-				monitoringParameters,
-				'total_outflow',
-				['turbin', 'turbine', 'powerhouse', 'unit'],
-				true
-			)
+		realtimeOverride(
+			latestMonitoringParameter(monitoringParameters, 'total_outflow', 'plant'),
+			daily?.dam.debit_turbin_total
 		)
 	);
 
@@ -559,7 +562,7 @@
 				{/if}
 			{/each}
 
-			{#if monitoringStream.status === 'error' || monitoringStream.status === 'closed'}
+			{#if monitoringStream.status === 'error'}
 				<button
 					type="button"
 					onclick={monitoringStream.reconnect}
@@ -584,7 +587,9 @@
 		zoneControls={{ upstream: dmnPicker }}
 		zoneControlBeforeKeys={{ upstream: 'service_hour_full_load' }}
 		zoneAction={canEditData ? layoutAction : undefined}
-		onUpload={canEditData ? (target) => (dailyUploadTarget = target) : undefined}
+		onUpload={canEditData
+			? (target) => (dailyUpload = { target, date: daily?.date ?? currentWibDate() })
+			: undefined}
 		legend={sourceLegend}
 	/>
 </div>
@@ -600,13 +605,13 @@
 	/>
 {/if}
 
-{#if canEditData && dailyUploadTarget}
+{#if canEditData && dailyUpload}
 	<TelemetryUploadSheet
 		isOpen
 		{pltaId}
 		plantName={displayName}
-		defaultDate={daily?.date ?? currentWibDate()}
-		target={dailyUploadTarget}
-		onClose={() => (dailyUploadTarget = null)}
+		defaultDate={dailyUpload.date}
+		target={dailyUpload.target}
+		onClose={() => (dailyUpload = null)}
 	/>
 {/if}

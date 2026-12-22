@@ -13,6 +13,7 @@ import {
 	HOURLY_SENSOR_FRESHNESS_MINUTES,
 	METRIC_FRESHNESS_MINUTES,
 	latestMonitoringParameter,
+	realtimeOverride,
 	filterMetricRows,
 	markRecalculating,
 	parseDailyRowFilter,
@@ -115,6 +116,90 @@ describe('telemetering presentation', () => {
 		];
 
 		expect(latestMonitoringParameter(readings, 'water_level', ['tailrace'])?.value).toBe(92);
+	});
+
+	describe('total debit turbin dari aliran realtime', () => {
+		// Pesan nyata staging Soedirman, 22 Des 2026 08.55 WIB.
+		const flow = (station: string, value: number, quality: string, second = 9) => ({
+			parameter: 'total_outflow' as const,
+			station,
+			value,
+			quality,
+			time: `2026-12-22T01:55:0${second}+00:00`
+		});
+		const units = [
+			flow('T1', 55.9, 'good', 8),
+			flow('T2', 46.58, 'good', 8),
+			flow('X_PB01_AGC', 53.68, 'impossible'),
+			flow('X_PB02_ACC', 960, 'impossible'),
+			flow('X_PB03_ACC', 1655, 'impossible')
+		];
+		const total: DashboardMetric = {
+			...measuredMetric,
+			label: 'Debit Turbin (total plant)',
+			value: 95.32,
+			unit: 'm3/s',
+			time: '2026-12-22T08:00:00+07:00',
+			source: 'derived'
+		};
+
+		it('sensor per unit tidak pernah tampil sebagai total', () => {
+			expect(latestMonitoringParameter(units, 'total_outflow', 'plant')).toBeUndefined();
+		});
+
+		it('deret total yang lebih baru dipakai, tetap sebagai Formulasi', () => {
+			const reading = latestMonitoringParameter(
+				[...units, flow('', 102.48, 'derived')],
+				'total_outflow',
+				'plant'
+			);
+			const [row] = dashboardMetricRows(
+				{ debit_turbin_total: total },
+				false,
+				{},
+				{ debit_turbin_total: realtimeOverride(reading, total) },
+				[],
+				Date.parse('2026-12-22T12:00:00+07:00')
+			);
+			expect(row).toMatchObject({ value: '102,48', source: 'Formulasi', sourceType: 'formula' });
+			expect(row.freshness).toBeUndefined();
+		});
+	});
+
+	it.each(['bad', 'uncertain', 'impossible', 'Impossible'])(
+		'pembacaan bermutu %s tidak menimpa panel walau membawa angka',
+		(quality) => {
+			const readings = [
+				monitoringReading('', '2026-08-10T08:00:00Z', 223.2),
+				{ ...monitoringReading('', '2026-08-10T09:00:00Z', 999), quality }
+			];
+			expect(latestMonitoringParameter(readings, 'water_level', 'plant')?.value).toBe(223.2);
+		}
+	);
+
+	it('TMA waduk hanya dari station kosong, bukan AWLR sungai', () => {
+		const readings = [
+			monitoringReading('', '2026-08-10T08:00:00Z', 230.78),
+			monitoringReading('AWLR-SERAYU', '2026-08-10T09:00:00Z', 0.61)
+		];
+		expect(latestMonitoringParameter(readings, 'water_level', 'plant')?.value).toBe(230.78);
+	});
+
+	it('pembacaan realtime yang tidak lebih baru dari panel tidak menimpanya', () => {
+		const override = (time: string) =>
+			realtimeOverride(monitoringReading('', time, 230), measuredMetric);
+
+		expect(override('2026-08-10T07:59:00Z')).toBeUndefined();
+		// Waktu yang sama walau ditulis di zona berbeda.
+		expect(override('2026-08-10T15:00:00+07:00')).toBeUndefined();
+		expect(override('2026-08-10T08:01:00Z')).toMatchObject({ value: 230, source: 'Realtime' });
+	});
+
+	it('konstanta tanpa waktu kalah dari pembacaan sensor', () => {
+		const constant: DashboardMetric = { ...measuredMetric, time: null, source: 'constant' };
+		const reading = monitoringReading('TAILRACE', '2026-08-10T08:00:00Z', 141.2);
+		expect(realtimeOverride(reading, constant)).toMatchObject({ value: 141.2, sourceType: 'api' });
+		expect(realtimeOverride(reading, undefined)).toBeUndefined();
 	});
 
 	it('memasangkan target, prediksi, dan realisasi dalam satu baris per parameter', () => {

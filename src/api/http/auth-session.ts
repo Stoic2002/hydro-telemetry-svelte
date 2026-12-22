@@ -14,7 +14,12 @@ export const authTokensSchema = z.object({
 export type AuthTokens = z.infer<typeof authTokensSchema>;
 type SessionListener = (tokens: AuthTokens | null) => void;
 interface ClearAuthTokensOptions {
-	broadcast?: boolean;
+	/**
+	 * `true` = keluarkan semua tab (tombol Keluar, akun dinonaktifkan).
+	 * `'same-session'` = hanya tab yang memegang refresh token yang sama, untuk
+	 * sesi yang ditolak server.
+	 */
+	broadcast?: boolean | 'same-session';
 }
 
 let cachedTokens: AuthTokens | null | undefined;
@@ -22,6 +27,13 @@ let refreshPromise: Promise<AuthTokens | null> | null = null;
 let sessionRevision = 0;
 let authChannel: BroadcastChannel | null | undefined;
 const listeners = new Set<SessionListener>();
+
+/**
+ * Refresh token yang sudah ditukar dalam sesi tab ini, oleh tab ini maupun tab
+ * lain. Refresh token sekali pakai, jadi token di sini hanya berguna sebagai
+ * tanda pengenal: siapa pun yang masih memegangnya berada di sesi yang sama.
+ */
+let retiredRefreshTokens = new Set<string>();
 
 /**
  * Berbagi sesi ke tab baru (temuan QA T1, disetujui 12 Nov 2026). Sesi tetap di
@@ -37,10 +49,18 @@ function notifySessionListeners(tokens: AuthTokens | null) {
 	listeners.forEach((listener) => listener(tokens));
 }
 
+function cancelPendingSessionRequest(): void {
+	pendingSessionRequest?.resolve(null);
+	pendingSessionRequest = null;
+}
+
 function resetLocalSession(): void {
 	sessionRevision += 1;
 	refreshPromise = null;
 	cachedTokens = null;
+	retiredRefreshTokens = new Set();
+	// Jawaban tab lain yang terlambat tidak boleh menghidupkan sesi ini lagi.
+	cancelPendingSessionRequest();
 
 	try {
 		window.sessionStorage.removeItem(AUTH_STORAGE_KEY);
@@ -76,6 +96,21 @@ function handleChannelMessage(data: unknown): void {
 		return;
 	}
 
+	if (type === 'session-ended') {
+		const ended = Reflect.get(data, 'refreshToken');
+		if (ended && getAuthTokens()?.refresh_token === ended) resetLocalSession();
+		return;
+	}
+
+	// Tab yang refresh token-nya sudah basi mencari penggantinya.
+	if (type === 'session-successor-request') {
+		const tokens = getAuthTokens();
+		if (tokens && retiredRefreshTokens.has(String(Reflect.get(data, 'refreshToken')))) {
+			authChannel?.postMessage({ type: 'session-share', id: Reflect.get(data, 'id'), tokens });
+		}
+		return;
+	}
+
 	// Tab baru meminta sesi: hanya tab yang sedang login yang membalas.
 	if (type === 'session-request') {
 		const tokens = getAuthTokens();
@@ -91,7 +126,7 @@ function handleChannelMessage(data: unknown): void {
 		if (!parsed.success) return;
 		const { resolve } = pendingSessionRequest;
 		pendingSessionRequest = null;
-		storeTokens(parsed.data);
+		adoptRotatedTokens(getAuthTokens()?.refresh_token, parsed.data);
 		resolve(parsed.data);
 		return;
 	}
@@ -103,7 +138,7 @@ function handleChannelMessage(data: unknown): void {
 		const previous = Reflect.get(data, 'previousRefreshToken');
 		const parsed = authTokensSchema.safeParse(Reflect.get(data, 'tokens'));
 		if (parsed.success && previous && getAuthTokens()?.refresh_token === previous) {
-			storeTokens(parsed.data);
+			adoptRotatedTokens(previous, parsed.data);
 		}
 	}
 }
@@ -115,14 +150,22 @@ function handleChannelMessage(data: unknown): void {
 export function requestSessionFromOtherTabs(
 	timeoutMs = SESSION_REQUEST_TIMEOUT_MS
 ): Promise<AuthTokens | null> {
-	const channel = getAuthChannel();
-	if (!channel || getAuthTokens()) return Promise.resolve(getAuthTokens());
+	if (getAuthTokens()) return Promise.resolve(getAuthTokens());
+	return askOtherTabs({ type: 'session-request' }, timeoutMs);
+}
 
-	pendingSessionRequest?.resolve(null);
+function askOtherTabs(
+	message: { type: string; refreshToken?: string },
+	timeoutMs = SESSION_REQUEST_TIMEOUT_MS
+): Promise<AuthTokens | null> {
+	const channel = getAuthChannel();
+	if (!channel) return Promise.resolve(null);
+
+	cancelPendingSessionRequest();
 	const id = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 	return new Promise((resolve) => {
 		pendingSessionRequest = { id, resolve };
-		channel.postMessage({ type: 'session-request', id });
+		channel.postMessage({ ...message, id });
 		setTimeout(() => {
 			if (pendingSessionRequest?.id !== id) return;
 			pendingSessionRequest = null;
@@ -164,6 +207,15 @@ export function getAccessToken(): string | null {
 
 export function setAuthTokens(tokens: AuthTokens): void {
 	storeTokens(tokens);
+	// Login baru, bukan rotasi: tidak ada kaitan dengan sesi sebelumnya.
+	retiredRefreshTokens = new Set();
+	cancelPendingSessionRequest();
+}
+
+/** Mengganti token dengan penerusnya dalam sesi yang sama. */
+function adoptRotatedTokens(previous: string | undefined, tokens: AuthTokens): void {
+	storeTokens(tokens);
+	if (previous) retiredRefreshTokens.add(previous);
 }
 
 /** Menyimpan sesi di tab ini saja, tanpa siaran. */
@@ -182,9 +234,12 @@ function storeTokens(tokens: AuthTokens): void {
 }
 
 export function clearAuthTokens({ broadcast = false }: ClearAuthTokensOptions = {}): void {
+	const refreshToken = getAuthTokens()?.refresh_token;
 	resetLocalSession();
-	if (broadcast) {
+	if (broadcast === true) {
 		getAuthChannel()?.postMessage({ type: 'logout' });
+	} else if (broadcast === 'same-session' && refreshToken) {
+		getAuthChannel()?.postMessage({ type: 'session-ended', refreshToken });
 	}
 }
 
@@ -223,18 +278,31 @@ async function performTokenRefresh(): Promise<AuthTokens | null> {
 
 	const payload: unknown = await response.json().catch(() => undefined);
 
-	// A logout or a newer login happened while refresh was in flight.
-	// Never let this stale response recreate a session that has been cleared.
-	if (
-		sessionRevision !== refreshRevision ||
-		getAuthTokens()?.refresh_token !== currentRefreshToken
-	) {
-		return null;
-	}
+	const isSuperseded = () =>
+		sessionRevision !== refreshRevision || getAuthTokens()?.refresh_token !== currentRefreshToken;
+	/**
+	 * Sesinya berubah selama refresh berjalan. Bila tab lain yang merotasi sesi
+	 * yang SAMA, token terbarunya dipakai — dulu hasilnya `null`, dan permintaan
+	 * yang menunggu (mis. simpan data) gagal 401 padahal sesinya sehat. Logout
+	 * atau login akun lain tetap `null`: respons ini tidak boleh menghidupkannya.
+	 */
+	const supersedingTokens = () =>
+		retiredRefreshTokens.has(currentRefreshToken) ? getAuthTokens() : null;
+
+	if (isSuperseded()) return supersedingTokens();
 
 	if (!response.ok) {
 		if (response.status === 401 || response.status === 422) {
-			clearAuthTokens({ broadcast: true });
+			// Token ini mungkin sudah ditukar tab lain dan siarannya terlewat (tab
+			// dibekukan browser). Tanyakan dulu sebelum mengakhiri sesi.
+			const successor = await askOtherTabs({
+				type: 'session-successor-request',
+				refreshToken: currentRefreshToken
+			});
+			if (successor) return successor;
+			if (isSuperseded()) return supersedingTokens();
+
+			clearAuthTokens({ broadcast: 'same-session' });
 			return null;
 		}
 
@@ -248,7 +316,7 @@ async function performTokenRefresh(): Promise<AuthTokens | null> {
 
 	const parsedTokens = authTokensSchema.safeParse(payload);
 	if (!parsedTokens.success) {
-		clearAuthTokens({ broadcast: true });
+		clearAuthTokens({ broadcast: 'same-session' });
 		throw new ApiError('Respons refresh token tidak sesuai kontrak', {
 			status: 502,
 			statusText: 'Invalid API Response',
@@ -257,7 +325,7 @@ async function performTokenRefresh(): Promise<AuthTokens | null> {
 		});
 	}
 
-	setAuthTokens(parsedTokens.data);
+	adoptRotatedTokens(currentRefreshToken, parsedTokens.data);
 	getAuthChannel()?.postMessage({
 		type: 'session-rotated',
 		previousRefreshToken: currentRefreshToken,

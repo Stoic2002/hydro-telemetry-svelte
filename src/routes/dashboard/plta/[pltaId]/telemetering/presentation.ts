@@ -14,7 +14,7 @@ import type {
 } from '$features/monitoring';
 // Langsung dari berkasnya, bukan barrel: barrel ikut memuat query dan aliran
 // realtime, sedangkan berkas ini fungsi murni yang diuji di lingkungan node.
-import { sensorProblemKey } from '$features/monitoring/sensor-health';
+import { isUsableReading, sensorProblemKey } from '$features/monitoring/sensor-health';
 import {
 	DEFAULT_STATUS_LABELS,
 	ENERGY_UNIT,
@@ -213,6 +213,8 @@ export function markRecalculating(rows: MetricRow[], isRecalculating: boolean): 
 export interface MetricOverride {
 	value: NullableMetric;
 	source: string;
+	/** `formula` = hasil hitungan server yang disiarkan realtime; tanpa penanda umur. */
+	sourceType?: 'api' | 'formula';
 	time?: string | null;
 }
 
@@ -257,34 +259,66 @@ function monitoringTimestamp(reading: MonitoringParameterLatest): number {
 	return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
+/**
+ * Pembacaan sah terbaru satu parameter dari aliran realtime.
+ *
+ * `stations` wajib disebut: `'plant'` = deret tingkat pembangkit (station
+ * kosong — TMA waduk untuk `water_level`, total turbin untuk `total_outflow`),
+ * atau kata kunci nama station. Tidak ada cadangan "station mana pun": dulu
+ * Debit Turbin (total plant) Soedirman tampil 53,68 m³/s dari satu sensor unit
+ * bermutu `impossible`, padahal totalnya 95,32 (22 Des 2026).
+ */
 export function latestMonitoringParameter(
 	parameters: MonitoringParameterLatest[],
 	parameterName: MonitoringParameter,
-	stationKeywords: string[] = [],
-	allowAnyStation = false
+	stations: 'plant' | readonly string[]
 ): MonitoringParameterLatest | undefined {
-	const candidates = parameters.filter(
-		(parameter) => parameter.parameter === parameterName && parameter.value !== null
-	);
-	const preferredCandidates =
-		stationKeywords.length > 0
-			? candidates.filter((parameter) => {
-					const station = parameter.station.toLocaleLowerCase();
-					return stationKeywords.some((keyword) => station.includes(keyword));
-				})
-			: candidates;
-	const pool =
-		preferredCandidates.length > 0 ? preferredCandidates : allowAnyStation ? candidates : [];
+	const matchesStation = (station: string) =>
+		stations === 'plant'
+			? station === ''
+			: stations.some((keyword) => station.toLocaleLowerCase().includes(keyword));
 
-	return pool.reduce<MonitoringParameterLatest | undefined>(
-		(latest, candidate) =>
-			!latest || monitoringTimestamp(candidate) > monitoringTimestamp(latest) ? candidate : latest,
-		undefined
-	);
+	return parameters
+		.filter(
+			(reading) =>
+				reading.parameter === parameterName &&
+				matchesStation(reading.station) &&
+				isUsableReading(reading)
+		)
+		.reduce<MonitoringParameterLatest | undefined>(
+			(latest, candidate) =>
+				!latest || monitoringTimestamp(candidate) > monitoringTimestamp(latest)
+					? candidate
+					: latest,
+			undefined
+		);
 }
 
-export function monitoringSource(reading: MonitoringParameterLatest | undefined): string {
-	return reading ? 'Realtime' : 'Belum tersedia';
+/**
+ * Nilai realtime yang menggantikan nilai panel harian, atau `undefined` bila
+ * nilai panel yang berlaku.
+ *
+ * Hanya pembacaan yang LEBIH BARU dari metrik server yang menimpa: panel
+ * disegarkan berkala, sedangkan pembacaan realtime tertinggal di cache —
+ * mis. setelah koneksi putus atau kembali dari PLTA lain. Metrik tanpa waktu
+ * (konstanta pengganti sensor) selalu kalah dari pembacaan sensor.
+ */
+export function realtimeOverride(
+	reading: MonitoringParameterLatest | undefined,
+	metric: DashboardMetric | undefined
+): MetricOverride | undefined {
+	if (!reading || !metric) return undefined;
+	const metricTime = metric.time ? Date.parse(metric.time) : Number.NaN;
+	if (!Number.isNaN(metricTime) && monitoringTimestamp(reading) <= metricTime) return undefined;
+
+	// Hasil hitungan server yang disiarkan realtime tetap Formulasi.
+	const sourceType = reading.quality?.trim().toLowerCase() === 'derived' ? 'formula' : 'api';
+	return {
+		value: reading.value,
+		source: sourceTypeLabel[sourceType],
+		sourceType,
+		time: reading.time
+	};
 }
 
 const dashboardSourceType: Record<
@@ -358,7 +392,7 @@ export function dashboardMetricRow(
 	override?: MetricOverride,
 	now?: number
 ): MetricRow {
-	const sourceType = override ? 'api' : dashboardSourceType[metric.source];
+	const sourceType = override ? (override.sourceType ?? 'api') : dashboardSourceType[metric.source];
 	const source = override?.source ?? sourceTypeLabel[sourceType];
 
 	if (isLoading) {
@@ -395,7 +429,9 @@ export function dashboardMetricRow(
 	// adalah keadaan normalnya, bukan tanda sensor berhenti. Begitu juga realisasi
 	// yang di PLTA ini diisi manual (baris yang punya tombol isian) — mis. debit
 	// spillway di PLTA tanpa sensor pintu.
-	const isSensorReading = override !== undefined || (metric.source === 'measured' && !uploadTarget);
+	const isSensorReading = override
+		? sourceType === 'api'
+		: metric.source === 'measured' && !uploadTarget;
 	const freshness =
 		isSensorReading && now !== undefined
 			? metricFreshness(override ? override.time : metric.time, now, freshnessThresholdsFor(key))

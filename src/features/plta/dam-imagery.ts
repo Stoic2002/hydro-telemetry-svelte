@@ -1,5 +1,23 @@
 import type { Plant } from './model';
 import { plantMatchesIdentity } from './presentation';
+import garungImage from './dam/garung.avif';
+import gunungWugulImage from './dam/gunung-wugul.avif';
+import jelokImage from './dam/jelok.avif';
+import kedungomboImage from './dam/kedungombo.avif';
+import ketengerImage from './dam/ketenger.avif';
+import klambuImage from './dam/klambu.avif';
+import lamburImage from './dam/lambur.avif';
+import pejengkolanImage from './dam/pejengkolan.avif';
+import plumbunganImage from './dam/plumbungan.avif';
+import semporImage from './dam/sempor.avif';
+import sidorejoImage from './dam/sidorejo.avif';
+import sitekiImage from './dam/siteki.avif';
+import soedirmanImage from './dam/soedirman.avif';
+import tapenImage from './dam/tapen.avif';
+import timoImage from './dam/timo.avif';
+import tulisImage from './dam/tulis.avif';
+import wadaslintangImage from './dam/wadaslintang.avif';
+import wonogiriImage from './dam/wonogiri.avif';
 
 export type HydrologyZone = 'upstream' | 'dam' | 'downstream';
 
@@ -329,8 +347,11 @@ function satelliteMapUrl(latitude: number, longitude: number): string {
 }
 
 /**
- * Gambar dilayani dari `static/dam/`, jadi origin-nya sama dengan aplikasi dan
- * ter-cache browser. Sebelumnya setiap kali halaman dibuka browser menembak
+ * Gambar diimpor dari `./dam/` (bukan `static/`), jadi Vite memberi nama ber-hash
+ * dan berkasnya ikut aturan cache `immutable` satu tahun di `/_app/immutable/`.
+ * Dari `static/` server mengirimnya `no-store` tanpa ETag, dan browser mengunduh
+ * ulang citra yang sama setiap kali halaman dibuka (18 Des 2026). Mengganti isi
+ * berkas otomatis mengganti hash-nya, jadi tidak ada citra basi. Sebelumnya setiap kali halaman dibuka browser menembak
  * server ArcGIS di luar jaringan dan menunggu JPG 1600x1000 di-render di sana —
  * lambat lewat LAN dan tunnel, dan gagal total begitu internet putus.
  *
@@ -539,7 +560,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/soedirman.avif',
+		imageUrl: soedirmanImage,
 		mapUrl: satelliteMapUrl(-7.392557, 109.605829),
 		alt: 'Citra satelit Bendungan Panglima Besar Soedirman atau Waduk Mrica di Banjarnegara'
 	},
@@ -679,7 +700,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/wonogiri.avif',
+		imageUrl: wonogiriImage,
 		mapUrl: satelliteMapUrl(-7.8381, 110.9266),
 		alt: 'Citra satelit Bendungan Wonogiri atau Waduk Gajah Mungkur di Wonogiri'
 	},
@@ -790,7 +811,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/kedungombo.avif',
+		imageUrl: kedungomboImage,
 		mapUrl: satelliteMapUrl(-7.2586, 110.8398),
 		alt: 'Citra satelit Bendungan Kedung Ombo beserta waduk dan Kali Serang di hilirnya'
 	},
@@ -901,7 +922,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/wadaslintang.avif',
+		imageUrl: wadaslintangImage,
 		mapUrl: satelliteMapUrl(-7.6081, 109.7812),
 		alt: 'Citra satelit Bendungan Wadaslintang beserta waduk di hulunya'
 	},
@@ -1019,7 +1040,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/sempor.avif',
+		imageUrl: semporImage,
 		mapUrl: satelliteMapUrl(-7.567, 109.486),
 		alt: 'Citra satelit Bendungan Sempor beserta waduk dan saluran keluarannya'
 	},
@@ -1135,7 +1156,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/sidorejo.avif',
+		imageUrl: sidorejoImage,
 		mapUrl: satelliteMapUrl(-7.2143, 110.8462),
 		alt: 'Citra satelit Bendung Sidorejo di Kali Serang beserta genangan di hulunya'
 	},
@@ -1210,7 +1231,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/klambu.avif',
+		imageUrl: klambuImage,
 		mapUrl: satelliteMapUrl(-7.0185, 110.8035),
 		alt: 'Citra satelit Bendung Klambu di Kali Serang beserta saluran irigasinya'
 	},
@@ -1314,7 +1335,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/pejengkolan.avif',
+		imageUrl: pejengkolanImage,
 		mapUrl: satelliteMapUrl(-7.6591, 109.7718),
 		alt: 'Citra satelit Bendung Pejengkolan beserta genangan di hulunya'
 	},
@@ -1406,7 +1427,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/garung.avif',
+		imageUrl: garungImage,
 		mapUrl: satelliteMapUrl(-7.2734, 109.9269),
 		alt: 'Citra satelit Telaga Menjer dan gedung PLTA Garung di selatannya'
 	},
@@ -1471,7 +1492,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/jelok.avif',
+		imageUrl: jelokImage,
 		mapUrl: satelliteMapUrl(-7.2563, 110.4571),
 		alt: 'Citra satelit Bendung Tuntang di keluaran Rawa Pening dan gedung PLTA Jelok'
 	},
@@ -1533,7 +1554,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/timo.avif',
+		imageUrl: timoImage,
 		mapUrl: satelliteMapUrl(-7.2409, 110.4903),
 		alt: 'Citra satelit PLTA Jelok, Kolam Tando, dan gedung PLTA Timo'
 	},
@@ -1605,7 +1626,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/ketenger.avif',
+		imageUrl: ketengerImage,
 		mapUrl: satelliteMapUrl(-7.3249, 109.2184),
 		alt: 'Citra satelit bendung Kali Banjaran dan gedung PLTA Ketenger'
 	},
@@ -1716,7 +1737,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/tulis.avif',
+		imageUrl: tulisImage,
 		mapUrl: satelliteMapUrl(-7.3256, 109.7979),
 		alt: 'Citra satelit bendung Kali Tulis di Pagentan beserta genangan di hulunya'
 	},
@@ -1875,7 +1896,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/tapen.avif',
+		imageUrl: tapenImage,
 		mapUrl: satelliteMapUrl(-7.38764, 109.60142),
 		alt: 'Citra satelit teluk barat Waduk Mrica dan saluran irigasi di Tapen'
 	},
@@ -1981,7 +2002,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/siteki.avif',
+		imageUrl: sitekiImage,
 		mapUrl: satelliteMapUrl(-7.40536, 109.568),
 		alt: 'Citra satelit saluran irigasi dari Waduk Mrica di Siteki'
 	},
@@ -2076,7 +2097,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/plumbungan.avif',
+		imageUrl: plumbunganImage,
 		mapUrl: satelliteMapUrl(-7.41137, 109.56768),
 		alt: 'Citra satelit saluran irigasi dari Waduk Mrica di Plumbungan'
 	},
@@ -2188,7 +2209,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/gunung-wugul.avif',
+		imageUrl: gunungWugulImage,
 		mapUrl: satelliteMapUrl(-7.31167, 109.7125),
 		alt: 'Citra satelit bendung di Sijeruk dekat Gunung Wugul'
 	},
@@ -2278,7 +2299,7 @@ const DAM_IMAGERY: DamImageryDefinition[] = [
 				}
 			}
 		},
-		imageUrl: '/dam/lambur.avif',
+		imageUrl: lamburImage,
 		mapUrl: satelliteMapUrl(-7.12672, 109.5147),
 		alt: 'Citra satelit bendung Lambur beserta genangan di hulunya'
 	}

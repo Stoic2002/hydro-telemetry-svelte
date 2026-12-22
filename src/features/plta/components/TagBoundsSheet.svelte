@@ -6,6 +6,7 @@
 	import Sheet from '$components/ui/Sheet.svelte';
 	import { notificationStore } from '$shared/lib/notification.svelte';
 	import { createUpdateTagBoundsMutation } from '../api/queries';
+	import { displayUnit } from '$shared/utils/unit';
 	import { getPLTAErrorMessage } from '../error';
 	import type { PlantTag } from '../model';
 	import { describeTagBounds, parseTagBounds } from '../tag-bounds';
@@ -82,7 +83,9 @@
 			<p class="text-xs font-medium text-brand-primary-pressed">Tag</p>
 			<p class="mt-1 text-sm font-semibold text-text-strong">{targetLabel}</p>
 			<p class="mt-1 font-mono text-xs text-text-muted">
-				{tag.parameter}{tag.station ? ` · ${tag.station}` : ''}{tag.unit ? ` · ${tag.unit}` : ''}
+				{tag.parameter}{tag.station ? ` · ${tag.station}` : ''}{tag.unit
+					? ` · ${displayUnit(tag.unit)}`
+					: ''}
 			</p>
 			<p class="mt-2 text-xs text-text-muted">
 				Batas tersimpan: {describeTagBounds(tag) ?? 'tanpa batas'}

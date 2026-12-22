@@ -6,7 +6,6 @@ import {
 	isValidPLTAId,
 	type ActivePLTA
 } from '../../../../features/plta';
-import { ApiError } from '$api/http';
 import { UNKNOWN_PLANT_NOTICE, redirectWithNotice } from '$core/guards';
 import { queryClient } from '$core/query-client';
 
@@ -35,12 +34,12 @@ export const load = async ({ params, parent }): Promise<{ activePLTA: ActivePLTA
 	try {
 		plant = await ensurePlantDetail(queryClient, pltaId);
 	} catch (cause) {
-		// PLTA yang tidak ada (dihapus, salah salin) bukan gangguan server.
-		if (ApiError.isApiError(cause) && cause.status === 404) {
-			redirectWithNotice('/dashboard/overview', UNKNOWN_PLANT_NOTICE);
-		}
 		error(503, getPLTAErrorMessage(cause));
 	}
+
+	// PLTA yang tidak ada (dihapus, salah salin, tautan dari environment lain)
+	// bukan gangguan server: repository menjawab 404 dengan `null`.
+	if (!plant) redirectWithNotice('/dashboard/overview', UNKNOWN_PLANT_NOTICE);
 
 	return { activePLTA: { pltaId, plant, displayName: getPlantDisplayName(plant) } };
 };

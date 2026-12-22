@@ -16,6 +16,7 @@
 	import ErrorState from '$components/ui/ErrorState.svelte';
 	import PageHeader from '$components/ui/PageHeader.svelte';
 	import ForecastAccuracyPanel from './ForecastAccuracyPanel.svelte';
+	import { buildForecastChartData, type ForecastChartDatum } from './forecast-chart';
 	import {
 		createForecastQuery,
 		findForecastingPlant,
@@ -37,15 +38,6 @@
 	import { chartValueDomain, minimumAxisSpan, valueAxisTicks } from '$shared/utils/chart';
 	import { formatNumber } from '$shared/utils/number';
 	import { displayUnit } from '$shared/utils/unit';
-
-	interface ForecastChartDatum {
-		time: Date;
-		iso: string;
-		actual?: number;
-		forecast?: number;
-		p10?: number;
-		p90?: number;
-	}
 
 	const PARAMETER_OPTIONS: { value: ForecastParameter; label: string }[] = [
 		{ value: 'inflow', label: 'Inflow' },
@@ -237,27 +229,10 @@
 			: null
 	);
 
-	const chartData = $derived.by(() => {
-		const merged: Record<string, ForecastChartDatum> = {};
-
-		for (const point of actualQuery.data?.points ?? []) {
-			merged[point.time] = { time: new Date(point.time), iso: point.time, actual: point.value };
-		}
-
-		for (const point of series?.points ?? []) {
-			const current = (merged[point.time] ??= {
-				time: new Date(point.time),
-				iso: point.time
-			});
-			if (point.value !== null) current.forecast = point.value;
-			if (point.valueP10 !== null && point.valueP90 !== null) {
-				current.p10 = point.valueP10;
-				current.p90 = point.valueP90;
-			}
-		}
-
-		return Object.values(merged).sort((left, right) => left.time.getTime() - right.time.getTime());
-	});
+	const chart = $derived(
+		buildForecastChartData(actualQuery.data?.points ?? [], series?.points ?? [])
+	);
+	const chartData = $derived(chart.merged);
 
 	/**
 	 * Pita keyakinan P10–P90 digambar satu `Area` dengan `y0`/`y1`. Versi Recharts
@@ -491,11 +466,12 @@
 							{/if}
 
 							<Spline
+								data={chart.actual}
 								y={(datum: ForecastChartDatum) => datum.actual}
-								defined={(datum: ForecastChartDatum) => datum.actual !== undefined}
 								class="stroke-chart-axis stroke-[2.25]"
 							/>
 							<Spline
+								data={chart.forecast}
 								y={(datum: ForecastChartDatum) => datum.forecast}
 								defined={(datum: ForecastChartDatum) => datum.forecast !== undefined}
 								class="stroke-chart-series-1 stroke-[2.75]"

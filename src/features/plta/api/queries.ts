@@ -227,7 +227,10 @@ export function pickDefaultPlant(plants: Plant[]): Plant | undefined {
  * bawahnya dirender. Halaman jadi tidak perlu lagi menangani kondisi datanya
  * kosong.
  */
-export async function ensurePlantDetail(queryClient: QueryClient, pltaId: string): Promise<Plant> {
+export async function ensurePlantDetail(
+	queryClient: QueryClient,
+	pltaId: string
+): Promise<Plant | null> {
 	return queryClient.ensureQueryData({
 		queryKey: pltaQueryKeys.detail(pltaId),
 		queryFn: () => pltaRepository.getById(pltaId),

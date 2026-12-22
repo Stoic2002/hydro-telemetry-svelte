@@ -20,6 +20,7 @@
 	import { describeResolution, describeSeriesSource, type TrendSeries } from '$features/trends';
 	import { formatDayMonthTimeWIB } from '$shared/lib/date';
 	import {
+		barTimeDomain,
 		barTimeInterval,
 		chartValueDomain,
 		minimumAxisSpan,
@@ -55,6 +56,17 @@
 
 	const points = $derived(series?.points ?? []);
 	const chartData = $derived(toChartData(points));
+	const barInterval = $derived(
+		chartType === 'bar' ? barTimeInterval(chartData.map((datum) => datum.time)) : null
+	);
+	const barDomain = $derived(
+		barInterval
+			? barTimeDomain(
+					chartData.map((datum) => datum.time),
+					barInterval
+				)
+			: null
+	);
 
 	const values = $derived(points.map((point) => point.value));
 	const latest = $derived(points.at(-1));
@@ -179,9 +191,8 @@
 						x="time"
 						y="value"
 						xScale={scaleTime()}
-						xInterval={chartType === 'bar'
-							? barTimeInterval(chartData.map((datum) => datum.time))
-							: null}
+						xInterval={barInterval}
+						xDomain={barDomain ?? undefined}
 						{yDomain}
 						padding={{ top: 18, right: 18, bottom: 30, left: 54 }}
 						tooltipContext={{ mode: 'bisect-x' }}

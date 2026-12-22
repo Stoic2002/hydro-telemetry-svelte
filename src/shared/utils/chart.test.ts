@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+	barTimeDomain,
 	barTimeInterval,
 	chartValueDomain,
 	minimumAxisSpan,
@@ -116,15 +117,28 @@ describe('barTimeInterval', () => {
 	const hour = 60 * 60 * 1_000;
 	const at = (iso: string) => new Date(iso);
 
-	it('melebarkan batang selebar jarak antartitik terkecil', () => {
+	it('menggambar batang per jam ke kiri, karena titiknya berlabel akhir jam', () => {
 		const interval = barTimeInterval([
 			at('2026-11-06T10:00:00+07:00'),
 			at('2026-11-06T11:00:00+07:00'),
 			at('2026-11-06T13:00:00+07:00')
 		]);
-		const start = at('2026-11-06T10:00:00+07:00');
+		const start = interval.floor(at('2026-11-06T13:00:00+07:00'));
 
-		expect(interval.floor(start).getTime()).toBe(start.getTime());
+		// Titik 13:00 = hujan 12:00–13:00.
+		expect(start.toISOString()).toBe(at('2026-11-06T12:00:00+07:00').toISOString());
+		expect(interval.offset(start).getTime() - start.getTime()).toBe(hour);
+	});
+
+	it('tidak menyempit oleh titik waktu permintaan, yang digambar sebagai jam berjalan', () => {
+		const interval = barTimeInterval([
+			at('2026-12-17T09:00:00+07:00'),
+			at('2026-12-17T10:00:00+07:00'),
+			at('2026-12-17T10:42:15+07:00')
+		]);
+		const start = interval.floor(at('2026-12-17T10:42:15+07:00'));
+
+		expect(start.toISOString()).toBe(at('2026-12-17T10:00:00+07:00').toISOString());
 		expect(interval.offset(start).getTime() - start.getTime()).toBe(hour);
 	});
 
@@ -136,6 +150,8 @@ describe('barTimeInterval', () => {
 		]);
 		const start = at('2026-11-01T00:00:00+07:00');
 
+		// Per hari berlabel awal hari WIB: batangnya ke kanan.
+		expect(interval.floor(start).getTime()).toBe(start.getTime());
 		expect(interval.offset(start).getTime() - start.getTime()).toBe(24 * hour);
 	});
 
@@ -143,5 +159,33 @@ describe('barTimeInterval', () => {
 		const start = at('2026-11-06T10:00:00+07:00');
 
 		expect(barTimeInterval([start]).offset(start).getTime() - start.getTime()).toBe(hour);
+	});
+});
+
+describe('barTimeDomain', () => {
+	const at = (iso: string) => new Date(iso);
+
+	it('memuat batang per jam pertama yang mengarah ke kiri tanpa jam kosong di kanan', () => {
+		const times = [
+			at('2026-12-17T08:00:00+07:00'),
+			at('2026-12-17T09:00:00+07:00'),
+			at('2026-12-17T10:00:00+07:00')
+		];
+		const domain = barTimeDomain(times, barTimeInterval(times));
+
+		expect(domain?.map((date) => date.toISOString())).toEqual([
+			at('2026-12-17T07:00:00+07:00').toISOString(),
+			at('2026-12-17T10:00:00+07:00').toISOString()
+		]);
+	});
+
+	it('memanjang ke kanan untuk batang per hari', () => {
+		const times = [at('2026-12-15T00:00:00+07:00'), at('2026-12-16T00:00:00+07:00')];
+		const domain = barTimeDomain(times, barTimeInterval(times));
+
+		expect(domain?.map((date) => date.toISOString())).toEqual([
+			at('2026-12-15T00:00:00+07:00').toISOString(),
+			at('2026-12-17T00:00:00+07:00').toISOString()
+		]);
 	});
 });

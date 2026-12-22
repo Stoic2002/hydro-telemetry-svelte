@@ -6,7 +6,12 @@
 	import { Axis, Bars, Chart, Highlight, Rule, Spline, Svg, Tooltip } from 'layerchart';
 
 	import { formatDayMonthTimeWIB } from '$shared/lib/date';
-	import { barTimeInterval, timeAxisFormatter, valueAxisTicks } from '$shared/utils/chart';
+	import {
+		barTimeDomain,
+		barTimeInterval,
+		timeAxisFormatter,
+		valueAxisTicks
+	} from '$shared/utils/chart';
 	import { formatNumber } from '$shared/utils/number';
 	import { displayUnit } from '$shared/utils/unit';
 	import {
@@ -32,6 +37,18 @@
 	 * berarti.
 	 */
 	let { chart, references = [] }: Props = $props();
+
+	const barInterval = $derived(
+		chart.isBarChart ? barTimeInterval(chart.data.map((datum) => datum.time)) : null
+	);
+	const barDomain = $derived(
+		barInterval
+			? barTimeDomain(
+					chart.data.map((datum) => datum.time),
+					barInterval
+				)
+			: null
+	);
 
 	const chartReferences = $derived(references.filter((reference) => reference.isOnChart));
 
@@ -153,9 +170,8 @@
 						data={chart.data}
 						x="time"
 						xScale={scaleTime()}
-						xInterval={chart.isBarChart
-							? barTimeInterval(chart.data.map((datum) => datum.time))
-							: null}
+						xInterval={barInterval}
+						xDomain={barDomain ?? undefined}
 						yDomain={chart.leftDomain}
 						padding={{ top: 14, right: chart.rightDomain ? 58 : 18, bottom: 28, left: 58 }}
 						tooltipContext={{ mode: 'bisect-x' }}

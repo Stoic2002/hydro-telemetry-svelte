@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
 	MONTHLY_HYDROLOGY_CONDITIONS,
 	buildMonthlyHydrologyPayload,
+	clearedMonthlyNumbers,
 	createEmptyMonthlyForm,
 	isEmptyMonthlyHydrologyPayload,
 	isLegacyHydrologyCondition,
@@ -140,6 +141,16 @@ describe('kondisi hidrologi', () => {
 		);
 
 		expect(payload.hydrologyPrediction).toBe('Sangat Basah');
+	});
+});
+
+describe('clearedMonthlyNumbers', () => {
+	it('hanya angka yang tersimpan lalu dikosongkan; nol bukan kosong', () => {
+		const values = { ...createEmptyMonthlyForm(), actualInflow: 0 };
+		expect(
+			clearedMonthlyNumbers(values, { targetInflow: 90, actualInflow: 80, predictedInflow: null })
+		).toEqual(['targetInflow']);
+		expect(clearedMonthlyNumbers(values, undefined)).toEqual([]);
 	});
 });
 

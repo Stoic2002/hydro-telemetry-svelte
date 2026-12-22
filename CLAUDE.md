@@ -13,13 +13,13 @@ Dokumen yang sudah ada — baca dulu sebelum mengubah apa pun:
 - `README.md` — tech stack, env var, cara jalan, deployment
 - `docs/architecture.md` — layer, dependency direction, struktur feature
   (WAJIB dibaca sebelum menambah folder/file baru)
-- `system-style-design-guide.md` — token warna, tipografi, spacing, aturan
-  komponen (WAJIB dibaca sebelum menyentuh UI)
-- `docs/design-system.md` — bahasa visual rujukan (dari `app.uniswap.org`).
-  Penerapannya di project ini, termasuk penyimpangan yang disengaja, ada di
-  `system-style-design-guide.md`
+- `docs/design-system.md` — bahasa visual rujukan (dari `app.uniswap.org`),
+  WAJIB dibaca sebelum menyentuh UI. Token warna, tipografi, dan penyimpangan
+  yang disengaja dari dokumen itu ada di `src/routes/layout.css` (blok
+  `@theme` dan komentarnya). `system-style-design-guide.md` dihapus 17 Des
+  2026 atas keputusan user; jangan dibuat ulang.
 
-File ini hanya berisi hal yang tidak tertulis di keempat dokumen itu.
+File ini hanya berisi hal yang tidak tertulis di ketiga dokumen itu.
 
 ## Cara kerja & komunikasi
 
@@ -149,6 +149,16 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   hanya tab yang memegang token lama yang sama yang ikut berganti — tab yang
   login dengan akun lain tidak tersentuh. Tanpa siaran itu tab kembar memegang
   refresh token basi, refresh-nya ditolak, dan logout menyebar ke semua tab.
+  **Sejak 22 Des 2026** tab yang refresh-nya kalah cepat memakai token tab lain
+  (dulu `null` → simpan data gagal 401), dan tab yang refresh token-nya ditolak
+  bertanya dulu lewat `session-successor-request` (±300 ms). Sesi yang
+  benar-benar habis menyiarkan `session-ended` beserta refresh token-nya, jadi
+  tab berakun lain tidak ikut keluar; `logout` (tombol Keluar) tetap untuk semua
+  tab.
+- **Realtime tidak pernah menyerah (22 Des 2026)**: sesudah 8 kegagalan status
+  `error` dan tombol "Hubungkan ulang" tampil, tetapi percobaan jalan terus
+  tiap ±30 detik, dan langsung saat jaringan kembali (`online`). Penutupan
+  berkode 1000 dari server juga disambung ulang.
 - **Pengalihan selalu dijelaskan (13 Nov 2026, QA T2)**: PLTA tak dikenal di
   URL (bentuk rusak atau `404`) dan halaman yang tidak tersedia untuk role
   dialihkan ke Overview lewat `redirectWithNotice` (`core/guards.ts`), yang
@@ -175,7 +185,7 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
 - **Telemetering**: kondisi hidrologi harian selalu ambil hari ini (tanpa pemilih
   tanggal); tombol "Input data" berubah jadi "Edit data" bila datanya sudah ada;
   ada **gambar statis bendungan** dengan overlay SVG penanda hulu / dam / hilir.
-  Gambarnya di-host sendiri di `static/dam/<nama>.avif` dan posisi penanda
+  Gambarnya di-host sendiri di `features/plta/dam/<nama>.avif` (diimpor lewat Vite supaya ber-hash dan di-cache setahun — dari `static/` server mengirimnya `no-store`, 18 Des 2026; logo ikut ke `shared/assets/`) dan posisi penanda
   ditulis sebagai persen (`xPercent`/`yPercent`) di
   `features/plta/dam-imagery.ts`. Dulu citra Esri World Imagery di-_export_ on
   demand: setiap kali halaman dibuka browser menembak server pihak ketiga di
@@ -202,7 +212,7 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   endpoint `export` Esri World Imagery (utara di atas, 1600x1000), dengan posisi
   dari OpenStreetMap — waktu itu koordinat PLTA di backend kebanyakan masih
   `null` (per 9 Des 2026 ke-18 PLTA di prod sudah berkoordinat).
-  Berkasnya **AVIF** (total ±2,2 MB, separuh JPG dengan kualitas setara),
+  Berkasnya **AVIF** (total ±3,1 MB untuk 18 PLTA, separuh JPG dengan kualitas setara; WebP 1,2× lebih besar),
   di-encode dari unduhan Esri asli, bukan dari JPG yang sudah dikompresi.
   AVIF butuh Chrome 85+, Firefox 93+, Safari 16.4+, atau Edge 121+; browser
   yang lebih tua memicu `onImageError` dan jatuh ke skema generik. `<picture>`
@@ -245,6 +255,14 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   tanpa pesan realtime baru. Respons harian tidak menyebut sensor di balik tiap
   metrik, jadi peringatannya per sensor (nama dari `GET /parameter` + station),
   bukan per baris. Angka beku TMA Soedirman 30 Okt–6 Nov sudah dihapus backend.
+- **Penyegaran panel harian (22 Des 2026)**: `GET …/daily` dimuat ulang tiap
+  menit selama halaman Harian terbuka (`isLive`, `DAILY_REFRESH_MS`) dan saat
+  tab kembali dibuka. Aliran realtime hanya menimpa tiga baris: TMA Waduk
+  (`water_level` station `""`), TMA Tailrace, dan Debit Turbin total
+  (`total_outflow` station `""`), dan hanya bila mutunya sah
+  (`isUsableReading`) serta lebih baru dari nilai panel (`realtimeOverride`).
+  **Jangan** mengambil station mana pun yang terbaru: total Soedirman pernah
+  tampil 53,68 m³/s dari sensor unit bermutu `impossible`, padahal 95,32.
 - **Tren & Grafik — daftar tren per PLTA (13 Okt 2026)**: admin mengatur item,
   urutan, grup, dan nama khusus lewat **Atur daftar tren** (sejak 15 Des 2026,
   permintaan Robi: pilih metrik lalu tombol **Tambah**, dan × membuang lewat
@@ -255,7 +273,12 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   `axisMapping`), `sumber: plan` digambar bertangga (`stepCornerTimes` + `stepValueAt` — `d3-shape` bukan dependensi langsung; **sejak 13 Des 2026 rencana berhenti pukul 24.00 WIB** dan tidak berlanjut ke tanggal berikutnya, sesuai backend, dan nilainya diisi di setiap waktu grafik karena `Spline` memutus garis di waktu tanpa nilai — dulu rencana harian di antara titik per jam deret lain tampil terputus; sudut akhir hari dibatasi data terakhir deret lain supaya sumbu 24 jam tidak memanjang ke tengah malam), curah hujan tunggal sebagai batang — **batang di
   sumbu waktu wajib `xInterval` di `Chart`** (`barTimeInterval` di
   `shared/utils/chart.ts`); tanpa itu LayerChart menggambar setiap `<rect>`
-  0×0 dan grafik hujan tampil kosong (temuan QA 4 Nov 2026). Unduhan
+  0×0 dan grafik hujan tampil kosong (temuan QA 4 Nov 2026). **Sejak 17 Des
+  2026 semua titik di bawah `1d` berlabel akhir periodenya** dan deret
+  diakhiri titik pada waktu permintaan (mis. 10:42), jadi batang per jam
+  digambar ke kiri (titik 13:00 = 12:00–13:00), lebarnya dari titik tepat di
+  pergantian jam saja, dan `xDomain` diisi `barTimeDomain`; batang per hari
+  tetap ke kanan. Unduhan
   `data.xlsx`/`data.csv` di atas grafik (CSV diambil sebagai blob supaya BOM
   UTF-8 tetap ada). **Sejak 17 Okt 2026 hanya SATU grafik yang tampil**,
   dipilih lewat `?grafik=` (dulu seluruh grafik bertumpuk, dinilai boros).
@@ -483,9 +506,16 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   > mengirim 0 tiap jam saat kering, sehingga "tidak ada pembacaan > 3 jam"
   > tampil **Tidak diperbarui**, bukan "tidak hujan". Bug waktu tertinggal di
   > snapshot `/latest` sudah diperbaiki backend 4 Okt 2026; bukti "masih
-  > mengirim" tetap dipadukan dengan jam berdata di `/trends`. Label bucket `1h`
-  > dianggap **awal jam** — bila kelak ternyata akhir jam, rentang di teks
-  > bergeser satu jam.
+  > mengirim" tetap dipadukan dengan jam berdata di `/trends`.
+  > **Titik `1h` berlabel AKHIR jam sejak 17 Des 2026** (Swagger, dibuktikan di
+  > staging: hujan 12:26–12:56 tercatat di titik 13:00), dan jam berjalan
+  > menjadi titik pada waktu permintaan (10:42 = 10:00–sekarang) — hanya bila
+  > penakar sudah mengirim di jam itu. `rainHourFromPoint` menerjemahkannya ke
+  > awal jam; dulu titik dianggap awal jam. Selama hujan terukur dan citra awan
+  > dimuat, panel Awan Hujan berisi shimmer dan pojok kanan atas peta menulis
+  > "Memuat lapisan hujan…"; petanya tidak ditahan. Lambatnya dari snapshot
+  > `/monitoring/wilayah-sungai/{id}/latest` (±2,1 dtk menunggu server di
+  > staging, 17 Des 2026).
 - **Upload** (`/dashboard/upload`) adalah menu sendiri, bukan lagi sub-menu
   Telemetering, dengan empat tab lewat `?tab=`: **Excel Bulanan**, **Excel Harian**
   (`/hydrology/daily/template.xlsx` + `/hydrology/daily/excel`), **Gambar

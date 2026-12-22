@@ -25,6 +25,7 @@
 		getTelemetryTemplateErrorMessage,
 		getTelemetryUploadErrorMessage
 	} from '../error';
+	import { displayUnit } from '$shared/utils/unit';
 	import type { DailyTelemetryUploadTarget, TelemetryTemplateScope } from '../model';
 	import {
 		MAX_TELEMETRY_POINTS,
@@ -148,7 +149,7 @@
 	const isDirty = $derived(file !== null || rowsSignature(rows) !== rowsBaseline);
 	const deleteRange = $derived(buildDeleteRange(deleteFrom, deleteTo));
 	const templateScope = $derived(templateScopeValue as TelemetryTemplateScope);
-	const unit = $derived(target.unit);
+	const unit = $derived(displayUnit(target.unit));
 	/** Konstanta: cukup satu nilai, tanpa tanggal, tanpa tab Excel dan Hapus. */
 	const isConstant = $derived(isConstantParameter(target.parameter));
 	/** Target TMA: tanggal dan nilai saja; template satu baris per tanggal. */

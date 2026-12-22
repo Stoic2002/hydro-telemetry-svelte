@@ -27,6 +27,7 @@
 	import TagFormSheet from '$features/plta/components/TagFormSheet.svelte';
 	import TagTestSheet from '$features/plta/components/TagTestSheet.svelte';
 	import { notificationStore } from '$shared/lib/notification.svelte';
+	import { displayUnit } from '$shared/utils/unit';
 	import CatalogTable from './CatalogTable.svelte';
 	import TagHistory from './TagHistory.svelte';
 	import { PAGE_LIMIT, TAG_PROTOCOLS } from './model';
@@ -282,7 +283,7 @@
 						{describeTagBounds(tag) ?? 'tanpa batas'}
 					</span>
 				</td>
-				<td class="px-3.5 py-2.5 text-sm text-text-secondary">{tag.unit || '—'}</td>
+				<td class="px-3.5 py-2.5 text-sm text-text-secondary">{displayUnit(tag.unit) || '—'}</td>
 				<td class="px-3.5 py-2.5">
 					<span class="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary">
 						<span

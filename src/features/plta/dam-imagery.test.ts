@@ -51,11 +51,11 @@ describe('projectDamAnchor', () => {
 
 describe('getDamImagery', () => {
 	it('mengenali PLTA lewat nama maupun kode', () => {
-		expect(getDamImagery({ code: 'PBS', name: 'PLTA Soedirman' })?.imageUrl).toBe(
-			'/dam/soedirman.avif'
+		expect(getDamImagery({ code: 'PBS', name: 'PLTA Soedirman' })?.imageUrl).toMatch(
+			/\/soedirman[.\w-]*\.avif$/
 		);
-		expect(getDamImagery({ code: 'WNG', name: 'PLTA Wonogiri' })?.imageUrl).toBe(
-			'/dam/wonogiri.avif'
+		expect(getDamImagery({ code: 'WNG', name: 'PLTA Wonogiri' })?.imageUrl).toMatch(
+			/\/wonogiri[.\w-]*\.avif$/
 		);
 	});
 
@@ -88,32 +88,33 @@ describe('getDamImagery', () => {
 		expect(images.every(Boolean)).toBe(true);
 		expect(new Set(images).size).toBe(plants.length);
 
-		// Salah ketik nama atau ekstensi baru ketahuan di browser — halaman diam-diam
-		// jatuh ke skema generik. Di sini ketahuan sebelum rilis.
+		// Citra diimpor lewat Vite: berkas yang tak ada sudah menggagalkan impor.
+		// Di Vitest URL-nya path project (`/src/features/plta/dam/…`), jadi tetap
+		// diperiksa ke disk supaya impor yang di-mock pun tidak lolos diam-diam.
 		for (const image of images) {
-			expect(existsSync(`static${image}`), image).toBe(true);
+			expect(existsSync(`.${image}`), image).toBe(true);
 		}
 	});
 
 	it('mengenali PLTA dengan nama dan kode persis seperti dari backend', () => {
 		// Diambil dari `/api/v1/plta` per 23 Sep 2026.
-		expect(getDamImagery({ code: 'PLTA-KDO', name: 'PLTA Kedungombo' })?.imageUrl).toBe(
-			'/dam/kedungombo.avif'
+		expect(getDamImagery({ code: 'PLTA-KDO', name: 'PLTA Kedungombo' })?.imageUrl).toMatch(
+			/\/kedungombo[.\w-]*\.avif$/
 		);
-		expect(getDamImagery({ code: 'PLTA-WDL', name: 'PLTA Wadaslintang' })?.imageUrl).toBe(
-			'/dam/wadaslintang.avif'
+		expect(getDamImagery({ code: 'PLTA-WDL', name: 'PLTA Wadaslintang' })?.imageUrl).toMatch(
+			/\/wadaslintang[.\w-]*\.avif$/
 		);
-		expect(getDamImagery({ code: 'PLTA-SMP', name: 'PLTA Sempor' })?.imageUrl).toBe(
-			'/dam/sempor.avif'
+		expect(getDamImagery({ code: 'PLTA-SMP', name: 'PLTA Sempor' })?.imageUrl).toMatch(
+			/\/sempor[.\w-]*\.avif$/
 		);
-		expect(getDamImagery({ code: 'PLTA-SDJ', name: 'PLTA Sidorejo' })?.imageUrl).toBe(
-			'/dam/sidorejo.avif'
+		expect(getDamImagery({ code: 'PLTA-SDJ', name: 'PLTA Sidorejo' })?.imageUrl).toMatch(
+			/\/sidorejo[.\w-]*\.avif$/
 		);
-		expect(getDamImagery({ code: 'PLTA-KLB', name: 'PLTA Klambu' })?.imageUrl).toBe(
-			'/dam/klambu.avif'
+		expect(getDamImagery({ code: 'PLTA-KLB', name: 'PLTA Klambu' })?.imageUrl).toMatch(
+			/\/klambu[.\w-]*\.avif$/
 		);
-		expect(getDamImagery({ code: 'PLTA-PJKL', name: 'PLTA Pejengkolan' })?.imageUrl).toBe(
-			'/dam/pejengkolan.avif'
+		expect(getDamImagery({ code: 'PLTA-PJKL', name: 'PLTA Pejengkolan' })?.imageUrl).toMatch(
+			/\/pejengkolan[.\w-]*\.avif$/
 		);
 	});
 
@@ -160,7 +161,8 @@ describe('getDamImagery', () => {
 	it('memakai gambar dari origin sendiri, bukan layanan citra on demand', () => {
 		// Inti perubahan ini: tidak boleh ada request ke luar jaringan saat
 		// halaman Hidrologi Harian dibuka.
-		expect(getDamImagery({ code: 'PBS', name: 'PLTA Soedirman' })?.imageUrl).toMatch(/^\/dam\//);
+		// Path absolut di origin sendiri — bukan `https://…` atau `//host/…`.
+		expect(getDamImagery({ code: 'PBS', name: 'PLTA Soedirman' })?.imageUrl).toMatch(/^\/[^/]/);
 	});
 });
 

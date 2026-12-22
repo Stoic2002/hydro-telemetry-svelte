@@ -333,17 +333,37 @@ describe('pemulihan koneksi', () => {
 		expect(FakeWebSocket.instances.length).toBeGreaterThan(1);
 	});
 
-	it('tidak menyambung ulang setelah penutupan normal', async () => {
-		const { stream } = renderStream();
+	it('menyambung ulang juga saat server menutup dengan kode normal', async () => {
+		renderStream();
 		await advance(10);
 		FakeWebSocket.latest.simulateOpen();
 		await settle();
 
 		FakeWebSocket.latest.simulateClose(1000);
-		await advance(60_000);
+		await advance(2_000);
 
-		expect(FakeWebSocket.instances).toHaveLength(1);
-		expect(stream.status).toBe('closed');
+		expect(FakeWebSocket.instances.length).toBeGreaterThan(1);
+	});
+
+	it('segera menyambung saat jaringan kembali, tanpa menunggu jeda', async () => {
+		vi.spyOn(Math, 'random').mockReturnValue(0);
+		renderStream();
+		await advance(10);
+		for (let attempt = 0; attempt < 5; attempt += 1) {
+			FakeWebSocket.latest.simulateClose(1006);
+			await advance(31_000);
+		}
+		FakeWebSocket.latest.simulateClose(1006);
+		const before = FakeWebSocket.instances.length;
+
+		window.dispatchEvent(new Event('online'));
+		await advance(10);
+		expect(FakeWebSocket.instances).toHaveLength(before + 1);
+
+		// Percobaan masih berjalan: `online` berikutnya tidak membuka socket kedua.
+		window.dispatchEvent(new Event('online'));
+		await advance(10);
+		expect(FakeWebSocket.instances).toHaveLength(before + 1);
 	});
 
 	it('memperbarui sesi lebih dulu saat ditutup karena autentikasi', async () => {
@@ -389,25 +409,27 @@ describe('pemulihan koneksi', () => {
 		expect(randomSpy).toHaveBeenCalled();
 	});
 
-	it('menyerah setelah batas percobaan dan melaporkannya', async () => {
+	it('gangguan panjang dilaporkan sekali, terus dicoba, dan pulih sendiri', async () => {
 		const { stream } = renderStream();
 		await advance(10);
 
-		// Setiap percobaan gagal langsung; jeda backoff maksimum 30 detik.
-		for (let attempt = 0; attempt < 10; attempt += 1) {
+		for (let attempt = 0; attempt < 20; attempt += 1) {
 			FakeWebSocket.latest.simulateClose(1006);
 			await advance(31_000);
 		}
 
+		expect(FakeWebSocket.instances).toHaveLength(21);
 		expect(stream.status).toBe('error');
-		expect(stream.error).toMatch(/gagal dipulihkan/i);
-		expect(reportErrorMock).toHaveBeenCalledWith(
-			expect.objectContaining({ message: expect.stringMatching(/menyerah/i) }),
-			expect.objectContaining({ scope: 'realtime' })
-		);
+		expect(stream.error).toMatch(/masih mencoba/i);
+		expect(reportErrorMock).toHaveBeenCalledTimes(1);
+
+		FakeWebSocket.latest.simulateOpen();
+		await settle();
+		expect(stream.status).toBe('open');
+		expect(stream.error).toBeNull();
 	});
 
-	it('menyambung ulang atas permintaan setelah menyerah', async () => {
+	it('menyambung ulang atas permintaan saat gangguan panjang', async () => {
 		const { stream } = renderStream();
 		await advance(10);
 
