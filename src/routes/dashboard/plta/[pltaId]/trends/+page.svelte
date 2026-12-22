@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconSliders from '~icons/ph/sliders-horizontal';
+	import IconSliders from '~icons/ph/sliders-horizontal-light';
 
 	import Button from '$components/controls/Button.svelte';
 	import SegmentedControl from '$components/controls/SegmentedControl.svelte';
@@ -101,14 +101,12 @@
 <div class="flex flex-1 flex-col gap-6">
 	<PageHeader
 		title="Tren & Grafik"
-		description={isConfigured
-			? `Daftar tren ${displayName}`
-			: `Pilih satu parameter untuk melihat tren data ${displayName}`}
+		description={isConfigured ? `Daftar tren ${displayName}` : `Tren satu parameter ${displayName}`}
 	>
 		{#snippet actions()}
 			{#if canConfigure}
 				<Button type="button" variant="ghost" size="sm" onclick={() => (isListSheetOpen = true)}>
-					{#snippet leftIcon()}<IconSliders class="size-4" />{/snippet}
+					{#snippet leftIcon()}<IconSliders class="size-4.5" />{/snippet}
 					Atur daftar tren
 				</Button>
 			{/if}
@@ -143,7 +141,7 @@
 	{/snippet}
 
 	{#if listQuery.isLoading}
-		<div role="status" class="skeleton-shimmer h-[420px] rounded-xl">
+		<div role="status" class="skeleton-shimmer h-[420px] rounded-lg">
 			<span class="sr-only">Memuat daftar tren…</span>
 		</div>
 	{:else if isConfigured && selectedChart}

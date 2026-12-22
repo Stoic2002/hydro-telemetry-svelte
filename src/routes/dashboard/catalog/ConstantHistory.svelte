@@ -24,7 +24,7 @@
 	const total = $derived(historyQuery.data?.total ?? 0);
 </script>
 
-<section class="flex flex-col gap-3 border-t border-surface-overlay pt-5">
+<section class="flex flex-col gap-3 border-t border-border-subtle pt-5">
 	<div>
 		<h3 class="field-label">Riwayat perubahan</h3>
 		<p class="mt-0.5 text-xs text-text-muted">

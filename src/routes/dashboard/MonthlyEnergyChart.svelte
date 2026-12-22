@@ -92,7 +92,7 @@
 
 {#if !hasAnyValue}
 	<div
-		class="flex h-[200px] items-center justify-center rounded-xl border border-dashed border-border-subtle bg-surface-base/40 px-4 text-center text-xs text-text-muted"
+		class="flex h-[200px] items-center justify-center px-4 text-center text-compact text-text-muted"
 	>
 		Belum ada energi pada tahun ini.
 	</div>
@@ -101,6 +101,47 @@
 		role="img"
 		aria-label="Grafik energi bulanan (batang) dan akumulasi (garis): target, prediksi, dan realisasi"
 	>
+		<!-- Keterangan di atas grafik: dibaca sebelum garisnya, bukan sesudah. -->
+		<div
+			class="mb-3 flex flex-col gap-2 text-compact text-text-muted lg:flex-row lg:items-center lg:justify-between"
+		>
+			<div class="flex flex-col gap-1.5 sm:flex-row sm:gap-6">
+				<span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+					<span class="font-medium text-text-secondary">Bulanan · sumbu kiri</span>
+					{#each series as item (item.key)}
+						<span class="flex items-center gap-1.5">
+							<span class="size-2.5 rounded-sm opacity-60" style:background-color={item.color}
+							></span>
+							{item.label}
+						</span>
+					{/each}
+				</span>
+				{#if hasAccumulated}
+					<span class="flex flex-wrap items-center gap-x-3 gap-y-1">
+						<span class="font-medium text-text-secondary">Akumulasi · sumbu kanan</span>
+						{#each series as item (item.key)}
+							<span class="flex items-center gap-1.5">
+								{#if item.key === 'target'}
+									<span class="w-4 border-t-2 border-dashed" style:border-color={item.color}></span>
+								{:else}
+									<span class="h-0.5 w-4 rounded-full" style:background-color={item.color}></span>
+								{/if}
+								{item.label}
+							</span>
+						{/each}
+					</span>
+				{:else}
+					<span>Akumulasi belum diisi</span>
+				{/if}
+			</div>
+			<span class="flex items-center gap-1.5">
+				Satuan {unit}
+				<InfoTip
+					label="Keterangan grafik energi"
+					text="Batang = energi bulan itu. Garis = akumulasi Januari s.d. bulan itu. Bulan yang belum diisi tidak diberi batang dan memutus garis, supaya tidak terbaca sebagai produksi nol."
+				/>
+			</span>
+		</div>
 		<div class="h-[300px] w-full">
 			<Chart
 				data={months}
@@ -193,47 +234,6 @@
 					{/snippet}
 				</Tooltip.Root>
 			</Chart>
-		</div>
-
-		<div
-			class="mt-2 flex flex-col gap-2 border-t border-surface-overlay pt-3 text-xs text-text-muted lg:flex-row lg:items-center lg:justify-between"
-		>
-			<div class="flex flex-col gap-1.5 sm:flex-row sm:gap-6">
-				<span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-					<span class="font-medium text-text-secondary">Bulanan · sumbu kiri</span>
-					{#each series as item (item.key)}
-						<span class="flex items-center gap-1.5">
-							<span class="size-2.5 rounded-sm opacity-60" style:background-color={item.color}
-							></span>
-							{item.label}
-						</span>
-					{/each}
-				</span>
-				{#if hasAccumulated}
-					<span class="flex flex-wrap items-center gap-x-3 gap-y-1">
-						<span class="font-medium text-text-secondary">Akumulasi · sumbu kanan</span>
-						{#each series as item (item.key)}
-							<span class="flex items-center gap-1.5">
-								{#if item.key === 'target'}
-									<span class="w-4 border-t-2 border-dashed" style:border-color={item.color}></span>
-								{:else}
-									<span class="h-0.5 w-4 rounded-full" style:background-color={item.color}></span>
-								{/if}
-								{item.label}
-							</span>
-						{/each}
-					</span>
-				{:else}
-					<span>Akumulasi belum diisi</span>
-				{/if}
-			</div>
-			<span class="flex items-center gap-1.5">
-				Satuan {unit}
-				<InfoTip
-					label="Keterangan grafik energi"
-					text="Batang = energi bulan itu. Garis = akumulasi Januari s.d. bulan itu. Bulan yang belum diisi tidak diberi batang dan memutus garis, supaya tidak terbaca sebagai produksi nol."
-				/>
-			</span>
 		</div>
 	</div>
 {/if}

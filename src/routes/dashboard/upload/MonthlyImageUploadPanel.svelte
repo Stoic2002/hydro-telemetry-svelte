@@ -1,7 +1,7 @@
 <script lang="ts">
-	import IconCloudRain from '~icons/ph/cloud-rain';
-	import IconTrash from '~icons/ph/trash';
-	import IconUpload from '~icons/ph/upload-simple';
+	import IconCloudRain from '~icons/ph/cloud-rain-light';
+	import IconTrash from '~icons/ph/trash-light';
+	import IconUpload from '~icons/ph/upload-simple-light';
 	import Button from '$components/controls/Button.svelte';
 	import UploadHistoryPanel from '$features/audit/components/UploadHistoryPanel.svelte';
 	import HydrologyImageDeleteSheet from '$features/hydrology/components/HydrologyImageDeleteSheet.svelte';
@@ -39,34 +39,28 @@
 	let deleteKind = $state<MonthlyHydrologyImageKind | null>(null);
 </script>
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-10">
 	<section>
-		<div class="grid gap-3 sm:grid-cols-2">
+		<div class="grid gap-4 sm:grid-cols-2">
 			{#each IMAGE_KINDS as item (item.kind)}
 				{@const title = MONTHLY_IMAGE_KIND_LABEL[item.kind]}
-				<article
-					class="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface-raised px-4 py-3.5"
-				>
+				<article class="panel flex items-center justify-between gap-3 px-5 py-4">
 					<div class="flex min-w-0 items-center gap-3">
-						<span
-							class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-overlay text-text-muted"
-						>
-							<IconCloudRain class="size-4.5" />
-						</span>
+						<IconCloudRain class="size-5 shrink-0 text-text-muted" aria-hidden="true" />
 						<div class="min-w-0">
-							<p class="truncate text-sm font-medium text-text-primary">{title}</p>
-							<p class="truncate text-xs text-text-muted">{item.description}</p>
+							<p class="truncate text-sm font-semibold text-text-primary">{title}</p>
+							<p class="text-xs text-text-muted">{item.description}</p>
 						</div>
 					</div>
-					<div class="flex shrink-0 items-center gap-1">
+					<div class="flex shrink-0 items-center gap-1.5">
 						<Button
 							type="button"
 							size="sm"
 							variant="ghost"
 							onclick={() => (uploadKind = item.kind)}
-							class="whitespace-nowrap text-brand-primary-strong"
+							class="whitespace-nowrap"
 						>
-							{#snippet leftIcon()}<IconUpload class="size-3" />{/snippet}
+							{#snippet leftIcon()}<IconUpload class="size-4" />{/snippet}
 							Unggah
 						</Button>
 						<Button
@@ -77,7 +71,7 @@
 							aria-label={`Hapus gambar ${title}`}
 							class="whitespace-nowrap text-status-danger-strong"
 						>
-							{#snippet leftIcon()}<IconTrash class="size-3" />{/snippet}
+							{#snippet leftIcon()}<IconTrash class="size-4" />{/snippet}
 							Hapus
 						</Button>
 					</div>

@@ -1,7 +1,5 @@
 <script lang="ts">
-	import IconPlay from '~icons/ph/play';
-	import IconPlus from '~icons/ph/plus';
-	import IconSave from '~icons/ph/floppy-disk';
+	import IconPlay from '~icons/ph/play-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -415,7 +413,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
+		<section class="flex flex-col gap-4 border-t border-border-subtle pt-5">
 			<Select
 				label="Protokol"
 				value={values.protocol}
@@ -536,9 +534,7 @@
 						Uji sumber (15 Des 2026): membaca nilai sekarang dengan isian di
 						atas plus skala, offset, dan batas di bawah — tanpa menyimpan.
 					-->
-					<div
-						class="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface-overlay/40 p-3.5"
-					>
+					<div class="panel flex flex-col gap-3 p-4">
 						{#if values.protocol === 'rest'}
 							<Input
 								label="Kunci daftar (opsional, hanya untuk uji)"
@@ -558,7 +554,7 @@
 								disabled={isPending || testMutation.isPending}
 								onclick={() => void testSource()}
 							>
-								{#snippet leftIcon()}<IconPlay class="size-4" />{/snippet}
+								{#snippet leftIcon()}<IconPlay class="size-4.5" />{/snippet}
 								Uji sumber
 							</Button>
 							<span class="text-xs text-text-muted" role="status">
@@ -586,7 +582,7 @@
 			{/if}
 		</section>
 
-		<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
+		<section class="flex flex-col gap-4 border-t border-border-subtle pt-5">
 			<div class="grid grid-cols-2 gap-4">
 				{#if !isDerived}
 					<Input
@@ -654,9 +650,6 @@
 				disabled={!isDirty}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}
-					{#if isEdit}<IconSave class="size-4" />{:else}<IconPlus class="size-4" />{/if}
-				{/snippet}
 				{isPending ? 'Menyimpan…' : isEdit ? 'Simpan' : 'Tambah'}
 			</Button>
 		</div>

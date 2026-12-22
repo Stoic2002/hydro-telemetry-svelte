@@ -21,8 +21,6 @@
 	 */
 	let { comparison }: { comparison: MonthlyComparison } = $props();
 
-	const CELL = 'border border-border-subtle';
-
 	/**
 	 * Kolom Target yang tidak berlaku digabung ke sel nama barisnya (keputusan
 	 * tim 14 Des 2026) — Kondisi hidrologi dan baris Prosentase tidak punya
@@ -74,22 +72,16 @@
 {#snippet achievementRow(achievement: NonNullable<MonthlyComparisonRow['achievement']>)}
 	<tr>
 		<!--
-			Menjorok dengan garis kiri: baris ini milik baris energi di atasnya,
-			bukan parameter tersendiri. Tanpa itu operator mengira ada dua
-			"prognosa" yang berbeda (13 Okt 2026).
+			Menjorok dan redup di bawah nama baris yang tebal: baris ini milik
+			energi di atasnya, bukan parameter tersendiri. Tanpa pembeda itu operator
+			mengira ada dua "prognosa" yang berbeda (13 Okt 2026).
 		-->
-		<th
-			scope="row"
-			colspan={mergesTarget(achievement) ? 2 : undefined}
-			class={`${CELL} px-3 py-[9px] text-left text-xs font-normal text-text-muted`}
-		>
-			<span class="ml-1 block border-l-2 border-border-strong pl-2">
-				Prosentase pencapaian terhadap target
-			</span>
+		<th scope="row" colspan={mergesTarget(achievement) ? 2 : undefined} class="row-note">
+			Prosentase pencapaian terhadap target
 		</th>
 		{#each columnsFor(achievement) as column (column.key)}
 			{@const view = achievement[column.key]}
-			<td class={`${CELL} px-3 py-[9px] text-right`}>
+			<td class="text-right">
 				{#if view}
 					{@render achievementValue(view)}
 				{:else}
@@ -114,54 +106,41 @@
 {/snippet}
 
 <!--
-	Badan tabel putih dan baris kepala abu-abu, seperti tabel ringkasan
-	Overview (permintaan Robi 15 Des 2026). Tabel ini tidak berada di kartu
-	putih, jadi tanpa latar sendiri baris kepalanya sewarna halaman dan tidak
-	terbedakan.
+	Satu <tbody> per parameter beserta baris pencapaiannya, disekat garis yang
+	lebih gelap supaya dua baris pencapaian tidak terbaca sebagai satu daftar.
 -->
-<table class="w-full border-collapse bg-surface-raised text-left">
-	<thead>
-		<tr class="bg-surface-overlay">
-			<th scope="col" class={`${CELL} table-head-cell px-3 py-2 font-medium`}>Parameter</th>
-			{#each MONTHLY_COLUMNS as column (column.key)}
-				<th scope="col" class={`${CELL} table-head-cell px-3 py-2 text-right font-medium`}>
-					{column.label}
-				</th>
-			{/each}
-		</tr>
-	</thead>
-	<!--
-		Satu <tbody> per parameter beserta baris pencapaiannya. Pemisah antar
-		kelompok sengaja tebal (2px, `border-strong`, menang atas garis kisi 1px
-		di `border-collapse`); pemisah tipis membuat dua baris pencapaian terbaca
-		sebagai satu daftar.
-	-->
-	{#each comparison.rows as row, index (row.label)}
-		<tbody class={index > 0 ? 'border-t-2 border-border-strong' : ''}>
-			<tr class="align-top">
-				<th
-					scope="row"
-					colspan={mergesTarget(row.cells) ? 2 : undefined}
-					class={`${CELL} px-3 py-[9px] text-left font-normal`}
-				>
-					<span class="block text-sm text-text-secondary">
-						{row.label}{#if row.unit}<span class="metric-unit ml-1">{row.unit}</span>{/if}
-					</span>
-				</th>
-				{#each columnsFor(row.cells) as column (column.key)}
-					{@const cell = row.cells[column.key]}
-					<td class={`${CELL} px-3 py-[9px] text-right`}>
-						{#if cell}
-							{@render value(cell, row.kind)}
-						{:else}
-							{@render notApplicable()}
-						{/if}
-					</td>
+<div class="frame">
+	<table class="grid-table">
+		<thead>
+			<tr>
+				<th scope="col">Parameter</th>
+				{#each MONTHLY_COLUMNS as column (column.key)}
+					<th scope="col" class="text-right">{column.label}</th>
 				{/each}
 			</tr>
-			{#if row.achievement}
-				{@render achievementRow(row.achievement)}
-			{/if}
-		</tbody>
-	{/each}
-</table>
+		</thead>
+		{#each comparison.rows as row (row.label)}
+			<tbody>
+				<tr>
+					<th scope="row" colspan={mergesTarget(row.cells) ? 2 : undefined} class="row-name">
+						{row.label}{#if row.unit}<span class="metric-unit ml-1 font-normal">{row.unit}</span
+							>{/if}
+					</th>
+					{#each columnsFor(row.cells) as column (column.key)}
+						{@const cell = row.cells[column.key]}
+						<td class="text-right">
+							{#if cell}
+								{@render value(cell, row.kind)}
+							{:else}
+								{@render notApplicable()}
+							{/if}
+						</td>
+					{/each}
+				</tr>
+				{#if row.achievement}
+					{@render achievementRow(row.achievement)}
+				{/if}
+			</tbody>
+		{/each}
+	</table>
+</div>

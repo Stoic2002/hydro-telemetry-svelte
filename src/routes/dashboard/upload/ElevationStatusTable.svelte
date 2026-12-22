@@ -45,7 +45,7 @@
 			/>
 		</h2>
 		{#if status}
-			<p class="text-xs text-text-muted">
+			<p class="text-compact text-text-muted">
 				<span class="font-medium text-text-secondary">{status.totals.ready}</span> dari
 				{status.totals.plants} PLTA siap{#if status.totals.draft > 0}
 					· {status.totals.draft} menunggu publish{/if}
@@ -68,21 +68,21 @@
 				onclick={() => void statusQuery.refetch()}
 				class="inline-flex cursor-pointer items-center gap-1 font-medium underline underline-offset-2"
 			>
-				<IconRefresh class="size-3" />
+				<IconRefresh class="size-3.5" />
 				Coba lagi
 			</button>
 		</Banner>
 	{:else if status}
-		<div class="mt-3 overflow-x-auto rounded-xl border border-border-subtle">
-			<table class="w-full min-w-[720px] border-collapse text-left">
+		<div class="frame mt-3 overflow-x-auto">
+			<table class="list-table min-w-[720px]">
 				<thead>
-					<tr class="border-b border-border-subtle bg-surface-overlay/50">
-						<th class="table-head-cell px-3.5 py-2">PLTA</th>
-						<th class="table-head-cell px-3.5 py-2">Status</th>
-						<th class="table-head-cell px-3.5 py-2">Kurva berlaku</th>
-						<th class="table-head-cell px-3.5 py-2 text-right">Titik</th>
-						<th class="table-head-cell px-3.5 py-2 text-right">Elevasi (mdpl)</th>
-						<th class="table-head-cell px-3.5 py-2">Draft</th>
+					<tr>
+						<th>PLTA</th>
+						<th>Status</th>
+						<th>Kurva berlaku</th>
+						<th class="text-right">Titik</th>
+						<th class="text-right">Elevasi (mdpl)</th>
+						<th>Draft</th>
 					</tr>
 				</thead>
 				<tbody>
@@ -94,35 +94,33 @@
 							diperluas ke baris lewat `after:inset-0`, jadi keyboard tetap
 							hanya punya satu tombol per baris dan tidak ada handler di <tr>.
 						-->
-						<tr
-							class={`relative cursor-pointer border-b border-surface-overlay transition-colors last:border-b-0 ${isSelected ? 'bg-brand-tint' : 'hover:bg-surface-base/60'}`}
-						>
-							<td class="px-3.5 py-2">
+						<tr class={`relative cursor-pointer ${isSelected ? 'bg-control-active' : ''}`}>
+							<td>
 								<button
 									type="button"
 									onclick={() => onSelect(plant.pltaId)}
 									aria-current={isSelected ? 'true' : undefined}
-									class="cursor-pointer text-left text-sm font-medium text-text-primary after:absolute after:inset-0 after:content-[''] hover:text-brand-primary-strong"
+									class="cursor-pointer text-left font-medium text-text-primary after:absolute after:inset-0 after:content-[''] hover:text-brand-primary-strong"
 								>
 									{plant.plantName}
-									<span class="ml-1 font-mono text-xs font-normal text-text-muted"
+									<span class="ml-1 font-mono text-xs font-normal text-text-subtle"
 										>{plant.plantCode}</span
 									>
 								</button>
 							</td>
-							<td class="px-3.5 py-2">
+							<td>
 								<Badge tone={readiness.tone}>{readiness.label}</Badge>
 							</td>
-							<td class="px-3.5 py-2 text-sm text-text-secondary">
+							<td>
 								{plant.effectiveYear ?? '—'}
 							</td>
-							<td class="metric-value px-3.5 py-2 text-right text-sm text-text-secondary">
+							<td class="text-right font-mono tabular-nums">
 								{plant.pointCount === null ? '—' : formatNumber(plant.pointCount, 0)}
 							</td>
-							<td class="metric-value px-3.5 py-2 text-right text-xs text-text-secondary">
+							<td class="text-right font-mono tabular-nums">
 								{elevationRange(plant.minElevation, plant.maxElevation)}
 							</td>
-							<td class="px-3.5 py-2 text-xs text-text-muted">
+							<td class="text-text-subtle">
 								{plant.draftYears.length > 0 ? plant.draftYears.join(', ') : '—'}
 							</td>
 						</tr>

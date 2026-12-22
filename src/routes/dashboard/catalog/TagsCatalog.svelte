@@ -1,11 +1,9 @@
 <script lang="ts">
-	import IconBuilding from '~icons/ph/buildings';
-	import IconDatabase from '~icons/ph/database';
-	import IconPencil from '~icons/ph/pencil-line';
-	import IconPlay from '~icons/ph/play';
-	import IconPlus from '~icons/ph/plus';
-	import IconTag from '~icons/ph/tag';
-	import IconTrash from '~icons/ph/trash';
+	import IconBuilding from '~icons/ph/buildings-light';
+	import IconPencil from '~icons/ph/pencil-simple-light';
+	import IconPlay from '~icons/ph/play-light';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconTrash from '~icons/ph/trash-light';
 	import Badge from '$components/controls/Badge.svelte';
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -140,17 +138,17 @@
 <CatalogTable
 	columns={[
 		{ key: 'parameter', label: 'Parameter', class: 'min-w-48' },
-		{ key: 'station', label: 'Stasiun', class: 'w-24' },
-		{ key: 'protocol', label: 'Protokol', class: 'w-28' },
-		{ key: 'address', label: 'Alamat', class: 'w-52' },
+		{ key: 'station', label: 'Stasiun', class: 'w-20' },
+		{ key: 'protocol', label: 'Protokol', class: 'w-24' },
+		{ key: 'address', label: 'Alamat', class: 'w-44' },
 		{ key: 'calibration', label: 'Kalibrasi', class: 'w-40' },
 		{ key: 'unit', label: 'Satuan', class: 'w-20' },
 		{ key: 'status', label: 'Status', class: 'w-24' },
 		...(canEdit ? [{ key: 'actions', label: 'Aksi', class: canAddTag ? 'w-20' : 'w-28' }] : [])
 	]}
-	minWidthClass={canEdit ? 'min-w-[1060px]' : 'min-w-[960px]'}
+	minWidthClass="min-w-[960px]"
 	{searchInput}
-	searchPlaceholder="Cari parameter, stasiun, alamat…"
+	searchPlaceholder="Cari parameter, alamat…"
 	onSearchInputChange={(value) => (searchInput = value)}
 	onSearch={applySearch}
 	onClearSearch={search || searchInput ? clearSearch : undefined}
@@ -189,7 +187,7 @@
 				onPlantChange(value);
 				page = 1;
 			}}
-			class="max-w-full sm:w-64"
+			class="max-w-full sm:w-56"
 			controlSize="sm"
 			options={plantOptions}
 		>
@@ -200,30 +198,26 @@
 			ariaLabel="Filter protokol"
 			bind:value={protocol}
 			onValueChange={() => (page = 1)}
-			class="w-full sm:w-44"
+			class="w-full sm:w-40"
 			controlSize="sm"
 			options={[
 				{ value: '', label: 'Semua protokol' },
 				...TAG_PROTOCOLS.map((item) => ({ value: item, label: item.toUpperCase() }))
 			]}
-		>
-			{#snippet leadingIcon()}<IconDatabase />{/snippet}
-		</Select>
+		></Select>
 
 		<Select
 			ariaLabel="Filter status tag"
 			bind:value={enabled}
 			onValueChange={() => (page = 1)}
-			class="w-full sm:w-40"
+			class="w-full sm:w-36"
 			controlSize="sm"
 			options={[
 				{ value: '', label: 'Semua status' },
 				{ value: 'true', label: 'Aktif' },
 				{ value: 'false', label: 'Nonaktif' }
 			]}
-		>
-			{#snippet leadingIcon()}<IconTag />{/snippet}
-		</Select>
+		></Select>
 	{/snippet}
 
 	{#snippet actions()}
@@ -237,7 +231,7 @@
 				}}
 				class="whitespace-nowrap"
 			>
-				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 				Tambah parameter
 			</Button>
 		{/if}
@@ -245,28 +239,26 @@
 
 	{#snippet rows()}
 		{#each tags as tag (tag.id)}
-			<tr
-				class="border-b border-surface-overlay transition-colors last:border-b-0 hover:bg-surface-base/60"
-			>
+			<tr>
 				<!--
 					Nama tampilan di atas, kunci parameter kecil di bawahnya (23 Okt
 					2026); dulu kunci mentah yang ditonjolkan. Tag tanpa nama tampilan
 					hanya punya kuncinya.
 				-->
-				<td class="px-3.5 py-2.5">
+				<td>
 					{#if tag.label}
-						<span class="block text-sm font-medium text-text-primary">{tag.label}</span>
-						<span class="mt-0.5 block font-mono text-xs text-text-muted">{tag.parameter}</span>
+						<span class="block font-medium text-text-primary">{tag.label}</span>
+						<span class="block font-mono text-xs text-text-muted">{tag.parameter}</span>
 					{:else}
-						<span class="font-mono text-xs font-medium text-text-primary">{tag.parameter}</span>
+						<span class="font-mono font-medium text-text-primary">{tag.parameter}</span>
 					{/if}
 				</td>
-				<td class="px-3.5 py-2.5 text-sm text-text-secondary">{tag.station || '—'}</td>
-				<td class="px-3.5 py-2.5">
+				<td>{tag.station || '—'}</td>
+				<td>
 					<Badge tone="slate" mono>{tag.protocol}</Badge>
 				</td>
-				<td class="max-w-52 px-3.5 py-2.5">
-					<span title={tag.address} class="block truncate font-mono text-xs text-text-muted">
+				<td class="max-w-44">
+					<span title={tag.address} class="block truncate font-mono text-text-muted">
 						{tag.address || '—'}
 					</span>
 				</td>
@@ -275,17 +267,17 @@
 					sebagai dua kolom tabel ini melebihi layar laptop 1366 px dan kolom
 					Aksi harus digulir.
 				-->
-				<td class="px-3.5 py-2.5 font-mono text-xs tabular-nums">
+				<td class="font-mono tabular-nums">
 					<span class="block text-text-secondary" title="Skala / offset">
 						× {tag.scale} + {tag.offset}
 					</span>
-					<span class="mt-0.5 block text-text-muted" title="Batas valid">
+					<span class="block text-text-muted" title="Batas valid">
 						{describeTagBounds(tag) ?? 'tanpa batas'}
 					</span>
 				</td>
-				<td class="px-3.5 py-2.5 text-sm text-text-secondary">{displayUnit(tag.unit) || '—'}</td>
-				<td class="px-3.5 py-2.5">
-					<span class="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary">
+				<td>{displayUnit(tag.unit) || '—'}</td>
+				<td>
+					<span class="inline-flex items-center gap-1.5">
 						<span
 							class={`size-2 rounded-full ${tag.enabled ? 'bg-status-success-strong' : 'bg-disabled'}`}
 						></span>
@@ -297,7 +289,7 @@
 						Admin: Ubah memuat seluruh konfigurasi, termasuk batas valid, jadi
 						"Atur batas" hanya untuk operator (Swagger 10 Des 2026).
 					-->
-					<td class="px-3.5 py-2.5">
+					<td>
 						<!--
 							Ubah, Uji sumber, dan Hapus di balik ⋯ (permintaan Robi 15 Des
 							2026): tiga tombol sebaris dinilai terlalu ramai.
@@ -327,16 +319,16 @@
 						/>
 					</td>
 				{:else if canEdit}
-					<td class="px-3.5 py-2.5">
+					<td>
 						<Button
 							type="button"
 							size="sm"
 							variant="ghost"
 							onclick={() => (editingTag = tag)}
 							aria-label={`Atur batas valid ${[tag.label ?? tag.parameter, tag.station].filter(Boolean).join(' ')}`}
-							class="whitespace-nowrap text-brand-primary-strong"
+							class="whitespace-nowrap"
 						>
-							{#snippet leftIcon()}<IconPencil class="size-3" />{/snippet}
+							{#snippet leftIcon()}<IconPencil class="size-4" />{/snippet}
 							Atur batas
 						</Button>
 					</td>

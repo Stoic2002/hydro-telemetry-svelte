@@ -2,8 +2,8 @@
 	import type { Snippet } from 'svelte';
 	import { DropdownMenu } from 'bits-ui';
 	import IconCaretDown from '~icons/ph/caret-down';
-	import IconDownload from '~icons/ph/download-simple';
-	import Select from '$components/controls/Select.svelte';
+	import IconDownload from '~icons/ph/download-simple-light';
+	import SearchSelect from '$components/controls/SearchSelect.svelte';
 	import ErrorState from '$components/ui/ErrorState.svelte';
 	import {
 		createPlantTrendDataQuery,
@@ -127,21 +127,22 @@
 	}
 </script>
 
-<div class="flex flex-col gap-4">
+<div class="flex flex-col gap-6">
 	<!--
 		Satu toolbar: apa yang dilihat (grafik), rentangnya (periode),
 		lalu alat sekunder di kanan. Excel dan CSV satu menu — dulu dua tombol
 		setara dengan pemilih grafik.
 	-->
-	<div class="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-4">
+	<div class="flex flex-wrap items-center gap-2">
 		<div class="w-full sm:w-64">
-			<Select
+			<SearchSelect
 				ariaLabel="Grafik tren"
+				searchPlaceholder="Cari grafik atau metrik"
+				emptyText="Tidak ada grafik atau metrik yang cocok."
 				value={selected.value}
 				disabled={options.length < 2}
 				onValueChange={onChartChange}
-				controlSize="sm"
-				options={options.map((option) => ({ value: option.value, label: option.label }))}
+				options={options.map(({ value, label, detail }) => ({ value, label, detail }))}
 			/>
 		</div>
 		{@render filters?.()}
@@ -155,26 +156,19 @@
 			<DropdownMenu.Root>
 				<DropdownMenu.Trigger
 					disabled={downloading !== null || !dataQuery.isSuccess}
-					class="btn btn-ghost btn-sm h-9"
+					class="btn btn-ghost btn-sm"
 				>
-					<IconDownload class="size-3.5" aria-hidden="true" />
+					<IconDownload class="size-4" aria-hidden="true" />
 					{downloading ? 'Menyiapkan…' : 'Unduh'}
 					<IconCaretDown class="size-3 text-text-muted" aria-hidden="true" />
 				</DropdownMenu.Trigger>
 				<DropdownMenu.Portal>
-					<DropdownMenu.Content
-						align="end"
-						sideOffset={6}
-						class="z-200 w-60 rounded-xl border border-border-subtle bg-surface-raised p-1 shadow-overlay outline-none"
-					>
+					<DropdownMenu.Content align="end" sideOffset={6} class="menu z-200 w-60">
 						<p class="px-3 pt-2 pb-1.5 text-xs text-text-muted">
 							Berisi seluruh daftar tren, {describeResolution(range.resolution)}.
 						</p>
 						{#each [{ format: 'xlsx' as const, label: 'Excel (.xlsx)' }, { format: 'csv' as const, label: 'CSV (.csv)' }] as option (option.format)}
-							<DropdownMenu.Item
-								onSelect={() => void download(option.format)}
-								class="flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-secondary outline-none data-highlighted:bg-surface-overlay data-highlighted:text-text-primary"
-							>
+							<DropdownMenu.Item onSelect={() => void download(option.format)} class="menu-item">
 								{option.label}
 							</DropdownMenu.Item>
 						{/each}
@@ -186,7 +180,7 @@
 
 	{#if dataQuery.isLoading}
 		<div role="status" aria-label="Memuat grafik tren" class="flex flex-col gap-4">
-			<div class="skeleton-shimmer h-[380px] rounded-xl"></div>
+			<div class="skeleton-shimmer h-[380px] rounded-lg"></div>
 			<span class="sr-only">Memuat grafik tren...</span>
 		</div>
 	{:else if dataQuery.isError}

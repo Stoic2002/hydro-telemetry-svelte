@@ -202,6 +202,26 @@ describe('pemilih grafik daftar tren', () => {
 		]);
 	});
 
+	it('grafik bergrup menyebut metrik di dalamnya; metrik tunggal tidak diulang', () => {
+		const grouped: PlantTrendList = {
+			...list,
+			items: [
+				item('i-keruh', { key: 'turbidity_hilir', label: 'Kekeruhan Air Hilir' }),
+				item('i-ph', { key: 'ph_hilir', label: 'Tingkat Keasaman Air Hilir' }),
+				item('i-head', { key: 'head', label: 'Head' })
+			],
+			charts: [
+				{ title: 'Metrik A', group: 'Metrik A', itemIds: ['i-keruh', 'i-ph'] },
+				{ title: 'Head', group: null, itemIds: ['i-head'] }
+			]
+		};
+
+		expect(trendChartOptions(grouped).map(({ label, detail }) => ({ label, detail }))).toEqual([
+			{ label: 'Metrik A', detail: 'Kekeruhan Air Hilir, Tingkat Keasaman Air Hilir' },
+			{ label: 'Head', detail: undefined }
+		]);
+	});
+
 	it('memilih grafik lewat kunci item mana pun di dalamnya', () => {
 		expect(selectTrendChart(list, options, 'target_tma')?.label).toBe('TMA');
 		expect(selectTrendChart(list, options, 'inflow')?.label).toBe('Inflow');

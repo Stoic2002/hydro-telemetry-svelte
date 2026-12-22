@@ -19,12 +19,12 @@
 	{href}
 	onclick={onNavigate}
 	aria-current={isActive ? 'page' : undefined}
-	class={`flex h-9 items-center rounded-full pr-3 text-sm whitespace-nowrap transition-colors ${
-		inFlyout ? 'px-3' : 'pl-[42px]'
+	class={`flex h-8 items-center text-compact whitespace-nowrap transition-colors duration-150 ${
+		inFlyout ? 'rounded-lg px-2.5' : 'rounded-full pr-3 pl-[42px]'
 	} ${
 		isActive
-			? 'bg-surface-overlay font-medium text-text-primary'
-			: 'text-text-secondary hover:bg-surface-overlay'
+			? 'bg-control-active font-medium text-text-primary'
+			: 'text-text-secondary hover:bg-control'
 	}`}
 >
 	{label}

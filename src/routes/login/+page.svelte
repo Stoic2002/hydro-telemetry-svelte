@@ -2,10 +2,10 @@
 	import { z } from 'zod';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconUser from '~icons/ph/user';
-	import IconLock from '~icons/ph/lock-simple';
-	import IconEye from '~icons/ph/eye';
-	import IconEyeSlash from '~icons/ph/eye-slash';
+	import IconUser from '~icons/ph/user-light';
+	import IconLock from '~icons/ph/lock-simple-light';
+	import IconEye from '~icons/ph/eye-light';
+	import IconEyeSlash from '~icons/ph/eye-slash-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Banner from '$components/ui/Banner.svelte';
@@ -51,37 +51,21 @@
 <div
 	class="flex min-h-screen w-full flex-col items-center justify-center overflow-x-hidden bg-surface-base p-6 font-sans"
 >
-	<div class="flex h-fit w-fit flex-col items-center gap-6">
-		<div class="flex flex-col items-center gap-3">
-			<div class="flex size-14 shrink-0 items-center justify-center">
-				<img src={logoUrl} alt="Logo PLN Indonesia Power" class="size-14 object-contain" />
-			</div>
-			<div class="flex flex-col items-center gap-0.5">
-				<h1
-					class="text-center font-display text-xl leading-normal font-bold tracking-[-0.5px] text-text-primary"
-				>
-					PLTA Monitoring
-				</h1>
-				<p class="text-center font-sans text-compact leading-normal text-text-muted">
-					UBP Mrica · Jawa Tengah
-				</p>
+	<!--
+		Isian langsung di atas kanvas, tanpa kartu: di layar ini tidak ada hal lain
+		yang perlu dipisahkan darinya (`docs/redesign.md`).
+	-->
+	<div class="flex w-full max-w-[360px] flex-col gap-8">
+		<div class="flex flex-col items-center gap-5 text-center">
+			<img src={logoUrl} alt="Logo PLN Indonesia Power" class="size-14 object-contain" />
+			<div>
+				<h1 class="page-title">PLTA Monitoring</h1>
+				<p class="page-description">UBP Mrica · Jawa Tengah</p>
 			</div>
 		</div>
 
-		<form
-			onsubmit={(event) => form.submit(event)}
-			class="flex h-fit w-full flex-col gap-5 rounded-xl border border-border-subtle bg-surface-raised p-8 sm:w-[400px]"
-		>
-			<div class="flex flex-col gap-1.5">
-				<h2
-					class="font-display text-xl leading-normal font-semibold tracking-[-0.5px] text-text-primary"
-				>
-					Masuk ke akun Anda
-				</h2>
-				<p class="font-sans text-sm leading-normal text-text-muted">
-					Masuk dengan username dan password akun Anda.
-				</p>
-			</div>
+		<form onsubmit={(event) => form.submit(event)} class="flex w-full flex-col gap-4">
+			<h2 class="sr-only">Masuk ke akun Anda</h2>
 
 			{#if authStore.error}
 				<Banner tone="danger">{authStore.error}</Banner>
@@ -106,7 +90,7 @@
 					authStore.clearError();
 				}}
 			>
-				{#snippet leftIcon()}<IconUser class="size-4" aria-hidden="true" />{/snippet}
+				{#snippet leftIcon()}<IconUser class="size-4.5" aria-hidden="true" />{/snippet}
 			</Input>
 
 			<!-- Tanpa placeholder "••••": titik-titik terbaca seperti password yang sudah terisi. -->
@@ -122,7 +106,7 @@
 					authStore.clearError();
 				}}
 			>
-				{#snippet leftIcon()}<IconLock class="size-4" aria-hidden="true" />{/snippet}
+				{#snippet leftIcon()}<IconLock class="size-4.5" aria-hidden="true" />{/snippet}
 				{#snippet rightIcon()}
 					<button
 						type="button"
@@ -131,9 +115,9 @@
 						class="flex cursor-pointer rounded-sm text-text-muted transition-colors hover:text-text-secondary"
 					>
 						{#if showPassword}
-							<IconEyeSlash class="size-4" aria-hidden="true" />
+							<IconEyeSlash class="size-4.5" aria-hidden="true" />
 						{:else}
-							<IconEye class="size-4" aria-hidden="true" />
+							<IconEye class="size-4.5" aria-hidden="true" />
 						{/if}
 					</button>
 				{/snippet}
@@ -144,7 +128,7 @@
 				variant="primary"
 				isLoading={authStore.isLoading}
 				size="lg"
-				class="w-full"
+				class="mt-2 w-full"
 			>
 				{authStore.isLoading ? 'Memproses…' : 'Masuk'}
 			</Button>
@@ -155,6 +139,8 @@
 			dengan tahun tertulis mati; tagline berbahasa Inggris dan kisi latar
 			beropasitas 2% (praktis tak terlihat) juga dihapus.
 		-->
-		<footer class="mt-4 text-xs text-text-muted">PLN Indonesia Power © {copyrightYear}</footer>
+		<footer class="text-center text-xs text-text-muted">
+			PLN Indonesia Power © {copyrightYear}
+		</footer>
 	</div>
 </div>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconKey from '~icons/ph/key';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Banner from '$components/ui/Banner.svelte';
@@ -61,8 +60,8 @@
 		class="flex flex-col gap-5"
 		novalidate
 	>
-		<div class="rounded-lg border border-brand-tint-border bg-brand-tint px-4 py-3">
-			<p class="text-xs font-medium text-brand-primary-pressed">Pengguna</p>
+		<div class="panel px-4 py-3">
+			<p class="text-xs font-medium text-text-muted">Pengguna</p>
 			<p class="mt-1 text-sm font-semibold text-text-strong">{getUserDisplayName(user)}</p>
 		</div>
 
@@ -107,7 +106,6 @@
 				isLoading={isPending}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconKey class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : 'Reset Password'}
 			</Button>
 		</div>

@@ -99,9 +99,9 @@
 					onpointerenter={openFlyout}
 					onpointerleave={scheduleClose}
 					style={`top: ${flyoutPosition.top}px; left: ${flyoutPosition.left}px`}
-					class="fixed z-200 w-56 rounded-xl border border-border-subtle bg-surface-raised p-1.5 shadow-panel"
+					class="menu fixed z-200 w-56"
 				>
-					<p class="px-3 pt-1 pb-1.5 text-xs font-medium tracking-wide text-text-muted uppercase">
+					<p class="px-2.5 pt-1.5 pb-1 text-xs text-text-muted">
 						{label}
 					</p>
 					<div class="flex flex-col gap-0.5">{@render children()}</div>
@@ -111,24 +111,26 @@
 	</div>
 {:else}
 	<div>
+		<!--
+			Isian aktif hanya di anak yang sedang dibuka; induknya cukup menebal. Dua
+			pil berisi yang bertumpuk terbaca sebagai dua pilihan.
+		-->
 		<div
-			class={`flex items-center gap-2.5 rounded-lg pr-2 transition-colors duration-[0.12s] ${
-				isActive ? 'bg-surface-overlay' : 'hover:bg-surface-overlay'
-			}`}
+			class="flex h-8 items-center gap-2.5 rounded-full pr-1.5 transition-colors duration-150 hover:bg-control"
 		>
 			<a
 				{href}
 				aria-current={isSelfActive ? 'page' : undefined}
-				class="flex min-w-0 flex-1 items-center gap-2.5 overflow-hidden px-3 py-1.5 text-sm whitespace-nowrap"
+				class="flex h-full min-w-0 flex-1 items-center gap-2.5 overflow-hidden rounded-full pl-3 whitespace-nowrap"
 			>
 				<span
 					aria-hidden="true"
-					class={`shrink-0 ${isActive ? 'text-text-primary' : 'text-text-muted'}`}
+					class={`shrink-0 ${isActive ? 'text-text-primary' : 'text-text-subtle'}`}
 				>
 					{@render icon()}
 				</span>
 				<span
-					class={`font-sans text-sm ${
+					class={`font-sans text-compact ${
 						isActive ? 'font-medium text-text-primary' : 'text-text-secondary'
 					}`}
 				>
@@ -143,10 +145,10 @@
 					event.stopPropagation();
 					isOpen = !isExpanded;
 				}}
-				class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-sm text-text-muted transition-colors hover:text-text-secondary"
+				class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-text-muted transition-colors hover:text-text-primary"
 			>
 				<IconCaretDown
-					class={`size-3.5 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
+					class={`size-3 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
 				/>
 			</button>
 		</div>

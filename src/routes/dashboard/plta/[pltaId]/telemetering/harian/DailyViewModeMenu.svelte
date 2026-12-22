@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
-	import IconCheck from '~icons/ph/check';
+	import IconCheck from '~icons/ph/check-light';
 	import IconDots from '~icons/ph/dots-three-bold';
 
 	import { DAILY_ZONE_FILTERS, type DailyRowFilter, type DailyZoneFilter } from '../presentation';
@@ -31,15 +31,14 @@
 	);
 	const isFiltered = $derived(activeLabels.length > 0);
 
-	const ITEM_CLASS =
-		'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-text-secondary outline-none data-highlighted:bg-surface-overlay data-highlighted:text-text-primary';
+	const ITEM_CLASS = 'menu-item';
 	const HEADING_CLASS = 'px-3 pt-2 pb-1 text-2xs font-medium text-text-muted';
 </script>
 
 <DropdownMenu.Root>
 	<DropdownMenu.Trigger
 		aria-label={isFiltered ? `Mode tampilan: ${activeLabels.join(', ')}` : 'Mode tampilan'}
-		class="btn btn-ghost btn-sm h-9 data-[state=open]:bg-surface-overlay"
+		class="btn btn-ghost h-9"
 	>
 		<!--
 			Tombol berbingkai bertuliskan Mode, bukan ikon polos: ikon titik tiga saja
@@ -54,14 +53,10 @@
 		{:else}
 			Mode
 		{/if}
-		<IconDots class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+		<IconDots class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
 	</DropdownMenu.Trigger>
 	<DropdownMenu.Portal>
-		<DropdownMenu.Content
-			align="end"
-			sideOffset={6}
-			class="z-200 w-56 rounded-xl border border-border-subtle bg-surface-raised p-1 shadow-overlay outline-none"
-		>
+		<DropdownMenu.Content align="end" sideOffset={6} class="menu z-200 w-56">
 			<DropdownMenu.RadioGroup
 				value={zone}
 				onValueChange={(value) => onChange({ zone: value as DailyZoneFilter })}
@@ -101,7 +96,10 @@
 	<DropdownMenu.RadioItem {value} class={ITEM_CLASS}>
 		{#snippet children({ checked })}
 			<span class="flex size-4 shrink-0 items-center justify-center">
-				{#if checked}<IconCheck class="size-4 text-brand-primary-strong" aria-hidden="true" />{/if}
+				{#if checked}<IconCheck
+						class="size-4.5 text-brand-primary-strong"
+						aria-hidden="true"
+					/>{/if}
 			</span>
 			{label}
 		{/snippet}

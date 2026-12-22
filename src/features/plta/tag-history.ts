@@ -19,7 +19,8 @@ const TAG_FIELD_LABELS: Record<string, string> = {
 	max_valid: 'Batas atas',
 	enabled: 'Status',
 	panel: 'Panel',
-	rumus: 'Rumus'
+	rumus: 'Rumus',
+	sumber_cadangan: 'Meter cadangan'
 };
 
 /** Bidang yang mewakili tag baru; sisanya bawaan yang jarang diubah. */
@@ -49,6 +50,11 @@ export function formatTagFieldValue(key: string, value: unknown): string {
 	if (key === 'http_headers' && typeof value === 'object') {
 		const names = Object.keys(value);
 		return names.length > 0 ? names.join(', ') : '—';
+	}
+	// Bidang berisi objek (mis. `sumber_cadangan`): alamatnya yang berarti.
+	if (typeof value === 'object') {
+		const address = Reflect.get(value, 'address');
+		return typeof address === 'string' && address !== '' ? address : JSON.stringify(value);
 	}
 	if (typeof value === 'number') return value.toLocaleString('id-ID', { maximumFractionDigits: 6 });
 	return String(value);

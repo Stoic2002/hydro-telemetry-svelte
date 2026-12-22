@@ -1,6 +1,5 @@
 <script lang="ts">
-	import IconImagePlus from '~icons/ph/image-square';
-	import IconUpload from '~icons/ph/upload-simple';
+	import IconImagePlus from '~icons/ph/image-square-light';
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
 	import Sheet from '$components/ui/Sheet.svelte';
@@ -112,25 +111,15 @@
 	{/snippet}
 
 	<form id="hydrology-image-upload-form" onsubmit={uploadImage} class="flex flex-col gap-6">
-		<div class="border-b border-surface-overlay pb-5">
-			<p class="text-xs font-medium text-brand-primary-pressed">Target gambar</p>
-			<p class="mt-1 text-sm font-semibold text-text-strong">{imageLabel}</p>
-			<p class="mt-1 text-xs text-text-muted">Berlaku untuk seluruh PLTA</p>
-		</div>
-
 		<div class="grid gap-4 sm:grid-cols-2">
 			<Select label="Bulan" bind:value={month} disabled={isPending} options={MONTH_OPTIONS} />
 			<Select label="Tahun" bind:value={year} disabled={isPending} options={YEAR_OPTIONS} />
 		</div>
 
 		<label
-			class="flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong bg-surface-base/70 px-5 py-8 text-center transition-colors hover:border-brand-primary-strong hover:bg-brand-tint/40"
+			class="flex cursor-pointer flex-col items-center gap-3 rounded-xl border border-dashed border-border-strong bg-surface-overlay px-5 py-8 text-center transition-colors focus-within:border-brand-primary-strong hover:border-text-muted"
 		>
-			<span
-				class="flex size-11 items-center justify-center rounded-full bg-surface-raised text-brand-primary-strong ring-1 ring-border-subtle"
-			>
-				<IconImagePlus class="size-5" />
-			</span>
+			<IconImagePlus class="size-6 text-text-muted" aria-hidden="true" />
 			<span class="text-sm font-medium text-text-secondary">
 				{file ? file.name : 'Pilih gambar peta hujan'}
 			</span>
@@ -173,7 +162,6 @@
 				isLoading={isPending}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconUpload class="size-4" />{/snippet}
 				{isPending ? 'Mengunggah…' : 'Unggah Gambar'}
 			</Button>
 		</div>

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import IconCaretLeft from '~icons/ph/caret-left';
-	import IconCaretRight from '~icons/ph/caret-right';
+	import IconCaretLeft from '~icons/ph/caret-left-light';
+	import IconCaretRight from '~icons/ph/caret-right-light';
 
 	interface Props {
 		page: number;
@@ -27,17 +27,16 @@
 		class: className = ''
 	}: Props = $props();
 
-	const NAV_CLASSES =
-		'border-border-subtle bg-surface-raised text-text-secondary hover:bg-surface-overlay disabled:text-disabled disabled:hover:bg-surface-raised flex size-8 cursor-pointer items-center justify-center rounded-lg border transition-colors disabled:cursor-not-allowed';
+	const NAV_CLASSES = 'btn btn-ghost btn-sm size-8 px-0';
 
 	const firstItem = $derived(total === 0 ? 0 : (page - 1) * pageSize + 1);
 	const lastItem = $derived(Math.min(page * pageSize, total));
 </script>
 
 <div
-	class={`flex items-center justify-between gap-3 border-t border-border-subtle bg-surface-base px-4 py-2.5 ${className}`}
+	class={`flex items-center justify-between gap-3 border-t border-border-subtle px-3 py-2 ${className}`}
 >
-	<span class="text-xs text-text-muted">
+	<span class="text-compact text-text-muted">
 		Menampilkan {firstItem}–{lastItem} dari {total}
 		{itemLabel}
 	</span>
@@ -49,7 +48,7 @@
 			onclick={onPrevious}
 			class={NAV_CLASSES}
 		>
-			<IconCaretLeft class="size-3.5" />
+			<IconCaretLeft class="size-4" />
 		</button>
 		<button
 			type="button"
@@ -58,7 +57,7 @@
 			onclick={onNext}
 			class={NAV_CLASSES}
 		>
-			<IconCaretRight class="size-3.5" />
+			<IconCaretRight class="size-4" />
 		</button>
 	</div>
 </div>

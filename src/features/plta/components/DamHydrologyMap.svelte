@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconExternalLink from '~icons/ph/arrow-square-out';
 	import {
 		HYDROLOGY_ZONES,
 		HYDROLOGY_ZONE_PRESENTATION,
@@ -28,9 +27,8 @@
 	};
 
 	/**
-	 * Arah arsiran dibedakan per zona, bukan 45° untuk semuanya. Di tempat dua
-	 * zona bersinggungan, arah garis yang berbeda memisahkannya bahkan sebelum
-	 * warnanya terbaca.
+	 * Garis arsiran hanya tampil di zona yang disorot. Arahnya dibedakan per
+	 * zona, bukan 45° untuk semuanya.
 	 */
 	const ZONE_HATCH_ANGLE: Record<HydrologyZone, number> = {
 		upstream: 30,
@@ -38,14 +36,9 @@
 		downstream: 150
 	};
 
-	/**
-	 * Arsiran digambar pada intensitas keadaan tersorot, lalu diredam lewat
-	 * `opacity` grup. Satu pengali menjaga tint dan garis arsiran bergerak
-	 * bersama — kalau dipisah, keduanya cepat lepas sinkron saat disetel ulang.
-	 */
-	function fieldOpacity(isActive: boolean, isMuted: boolean): number {
-		if (isActive) return 1;
-		return isMuted ? 0.18 : 0.64;
+	/** Zona lain meredup selama satu zona disorot. */
+	function fieldOpacity(isMuted: boolean): number {
+		return isMuted ? 0.3 : 1;
 	}
 
 	const MARKER_FILL: Record<HydrologyZone, string> = {
@@ -56,7 +49,7 @@
 
 	const MARKER_TEXT_FILL: Record<HydrologyZone, string> = {
 		upstream: 'fill-zone-hulu-ink',
-		dam: 'fill-white',
+		dam: 'fill-zone-dam-ink',
 		downstream: 'fill-zone-hilir-ink'
 	};
 
@@ -71,8 +64,8 @@
 	}
 
 	/**
-	 * Batas zona sebagai daftar titik, dipakai dua kali: sebagai mask arsiran
-	 * dan sebagai garis tepi. Elips diubah jadi poligon di sini supaya kedua
+	 * Batas zona sebagai daftar titik, dipakai untuk warna, garis arsiran, dan
+	 * garis tepi. Elips diubah jadi poligon di sini supaya kedua
 	 * bentuk zona ditangani satu jalur yang sama.
 	 */
 	function zoneOutline(zone: HydrologyZone): string {
@@ -180,8 +173,8 @@
 			{#each HYDROLOGY_ZONES as zone (zone)}
 				{@const accentColor = HYDROLOGY_ZONE_PRESENTATION[zone].accentColor}
 				<!--
-					Arsiran diagonal: pola garis terbaca di atas foto tanpa menutupi
-					detail permukaannya seperti blok warna solid.
+					Pola garis untuk zona yang disorot: terbaca di atas foto tanpa
+					menutupi detail permukaannya seperti blok warna solid.
 				-->
 				<pattern
 					id={`hatch-${zone}`}
@@ -192,10 +185,11 @@
 				>
 					<line x1="0" y1="0" x2="0" y2="14" stroke={accentColor} stroke-width="2" />
 				</pattern>
-				<mask id={`field-${zone}`}>
-					<polygon points={zoneOutline(zone)} fill="#ffffff" />
-				</mask>
 			{/each}
+			<!-- Batas zona sengaja melewati tepi citra; yang di luar citra dipotong. -->
+			<clipPath id="dam-frame">
+				<rect width={frame.width} height={frame.height} />
+			</clipPath>
 		</defs>
 
 		<image
@@ -215,46 +209,42 @@
 			pointer-events="none"
 		/>
 
-		<!-- Arsiran zona berada di bawah penanda supaya nomor tetap terbaca. -->
+		<!-- Wilayah zona berada di bawah penanda supaya nomor tetap terbaca. -->
 		{#each HYDROLOGY_ZONES as zone (zone)}
 			{@const isActive = activeZone === zone}
 			{@const isMuted = activeZone !== null && !isActive}
+			{@const accentColor = HYDROLOGY_ZONE_PRESENTATION[zone].accentColor}
+			{@const outline = zoneOutline(zone)}
+			<!--
+				Warna tipis dan garis tepi utuh: citranya tetap terbaca, dan tepi yang
+				tegas membuat zonanya terbaca sebagai wilayah, bukan noda cahaya. Dulu
+				garis arsiran selalu tampil dan menutupi detail citra (22 Des 2026).
+			-->
 			<g
-				opacity={fieldOpacity(isActive, isMuted)}
+				opacity={fieldOpacity(isMuted)}
+				clip-path="url(#dam-frame)"
 				pointer-events="none"
 				class="transition-opacity duration-200"
 			>
-				<!--
-					Tint tipis di bawah arsiran: garis saja terlalu renggang untuk
-					terbaca sebagai satu area pada citra yang ramai seperti ini.
-				-->
-				<rect
-					width={frame.width}
-					height={frame.height}
-					fill={HYDROLOGY_ZONE_PRESENTATION[zone].accentColor}
-					mask={`url(#field-${zone})`}
-					opacity="0.23"
-				/>
-				<rect
-					width={frame.width}
-					height={frame.height}
-					fill={`url(#hatch-${zone})`}
-					mask={`url(#field-${zone})`}
-					opacity="0.63"
-				/>
-				<!--
-					Batas zona digambar sebagai garis putus-putus, bukan hanya
-					dibiarkan memudar. Tanpa tepi yang tegas, arsiran di atas citra
-					seramai ini terbaca sebagai noda cahaya, bukan sebagai wilayah.
-				-->
 				<polygon
-					points={zoneOutline(zone)}
+					points={outline}
+					fill={accentColor}
+					fill-opacity={isActive ? 0.28 : 0.16}
+					class="transition-[fill-opacity] duration-200"
+				/>
+				<polygon
+					points={outline}
+					fill={`url(#hatch-${zone})`}
+					opacity={isActive ? 0.55 : 0}
+					class="transition-opacity duration-200"
+				/>
+				<polygon
+					points={outline}
 					fill="none"
-					stroke={HYDROLOGY_ZONE_PRESENTATION[zone].accentColor}
-					stroke-width="3"
-					stroke-opacity="0.75"
-					stroke-dasharray="16 12"
-					stroke-linecap="round"
+					stroke={accentColor}
+					stroke-width={isActive ? 2.5 : 1.75}
+					stroke-opacity="0.9"
+					stroke-linejoin="round"
 					vector-effect="non-scaling-stroke"
 				/>
 			</g>
@@ -359,14 +349,4 @@
 			</g>
 		{/each}
 	</svg>
-
-	<a
-		href={imagery.mapUrl}
-		target="_blank"
-		rel="noreferrer"
-		class="absolute top-3 right-3 z-30 inline-flex items-center gap-1.5 rounded-lg border border-white/60 bg-surface-raised/90 px-2.5 py-1.5 text-xs font-medium text-text-primary backdrop-blur transition-colors hover:bg-surface-raised"
-	>
-		Buka peta satelit
-		<IconExternalLink class="size-3" aria-hidden="true" />
-	</a>
 </figure>

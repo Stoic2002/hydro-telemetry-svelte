@@ -2,7 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { geoMercator, geoPath } from 'd3-geo';
 	import type { FeatureCollection, Geometry, GeoJsonProperties, LineString } from 'geojson';
-	import IconCloudRain from '~icons/ph/cloud-rain';
+	import IconCloudRain from '~icons/ph/cloud-rain-light';
 
 	import Badge from '$components/controls/Badge.svelte';
 	import MapSkeleton from '$components/skeletons/MapSkeleton.svelte';
@@ -20,7 +20,12 @@
 	import { fitAboveOverlay } from './projection';
 	import InfoTip from '$components/ui/InfoTip.svelte';
 	import { CLOUD_TIERS } from './cloud-mask';
-	import { MEASURED_RAIN_COLOR, describeMeasuredRain } from './measured-rain';
+	import {
+		MEASURED_RAIN_COLOR,
+		RAIN_LEVELS,
+		describeMeasuredRain,
+		rainLevel
+	} from './measured-rain';
 	import { createCloudImageryQuery, createMapLayersQuery, type RiverProperties } from './queries';
 
 	interface Props {
@@ -436,10 +441,10 @@
 		menutupi daratan, sehingga pusat peta harus digeser ke kiri. Di bawah `lg`
 		kolomnya turun ke bawah peta.
 	-->
-	<div class="flex w-full min-w-0 flex-col gap-3 lg:flex-row lg:items-start">
+	<div class="flex w-full min-w-0 flex-col gap-4 lg:flex-row lg:items-start">
 		<div
 			bind:this={mapContainer}
-			class="relative flex h-[clamp(280px,55vw,560px)] w-full min-w-0 flex-1 items-center justify-center overflow-hidden bg-transparent select-none"
+			class="frame relative flex h-[clamp(280px,55vw,560px)] w-full min-w-0 flex-1 items-center justify-center select-none"
 		>
 			<svg
 				width={mapSize.width}
@@ -634,7 +639,7 @@
 									event.preventDefault();
 									onPLTAClick(plant.id);
 								}}
-								class="cursor-pointer transition-all duration-300 outline-none"
+								class="cursor-pointer outline-none"
 							>
 								{#if isFocused}
 									<circle
@@ -651,19 +656,21 @@
 									fill-opacity={isHighlighted ? 0.2 : 0.1}
 								/>
 								{#if isRaining}
+									{@const ring = RAIN_LEVELS[rainLevel(rain?.peak?.total ?? 0)]}
 									<!--
 									Cincin + tetes: bentuk, bukan hanya warna, yang membedakan
-									PLTA yang sedang hujan. Angkanya ada di tooltip.
+									PLTA yang sedang hujan dan selebat apa. Angkanya ada di tooltip.
 								-->
 									<circle
-										r={isHighlighted ? 13 : 10}
-										fill="none"
+										r={ring.radius + (isHighlighted ? 3 : 0)}
+										fill={MEASURED_RAIN_COLOR}
+										fill-opacity={ring.fillOpacity}
 										stroke={MEASURED_RAIN_COLOR}
-										stroke-width={2.5}
+										stroke-width={ring.strokeWidth}
 									/>
 									<path
 										d="M 0 -5 C 0 -5 -4 0 -4 2.5 A 4 4 0 0 0 4 2.5 C 4 0 0 -5 0 -5 Z"
-										transform={`translate(${isHighlighted ? 12 : 10} ${isHighlighted ? -10 : -8})`}
+										transform={`translate(${ring.radius + (isHighlighted ? 2 : 0)} ${-ring.radius + (isHighlighted ? 0 : 2)})`}
 										fill={MEASURED_RAIN_COLOR}
 										stroke="#ffffff"
 										stroke-width={1.5}
@@ -718,7 +725,7 @@
 
 			{#if hoveredPlant}
 				<div
-					class="pointer-events-none absolute inset-x-3 top-3 rounded-xl border border-border-subtle bg-surface-raised p-3 shadow-panel sm:inset-x-auto sm:top-4 sm:left-4 sm:min-w-[250px] sm:p-4"
+					class="menu pointer-events-none absolute inset-x-3 top-3 p-3 sm:inset-x-auto sm:top-4 sm:left-4 sm:min-w-[250px] sm:p-4"
 				>
 					<div class="mb-3 flex items-start justify-between gap-3">
 						<h4 class="min-w-0 font-sans text-sm font-semibold text-text-strong">
@@ -764,7 +771,7 @@
 						</div>
 					</div>
 					<div
-						class="mt-4 flex items-center gap-1 border-t border-surface-overlay pt-3 text-xs font-medium text-brand-primary-strong"
+						class="mt-4 flex items-center gap-1 border-t border-border-subtle pt-3 text-xs font-medium text-brand-primary-strong"
 					>
 						Klik untuk detail telemetering →
 					</div>
@@ -774,7 +781,7 @@
 			{#if isRainLayerLoading}
 				<!-- Kanan atas: kiri atas dipakai kartu sorot PLTA, kiri bawah penunjuk utara. -->
 				<div
-					class="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-2 rounded-full border border-border-subtle bg-surface-raised/95 px-3 py-1.5 text-xs text-text-muted shadow-panel backdrop-blur-sm sm:top-4 sm:right-4"
+					class="pointer-events-none absolute top-3 right-3 z-10 flex items-center gap-2 rounded-full bg-surface-raised/90 px-3 py-1.5 text-xs text-text-muted backdrop-blur-sm sm:top-4 sm:right-4"
 				>
 					<span aria-hidden="true" class="size-2 animate-pulse rounded-full bg-brand-primary-strong"
 					></span>
@@ -784,7 +791,7 @@
 
 			{#if plantList.length === 0}
 				<div
-					class="absolute inset-x-4 top-4 rounded-xl border border-border-subtle bg-surface-raised/95 px-4 py-3 text-center text-sm text-text-muted backdrop-blur-sm"
+					class="absolute inset-x-4 top-4 rounded-lg bg-surface-raised/95 px-4 py-3 text-center text-sm text-text-muted backdrop-blur-sm"
 				>
 					Belum ada PLTA yang dapat ditampilkan pada peta.
 				</div>
@@ -835,15 +842,13 @@
 		-->
 		<aside
 			aria-label="Lapisan dan legenda peta"
-			class="flex w-full shrink-0 flex-col gap-3 sm:flex-row sm:items-start lg:w-[232px] lg:flex-col lg:items-stretch"
+			class="flex w-full shrink-0 flex-col gap-4 sm:flex-row sm:items-start lg:w-[232px] lg:flex-col lg:items-stretch"
 		>
 			{#if showPrecipitation}
-				<div
-					class="min-w-0 flex-1 rounded-xl border border-border-subtle bg-surface-raised px-3.5 py-3 lg:flex-none"
-				>
+				<div class="panel min-w-0 flex-1 p-4 lg:flex-none">
 					<div class="flex items-center justify-between gap-3">
-						<span class="flex items-center gap-1.5 text-sm font-medium text-text-primary">
-							<IconCloudRain class="size-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+						<span class="flex items-center gap-1.5 text-sm font-semibold text-text-primary">
+							<IconCloudRain class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
 							Awan Hujan
 							<InfoTip
 								label="Keterangan citra awan hujan"
@@ -859,7 +864,7 @@
 								: 'Nyalakan citra awan hujan'}
 							onclick={() => (isPrecipitationVisible = !isPrecipitationVisible)}
 							class={`relative h-[18px] w-8 shrink-0 cursor-pointer rounded-full transition-colors ${
-								isPrecipitationVisible ? 'bg-brand-primary-strong' : 'bg-border-subtle'
+								isPrecipitationVisible ? 'bg-brand-primary-strong' : 'bg-border-strong'
 							}`}
 						>
 							<span
@@ -871,7 +876,7 @@
 					</div>
 
 					{#if isPrecipitationVisible}
-						<div role="status" class="mt-2.5 border-t border-surface-overlay pt-2">
+						<div role="status" class="mt-3 border-t border-border-subtle pt-3">
 							<p
 								class="flex items-center justify-between gap-2 text-xs font-medium text-text-secondary"
 							>
@@ -929,7 +934,7 @@
 						berpenakar belum punya koordinat dan tidak muncul di peta.
 					-->
 					{#if isMeasuredRainLoading || measuredRainQuery.isError || measuredRainList.length > 0}
-						<div role="status" class="mt-2.5 border-t border-surface-overlay pt-2">
+						<div role="status" class="mt-3 border-t border-border-subtle pt-3">
 							<p class="text-xs font-medium text-text-secondary">
 								Hujan terukur
 								<span class="font-normal text-text-muted">· total per jam</span>
@@ -963,15 +968,22 @@
 									<ul class="mt-1 flex flex-col gap-1">
 										{#each notableRainEntries as { plant, description } (plant.id)}
 											<li class="flex flex-col">
-												<span class="text-xs text-text-primary">{getPlantDisplayName(plant)}</span>
+												<span
+													class="flex items-baseline justify-between gap-2 text-xs text-text-primary"
+												>
+													{getPlantDisplayName(plant)}
+													{#if description.parts}
+														<span class="shrink-0 font-medium">{description.parts.value}</span>
+													{/if}
+												</span>
 												<span
 													class={`text-xs ${
 														description.tone === 'stale'
 															? 'text-status-warning-strong'
-															: 'font-medium text-text-primary'
+															: 'text-text-muted'
 													}`}
 												>
-													{description.text}
+													{description.parts?.detail ?? description.text}
 												</span>
 											</li>
 										{/each}
@@ -983,13 +995,13 @@
 				</div>
 			{/if}
 
-			<div
-				class="flex min-w-0 flex-1 flex-col gap-2 rounded-xl border border-border-subtle bg-surface-raised px-3 py-2.5 sm:px-3.5 lg:flex-none"
-			>
-				<span class="table-head-cell">Legenda</span>
+			<div class="panel flex min-w-0 flex-1 flex-col gap-2.5 p-4 lg:flex-none">
+				<span class="text-sm font-semibold text-text-primary">Legenda</span>
 				<div class="flex flex-col gap-1.5">
 					<div class="flex items-center gap-2">
-						<div class="h-2.5 w-3.5 shrink-0 rounded-sm bg-border-subtle"></div>
+						<div
+							class="h-2.5 w-3.5 shrink-0 rounded-sm border border-border-strong bg-surface-overlay"
+						></div>
 						<span class="text-xs text-text-secondary">Jawa Tengah</span>
 					</div>
 					<div class="flex items-center gap-2">
@@ -1012,17 +1024,31 @@
 						<span class="text-xs text-text-secondary">PLTA</span>
 					</div>
 					{#if hasRainingMarker}
-						<div class="flex items-center gap-2">
-							<div
-								class="size-3 shrink-0 rounded-full border-[2.5px]"
-								style:border-color={MEASURED_RAIN_COLOR}
-							></div>
-							<span class="text-xs text-text-secondary">PLTA sedang hujan (terukur)</span>
+						<!-- Satu baris contoh cincin, supaya kolom ini tidak lebih tinggi dari peta. -->
+						<div class="mt-1 flex flex-col gap-1">
+							<span class="text-xs text-text-secondary">Hujan terukur (mm/jam)</span>
+							<div class="flex items-center gap-3">
+								{#each Object.values(RAIN_LEVELS) as level (level.label)}
+									<span class="flex items-center gap-1.5 text-xs text-text-secondary">
+										<svg viewBox="-16 -16 32 32" class="size-5 shrink-0" aria-hidden="true">
+											<circle
+												r={level.radius}
+												fill={MEASURED_RAIN_COLOR}
+												fill-opacity={level.fillOpacity}
+												stroke={MEASURED_RAIN_COLOR}
+												stroke-width={level.strokeWidth}
+											/>
+											<circle r={5} class="fill-brand-primary-strong" />
+										</svg>
+										{level.label}
+									</span>
+								{/each}
+							</div>
 						</div>
 					{/if}
 				</div>
 				<span
-					class="hidden border-t border-surface-overlay pt-2 text-xs leading-tight text-text-muted sm:block"
+					class="hidden border-t border-border-subtle pt-2.5 text-xs leading-tight text-text-muted sm:block"
 					title="Batas wilayah: BIG · Jaringan sungai: HydroRIVERS/HydroSHEDS"
 				>
 					Batas: BIG · Sungai: HydroRIVERS{showPrecipitation && cloudStatus === 'ready'

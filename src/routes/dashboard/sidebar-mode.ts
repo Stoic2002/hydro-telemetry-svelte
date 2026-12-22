@@ -2,7 +2,7 @@
  * Mode sidebar di layar `lg` ke atas. Di layar kecil sidebar selalu laci yang
  * dibuka lewat tombol menu, jadi mode ini tidak berlaku di sana.
  *
- * - `expanded`: lebar 256 px, ikon + nama menu.
+ * - `expanded`: lebar 240 px, ikon + nama menu.
  * - `collapsed`: rail ikon 72 px.
  * - `hidden`: tidak tampil sama sekali; konten selebar layar.
  *

@@ -4,7 +4,7 @@
 	import IconSuccess from '~icons/ph/check-circle-fill';
 	import IconInfo from '~icons/ph/info-fill';
 	import IconWarning from '~icons/ph/warning-fill';
-	import IconX from '~icons/ph/x';
+	import IconX from '~icons/ph/x-light';
 	import IconError from '~icons/ph/x-circle-fill';
 	import type { ToastMessage } from '$shared/lib/notification.svelte';
 	import { notificationStore } from '$shared/lib/notification.svelte';
@@ -65,9 +65,9 @@
 				}}
 				role={toast.type === 'error' ? 'alert' : 'status'}
 				aria-live={toast.type === 'error' ? 'assertive' : 'polite'}
-				class="pointer-events-auto flex max-w-[420px] min-w-[260px] items-start gap-2.5 rounded-xl bg-surface-inverse py-2.5 pr-2 pl-3.5 shadow-panel"
+				class="pointer-events-auto flex max-w-[420px] min-w-[260px] items-start gap-2.5 rounded-menu bg-surface-inverse py-2.5 pr-2 pl-3.5 shadow-panel"
 			>
-				<type.icon class={`mt-px size-[18px] shrink-0 ${type.color}`} aria-hidden="true" />
+				<type.icon class={`mt-px size-4.5 shrink-0 ${type.color}`} aria-hidden="true" />
 
 				<div class="min-w-0 flex-1 py-px">
 					<p class="text-compact leading-5 font-medium text-white">{toast.message}</p>
@@ -82,7 +82,7 @@
 					onclick={() => notificationStore.removeToast(toast.id)}
 					class="flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-text-on-inverse-muted transition-colors hover:bg-white/10 hover:text-white"
 				>
-					<IconX class="size-3.5" />
+					<IconX class="size-4" />
 				</button>
 			</div>
 		{/each}

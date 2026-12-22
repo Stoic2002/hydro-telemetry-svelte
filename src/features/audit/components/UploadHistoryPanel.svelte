@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconSearch from '~icons/ph/magnifying-glass';
+	import IconSearch from '~icons/ph/magnifying-glass-light';
 	import Badge from '$components/controls/Badge.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -65,30 +65,30 @@
 		'Berkas / Parameter',
 		...(isScopedToPlta ? [] : ['Cakupan']),
 		'Periode data',
-		'Jumlah',
-		'Oleh'
+		'Jumlah'
 	]);
 
-	function periodLabel(entry: UploadAuditEntry): string {
+	/** Satu atau dua potongan; tabel mematahkannya hanya di antara awal dan akhir. */
+	function periodLabel(entry: UploadAuditEntry): string[] {
 		const detailYear = entry.details?.tahun;
 		const detailMonth = entry.details?.bulan;
 
 		if (typeof detailYear === 'number' && typeof detailMonth === 'number') {
-			return `${String(detailMonth).padStart(2, '0')}/${detailYear}`;
+			return [`${String(detailMonth).padStart(2, '0')}/${detailYear}`];
 		}
 
-		if (!entry.periodStart) return '—';
+		if (!entry.periodStart) return ['—'];
 
 		const start = formatDayMonthYearTimeWIB(entry.periodStart);
-		if (!entry.periodEnd || entry.periodEnd === entry.periodStart) return start;
+		if (!entry.periodEnd || entry.periodEnd === entry.periodStart) return [start];
 
-		return `${start} – ${formatDayMonthYearTimeWIB(entry.periodEnd)}`;
+		return [`${start} –`, formatDayMonthYearTimeWIB(entry.periodEnd)];
 	}
 </script>
 
 <section>
 	<h2 class="card-title">{title}</h2>
-	<p class="mt-1 text-xs text-text-muted">{description}</p>
+	<p class="mt-0.5 text-sm text-text-muted">{description}</p>
 
 	<div class="mt-3 flex flex-wrap items-end gap-3">
 		<Input
@@ -98,7 +98,7 @@
 			size="sm"
 			class="w-full sm:w-[260px]"
 		>
-			{#snippet leftIcon()}<IconSearch class="size-4" />{/snippet}
+			{#snippet leftIcon()}<IconSearch class="size-4.5" />{/snippet}
 		</Input>
 
 		{#if !isKindLocked}
@@ -124,101 +124,102 @@
 			Tabel, jadi skeleton — bukan teks "Memuat…". Kepala kolomnya yang asli,
 			supaya lebar tabel tidak berubah saat data tiba.
 		-->
-		<div class="mt-3 overflow-x-auto" role="status" aria-label="Memuat riwayat unggah">
-			<table class="w-full min-w-[680px] border-collapse text-left">
-				<thead>
-					<tr class="bg-surface-overlay">
-						{#each columns as head (head)}
-							<th class="table-head-cell px-3 py-2">{head}</th>
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					<ResourceTableSkeleton columns={columns.length} rows={PAGE_LIMIT} />
-				</tbody>
-			</table>
+		<div class="frame mt-3" role="status" aria-label="Memuat riwayat unggah">
+			<div class="overflow-x-auto">
+				<table class="list-table min-w-[600px]">
+					<thead>
+						<tr>
+							{#each columns as head (head)}
+								<th class={head === 'Jumlah' ? 'text-right' : ''}>{head}</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						<ResourceTableSkeleton columns={columns.length} rows={PAGE_LIMIT} />
+					</tbody>
+				</table>
+			</div>
 			<span class="sr-only">Memuat riwayat unggah...</span>
 		</div>
 	{:else if items.length === 0}
 		<EmptyState class="mt-3" title="Belum ada riwayat" description={emptyDescription} />
 	{:else}
-		<div class="mt-3 overflow-x-auto">
-			<table class="w-full min-w-[680px] border-collapse text-left">
-				<thead>
-					<tr class="bg-surface-overlay">
-						{#each columns as head (head)}
-							<th class="table-head-cell px-3 py-2">{head}</th>
-						{/each}
-					</tr>
-				</thead>
-				<tbody>
-					{#each items as entry (entry.id)}
-						<tr class="border-b border-border-subtle">
-							<td class="px-3 py-2.5 text-xs whitespace-nowrap text-text-secondary">
-								{formatDayMonthYearTimeWIB(entry.createdAt)}
-							</td>
-							{#if !isKindLocked}
-								<td class="px-3 py-2.5 text-xs whitespace-nowrap text-text-secondary">
-									{uploadAuditKindLabel(entry.kind)}
+		<div class="frame mt-3">
+			<div class="overflow-x-auto">
+				<table class="list-table min-w-[600px]">
+					<thead>
+						<tr>
+							{#each columns as head (head)}
+								<th class={head === 'Jumlah' ? 'text-right' : ''}>{head}</th>
+							{/each}
+						</tr>
+					</thead>
+					<tbody>
+						{#each items as entry (entry.id)}
+							<tr>
+								<!-- Pelaku di bawah waktunya: sebagai kolom sendiri tabel ini terpotong di 1366 px. -->
+								<td class="whitespace-nowrap">
+									{formatDayMonthYearTimeWIB(entry.createdAt)}
+									<span class="block text-xs text-text-muted">
+										{entry.username ? `oleh ${entry.username}` : 'Akun dihapus'}
+									</span>
 								</td>
-							{/if}
-							<td class="px-3 py-2.5">
-								<Badge tone={entry.action === 'hapus' ? 'red' : 'green'}>
-									{uploadAuditActionLabel(entry.action)}
-								</Badge>
-							</td>
-							<td class="max-w-[220px] px-3 py-2.5 text-xs text-text-secondary">
-								<span class="block truncate" title={uploadAuditSubject(entry)}>
-									{uploadAuditSubject(entry)}
-								</span>
-							</td>
-							{#if !isScopedToPlta}
-								<td class="px-3 py-2.5 whitespace-nowrap">
-									<!--
+								{#if !isKindLocked}
+									<td class="whitespace-nowrap">
+										{uploadAuditKindLabel(entry.kind)}
+									</td>
+								{/if}
+								<td>
+									<Badge tone={entry.action === 'hapus' ? 'red' : 'green'}>
+										{uploadAuditActionLabel(entry.action)}
+									</Badge>
+								</td>
+								<td class="w-full max-w-0">
+									<!-- Dua baris, bukan dipotong: baris tabelnya memang sudah dua baris. -->
+									<span class="line-clamp-2 wrap-anywhere" title={uploadAuditSubject(entry)}>
+										{uploadAuditSubject(entry)}
+									</span>
+								</td>
+								{#if !isScopedToPlta}
+									<td class="whitespace-nowrap">
+										<!--
 										`plta_id` null berarti lintas-PLTA, bukan data yang hilang —
 										dibedakan secara eksplisit supaya operator tidak menganggapnya
 										catatan rusak.
 									-->
-									{#if entry.pltaId}
-										<span class="font-mono text-xs text-text-secondary"
-											>{entry.pltaCode ?? '—'}</span
-										>
-									{:else}
-										<span class="text-xs font-medium text-text-secondary">Semua PLTA</span>
-									{/if}
-								</td>
-							{/if}
-							<td class="px-3 py-2.5 text-xs whitespace-nowrap text-text-muted">
-								{periodLabel(entry)}
-							</td>
-							<td class="px-3 py-2.5 font-mono text-xs whitespace-nowrap text-text-secondary">
-								{entry.count}
-							</td>
-							<td class="px-3 py-2.5 text-xs whitespace-nowrap text-text-secondary">
-								{#if entry.username}
-									{entry.username}
-								{:else}
-									<span class="text-text-muted">Akun dihapus</span>
+										{#if entry.pltaId}
+											<span class="font-mono">{entry.pltaCode ?? '—'}</span>
+										{:else}
+											Semua PLTA
+										{/if}
+									</td>
 								{/if}
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-		</div>
+								<td>
+									{#each periodLabel(entry) as part (part)}
+										<span class="mr-1 inline-block whitespace-nowrap">{part}</span>
+									{/each}
+								</td>
+								<td class="text-right font-mono whitespace-nowrap tabular-nums">
+									{entry.count}
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+			</div>
 
-		{#if data}
-			<TablePagination
-				class="mt-3"
-				page={data.page}
-				totalPages={data.pages}
-				total={data.total}
-				pageSize={data.limit}
-				itemLabel="catatan"
-				isBusy={historyQuery.isFetching}
-				onPrevious={() => (page = Math.max(1, page - 1))}
-				onNext={() => (page = Math.min(data.pages, page + 1))}
-			/>
-		{/if}
+			{#if data}
+				<TablePagination
+					page={data.page}
+					totalPages={data.pages}
+					total={data.total}
+					pageSize={data.limit}
+					itemLabel="catatan"
+					isBusy={historyQuery.isFetching}
+					onPrevious={() => (page = Math.max(1, page - 1))}
+					onNext={() => (page = Math.min(data.pages, page + 1))}
+				/>
+			{/if}
+		</div>
 	{/if}
 </section>

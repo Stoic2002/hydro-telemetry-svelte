@@ -38,7 +38,7 @@
 	{@render toggle()}
 {:else}
 	<div
-		class={`flex h-10 items-center justify-between gap-3 rounded-lg border border-border-subtle px-3 ${
+		class={`flex h-9 items-center justify-between gap-3 rounded-lg border border-border-subtle px-3 ${
 			align === 'end' ? 'self-end' : 'self-stretch'
 		}`}
 	>
@@ -55,19 +55,17 @@
 		aria-label={`${label}: ${statusLabel}`}
 		{disabled}
 		onclick={() => onChange(!isActive)}
-		class={`flex cursor-pointer items-center gap-2 rounded-full border px-2 py-1 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-			isActive
-				? 'border-status-success-strong/25 bg-status-success-soft text-status-success-strong'
-				: 'border-border-subtle bg-surface-overlay text-text-muted'
+		class={`flex min-h-7 shrink-0 cursor-pointer items-center gap-2 text-compact disabled:cursor-not-allowed disabled:opacity-50 ${
+			isActive ? 'text-text-primary' : 'text-text-muted'
 		}`}
 	>
 		<!--
-			Aktif = hijau lembut (status), bukan cyan pekat: di tabel User Management
-			dan Katalog setiap baris punya sakelar, dan isian cyan penuh membuat aksen
-			tersebar di seluruh tabel — melanggar "satu aksen saja".
+			Aktif = hijau (status), bukan cyan: di tabel User Management dan Katalog
+			setiap baris punya sakelar, dan cyan akan tersebar di seluruh tabel. Hanya
+			jalurnya yang berwarna; teksnya sudah menyebut keadaannya.
 		-->
 		<span
-			class={`relative h-[18px] w-[34px] rounded-full ${isActive ? 'bg-status-success-strong' : 'bg-disabled'}`}
+			class={`relative h-[18px] w-[34px] rounded-full transition-colors ${isActive ? 'bg-status-success-strong' : 'bg-disabled'}`}
 		>
 			<span
 				class={`absolute top-0.5 left-0.5 size-3.5 rounded-full bg-surface-raised transition-transform ${

@@ -40,11 +40,11 @@
 	};
 </script>
 
-<section class="mt-5 rounded-xl border border-border-subtle bg-surface-raised p-4">
+<section class="panel mt-10 p-6">
 	<div class="flex flex-wrap items-baseline justify-between gap-2">
 		<div>
-			<h2 class="text-sm font-semibold text-text-primary">Riwayat konfigurasi</h2>
-			<p class="mt-0.5 text-xs text-text-muted">
+			<h2 class="card-title">Riwayat konfigurasi</h2>
+			<p class="mt-0.5 text-sm text-text-muted">
 				Parameter PLTA ini yang ditambah, diubah, atau dihapus, terbaru lebih dulu.
 			</p>
 		</div>

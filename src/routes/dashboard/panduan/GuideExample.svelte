@@ -1,9 +1,9 @@
 <script lang="ts">
-	import IconArrowRight from '~icons/ph/arrow-right';
-	import IconBuilding from '~icons/ph/buildings';
-	import IconDownload from '~icons/ph/download-simple';
-	import IconPencil from '~icons/ph/pencil-line';
-	import IconPlus from '~icons/ph/plus';
+	import IconArrowRight from '~icons/ph/arrow-right-light';
+	import IconBuilding from '~icons/ph/buildings-light';
+	import IconDownload from '~icons/ph/download-simple-light';
+	import IconPencil from '~icons/ph/pencil-simple-light';
+	import IconPlus from '~icons/ph/plus-light';
 
 	import Badge from '$components/controls/Badge.svelte';
 	import Button from '$components/controls/Button.svelte';
@@ -65,11 +65,11 @@
 	};
 </script>
 
-<figure class="mt-3.5 overflow-hidden rounded-xl border border-border-subtle bg-surface-base">
+<figure class="frame mt-4">
 	<figcaption
-		class="flex items-center justify-between gap-2 border-b border-border-subtle px-3.5 py-2 text-xs text-text-muted"
+		class="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-2 text-xs text-text-muted"
 	>
-		<span class="table-head-cell">Contoh tampilan</span>
+		<span class="font-medium text-text-secondary">Contoh tampilan</span>
 		<span class="truncate">{CAPTIONS[id]}</span>
 	</figcaption>
 
@@ -91,7 +91,7 @@
 			<div class="flex w-full items-center justify-between gap-3">
 				<span class="card-title">Ringkasan September 2026</span>
 				<Button type="button" size="sm" variant="ghost" class="text-brand-primary-strong">
-					{#snippet leftIcon()}<IconPencil class="size-3.5" />{/snippet}
+					{#snippet leftIcon()}<IconPencil class="size-4" />{/snippet}
 					Input data
 				</Button>
 			</div>
@@ -178,8 +178,8 @@
 				]}
 			/>
 		{:else if id === 'report-create'}
-			<Button type="button" size="lg">
-				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+			<Button type="button">
+				{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 				Buat Laporan
 			</Button>
 		{:else if id === 'report-status'}
@@ -187,7 +187,7 @@
 				<div class="flex flex-wrap items-center gap-2">
 					{#each REPORT_FLOW as step, index (step.label)}
 						{#if index > 0}
-							<IconArrowRight class="size-3.5 text-text-muted" aria-hidden="true" />
+							<IconArrowRight class="size-4 text-text-muted" aria-hidden="true" />
 						{/if}
 						<Badge tone={step.tone} spinning={step.spinning}>{step.label}</Badge>
 					{/each}
@@ -195,12 +195,12 @@
 				<div class="flex flex-wrap items-center gap-3 border-t border-border-subtle pt-3">
 					<!-- Kelas yang sama dengan tombol di tabel Laporan. -->
 					<button type="button" disabled class="btn btn-ghost btn-sm text-brand-primary-strong">
-						<IconDownload class="size-3.5" />
+						<IconDownload class="size-4" />
 						Unduh Excel
 					</button>
 					<span class="text-xs text-text-muted">sebelum Selesai</span>
 					<button type="button" class="btn btn-ghost btn-sm text-brand-primary-strong">
-						<IconDownload class="size-3.5" />
+						<IconDownload class="size-4" />
 						Unduh Excel
 					</button>
 					<span class="text-xs text-text-muted">setelah Selesai</span>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconDownload from '~icons/ph/download-simple';
+	import IconDownload from '~icons/ph/download-simple-light';
 	import IconWarning from '~icons/ph/warning';
 
 	import FileDropzone from '$components/controls/FileDropzone.svelte';
@@ -165,7 +165,7 @@
 	}
 </script>
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col gap-10">
 	<ElevationStatusTable
 		year={CURRENT_YEAR}
 		selectedPltaId={pltaId}
@@ -174,9 +174,9 @@
 		}}
 	/>
 
-	<section class="w-full border-t border-border-subtle pt-6">
-		<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_268px]">
-			<div class="flex flex-col gap-5">
+	<section class="w-full">
+		<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
+			<div class="flex min-w-0 flex-col gap-8">
 				{#if !selectedFile}
 					<FileDropzone
 						accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -200,14 +200,14 @@
 							type="button"
 							onclick={() => void uploadElevation()}
 							disabled={Boolean(selectionError) || isUploading}
-							class="btn btn-primary mt-2.5 h-10 w-full"
+							class="btn btn-primary mt-2.5 w-full"
 						>
 							{isUploading ? 'Sedang mengunggah…' : 'Unggah ke Server'}
 						</button>
 
 						{#if selectionError}
 							<div class="mt-3 flex items-start gap-2">
-								<IconWarning class="mt-0.5 size-4 shrink-0 text-status-danger-strong" />
+								<IconWarning class="mt-0.5 size-4.5 shrink-0 text-status-danger-strong" />
 								<p class="text-xs leading-relaxed text-status-danger-strong">
 									{selectionError}
 									<button
@@ -240,7 +240,7 @@
 				/>
 			</div>
 
-			<aside class="flex flex-col gap-3.5 rounded-xl bg-surface-overlay p-4">
+			<aside class="panel flex flex-col gap-4 p-5">
 				<Select
 					label="PLTA"
 					value={pltaId}
@@ -288,9 +288,9 @@
 					type="button"
 					onclick={() => void downloadTemplate()}
 					disabled={templateMutation.isPending || isUploading}
-					class="btn btn-ghost btn-sm h-9"
+					class="btn btn-ghost btn-sm"
 				>
-					<IconDownload class="size-3.5" />
+					<IconDownload class="size-4" />
 					{templateMutation.isPending ? 'Menyiapkan…' : 'Unduh Template'}
 				</button>
 			</aside>

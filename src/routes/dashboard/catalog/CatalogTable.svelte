@@ -72,10 +72,7 @@
 	}: Props = $props();
 </script>
 
-<!-- Baris filter berdiri sendiri di atas tabel — tabel tidak dibungkus kartu lagi. -->
-<div
-	class="flex flex-col gap-2.5 border-b border-border-subtle py-4 lg:flex-row lg:flex-wrap lg:items-center"
->
+<div class="flex flex-col gap-2.5 lg:flex-row lg:flex-wrap lg:items-center">
 	<SearchForm
 		value={searchInput}
 		onValueChange={onSearchInputChange}
@@ -83,7 +80,7 @@
 		ariaLabel={searchPlaceholder}
 		onSubmit={onSearch}
 		onClear={onClearSearch}
-		class="lg:w-80 lg:shrink-0"
+		class={`lg:shrink-0 ${filters ? 'lg:w-66' : 'lg:w-80'}`}
 	/>
 
 	{#if filters}
@@ -92,23 +89,21 @@
 
 	<div class="flex items-center justify-between gap-3 lg:ml-auto">
 		{#if !isLoading && !isError}
-			<span class="text-xs text-text-muted">{total} {itemLabel}</span>
+			<span class="text-compact text-text-muted">{total} {itemLabel}</span>
 		{/if}
 		{@render actions?.()}
 	</div>
 </div>
 
-<section
-	class="mt-5 flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised"
->
+<section class="frame mt-4">
 	<RefetchBar isRefetching={isFetching && !isLoading} />
 
 	<div class="overflow-x-auto">
-		<table class={`w-full border-collapse ${minWidthClass}`}>
+		<table class={`list-table ${minWidthClass}`}>
 			<thead>
-				<tr class="h-9 border-b border-border-subtle bg-surface-overlay">
+				<tr>
 					{#each columns as column (column.key)}
-						<th scope="col" class={`table-head-cell px-3.5 text-left ${column.class ?? ''}`}>
+						<th scope="col" class={column.class}>
 							{column.label}
 						</th>
 					{/each}
@@ -129,7 +124,7 @@
 					</tr>
 				{:else if isEmpty}
 					<tr>
-						<td colspan={columns.length} class="p-5">
+						<td colspan={columns.length} class="p-4">
 							<EmptyState title={emptyTitle} description={emptyDescription} />
 						</td>
 					</tr>

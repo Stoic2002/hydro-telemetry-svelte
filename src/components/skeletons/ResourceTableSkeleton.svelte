@@ -15,10 +15,10 @@
 </script>
 
 {#each Array.from({ length: rows }, (_, index) => index) as rowIndex (rowIndex)}
-	<tr aria-hidden="true" class="border-b border-surface-overlay last:border-b-0">
+	<tr aria-hidden="true">
 		{#each Array.from({ length: columns }, (_, index) => index) as columnIndex (columnIndex)}
-			<td class="px-3.5 py-2.5">
-				<Skeleton class={`h-[11px] rounded-[4px] ${cellWidth(rowIndex, columnIndex)}`} />
+			<td>
+				<Skeleton class={`my-1.5 h-2.5 rounded-[4px] ${cellWidth(rowIndex, columnIndex)}`} />
 			</td>
 		{/each}
 	</tr>

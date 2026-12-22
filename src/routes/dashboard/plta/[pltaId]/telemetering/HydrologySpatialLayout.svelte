@@ -1,4 +1,5 @@
 <script lang="ts">
+	import IconExternalLink from '~icons/ph/arrow-square-out-light';
 	import type { Snippet } from 'svelte';
 	import { HYDROLOGY_ZONES, getDamImagery, type HydrologyZone, type Plant } from '$features/plta';
 	import DamHydrologyMap from '$features/plta/components/DamHydrologyMap.svelte';
@@ -118,38 +119,52 @@
 		urutan aliran. Inilah yang membuat fitur ini aman dirilis sebelum berkas
 		fotonya ada di `features/plta/dam/`.
 	-->
-	<!--
-		`items-start`: tiap kartu setinggi jumlah parameternya sendiri. Tanpa itu
-		grid meregangkan ketiganya setinggi kartu terpanjang, sehingga zona dengan
-		10 parameter menyisakan ruang kosong sepanjang zona dengan 41 parameter.
-	-->
-	<div class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
+	<div>
 		{#if legend}
-			<div class="border-b border-border-subtle px-4 py-2.5">{@render legend()}</div>
+			<div class="mb-3">{@render legend()}</div>
 		{/if}
 		<div
-			class={`grid items-start divide-y divide-border-subtle lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
+			class={`frame grid divide-y divide-border-subtle lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
 		>
 			{@render zoneCards()}
 		</div>
 	</div>
-	<div class="mt-5">
+	<div class="mt-4">
 		<GenericHydrologySchematic {plantName} />
 	</div>
 {:else}
-	<div class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-		<DamHydrologyMap
-			{imagery}
-			{activeZone}
-			onActiveZoneChange={(zone) => (activeZone = zone)}
-			onImageError={() => (failedImageUrl = imagery.imageUrl)}
-			onZoneSelect={selectZone}
-		/>
-		{#if legend}
-			<div class="border-t border-border-subtle px-4 py-2.5">{@render legend()}</div>
-		{/if}
+	<!--
+		Citra dan ketiga zona dua frame terpisah; legenda sumber di antaranya,
+		tepat di atas angka yang ditandainya.
+	-->
+	<div>
+		<div class="overflow-hidden rounded-lg">
+			<DamHydrologyMap
+				{imagery}
+				{activeZone}
+				onActiveZoneChange={(zone) => (activeZone = zone)}
+				onImageError={() => (failedImageUrl = imagery.imageUrl)}
+				onZoneSelect={selectZone}
+			/>
+		</div>
+		<!--
+			Tautan peta di sini, bukan melayang di atas citra: di Jelok ia menimpa
+			penanda Hilir (22 Des 2026).
+		-->
+		<div class="my-3 flex flex-wrap items-center justify-between gap-x-5 gap-y-1.5">
+			<div>{@render legend?.()}</div>
+			<a
+				href={imagery.mapUrl}
+				target="_blank"
+				rel="noreferrer"
+				class="inline-flex items-center gap-1 text-compact font-medium text-brand-primary-strong hover:text-brand-primary-pressed"
+			>
+				Buka peta satelit
+				<IconExternalLink class="size-4" aria-hidden="true" />
+			</a>
+		</div>
 		<div
-			class={`grid items-start divide-y divide-border-subtle border-t border-border-subtle lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
+			class={`frame grid divide-y divide-border-subtle lg:divide-x lg:divide-y-0 ${isSingleZone ? '' : 'lg:grid-cols-3'}`}
 		>
 			{@render zoneCards()}
 		</div>

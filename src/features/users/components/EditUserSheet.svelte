@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -70,8 +69,8 @@
 		onsubmit={(event) => form.submit(event)}
 		class="flex flex-col gap-5"
 	>
-		<div class="rounded-lg border border-brand-tint-border bg-brand-tint px-4 py-3">
-			<p class="text-xs font-medium text-brand-primary-pressed">Pengguna</p>
+		<div class="panel px-4 py-3">
+			<p class="text-xs font-medium text-text-muted">Pengguna</p>
 			<p class="mt-1 text-sm font-semibold text-text-strong">{getUserDisplayName(user)}</p>
 		</div>
 
@@ -120,7 +119,6 @@
 				disabled={!form.isDirty}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan...' : 'Simpan Perubahan'}
 			</Button>
 		</div>

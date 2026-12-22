@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import SegmentedControl from '$components/controls/SegmentedControl.svelte';
@@ -133,7 +132,7 @@
 
 	{#if plant}
 		<form id="flow-scheme-form" onsubmit={save} class="flex flex-col gap-4" novalidate>
-			<p class="rounded-lg bg-surface-overlay px-3 py-2.5 text-xs leading-relaxed text-text-muted">
+			<p class="text-xs leading-relaxed text-text-muted">
 				Perubahan berlaku mulai <strong>jam berikutnya</strong> — simpan paling lambat 5 menit sebelum
 				pergantian jam. Riwayat yang sudah tercatat tidak dihitung ulang. Total debit turbin dan inflow
 				selalu menjumlahkan debit semua unit, apa pun skemanya.
@@ -161,7 +160,7 @@
 
 			{#if schemesQuery.isPending}
 				{#each [1, 2, 3] as row (row)}
-					<Skeleton class="h-28 w-full rounded-lg" />
+					<Skeleton class="h-28 w-full rounded-xl" />
 				{/each}
 			{:else if schemesQuery.isError}
 				<Banner tone="danger" title="Skema debit belum termuat">
@@ -175,7 +174,7 @@
 					{@const errors = rowErrors[unit.unit] ?? {}}
 					{@const isChanged = draft && draft.scheme !== null && draft.scheme !== unit.scheme}
 					<section
-						class={`flex flex-col gap-3 rounded-lg border p-3.5 ${isChanged ? 'border-brand-primary-strong' : 'border-border-subtle'}`}
+						class={`panel flex flex-col gap-3 p-4 ${isChanged ? 'ring-1 ring-brand-primary-strong' : ''}`}
 						aria-label={`Unit ${unit.unit}`}
 					>
 						<div class="flex flex-wrap items-center justify-between gap-2">
@@ -260,7 +259,7 @@
 
 						{#if isChanged && draft.scheme === 'debit_terukur'}
 							{@const address = addressOption(draft.meter.protocol)}
-							<div class="flex flex-col gap-3 border-t border-surface-overlay pt-3">
+							<div class="flex flex-col gap-3 border-t border-border-subtle pt-3">
 								<p class="text-xs text-text-muted">
 									{#if needsMeterSource(unit, 'debit_terukur')}
 										Isi alamat meter debit unit ini{unit.meterBackup
@@ -348,7 +347,6 @@
 				disabled={!isDirty}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : 'Simpan'}
 			</Button>
 		</div>

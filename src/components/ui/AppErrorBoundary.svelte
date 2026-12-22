@@ -80,12 +80,11 @@
 </script>
 
 {#if description}
-	<div class={`rounded-xl border border-border-subtle bg-surface-raised ${className}`}>
+	<div class={`panel ${className}`}>
 		<ErrorState
 			title={description.title}
 			description={description.description}
 			onRetry={handleReset}
-			class="py-10"
 		/>
 	</div>
 {:else}

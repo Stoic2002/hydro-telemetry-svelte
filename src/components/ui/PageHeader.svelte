@@ -16,9 +16,9 @@
 	}
 
 	/**
-	 * Pola header halaman yang sama di sepuluh layar: judul dan satu deskripsi di
-	 * kiri, filter/aksi di kanan, lalu garis 1px penuh sebagai batas ke konten.
-	 * Garis itu yang menggantikan kartu pembungkus.
+	 * Kepala halaman yang sama di sepuluh layar: judul tebal yang langsung
+	 * disambung keterangannya, filter/aksi di kanan. Keterangannya 14px, bukan
+	 * seukuran judul (permintaan 22 Des 2026: kalimatnya menyaingi judul). Tanpa garis bawah — jarak yang memisahkannya dari konten.
 	 */
 	let {
 		eyebrow,
@@ -31,19 +31,21 @@
 </script>
 
 <header
-	class={`flex flex-col justify-between gap-4 border-b border-border-subtle pb-6 xl:flex-row xl:items-start ${className}`}
+	class={`flex flex-col justify-between gap-x-8 gap-y-4 xl:flex-row xl:items-end ${className}`}
 >
 	<div class="flex min-w-0 flex-col gap-1">
 		{#if eyebrow}
-			<span class="text-2xs leading-none font-medium text-text-muted">{eyebrow}</span>
+			<span class="text-compact text-text-muted">{eyebrow}</span>
 		{/if}
-		<h1 class="page-title">{title}</h1>
-		<p class="page-description">
-			{description}
-			{#if descriptionHint}
-				<InfoTip label="Keterangan halaman" text={descriptionHint} class="ml-0.5" />
-			{/if}
-		</p>
+		<div>
+			<h1 class="page-title inline">{title}</h1>
+			<p class="page-description ml-2 inline">
+				{description}
+				{#if descriptionHint}
+					<InfoTip label="Keterangan halaman" text={descriptionHint} class="ml-0.5" />
+				{/if}
+			</p>
+		</div>
 	</div>
 
 	{#if actions}

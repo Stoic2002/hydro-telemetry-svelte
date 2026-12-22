@@ -180,10 +180,8 @@ describe('batas hasil telusur', () => {
 	it('menempatkan penanda di dalam arsiran zonanya sendiri', () => {
 		// Menelusur ulang sebuah batas mudah membuat penanda jatuh di luarnya —
 		// garis alir lalu menunjuk ke daratan, bukan ke waduk atau sungai.
-		// Soedirman sengaja tidak masuk: penanda hilirnya sudah berada sedikit di
-		// luar batasnya sejak batas itu ditelusuri, dan belum diputuskan mana yang
-		// digeser.
 		for (const plant of [
+			{ code: 'PBS', name: 'PLTA Soedirman' },
 			{ code: 'PLTA-WNG', name: 'PLTA Wonogiri (Gajah Mungkur)' },
 			{ code: 'PLTA-KDO', name: 'PLTA Kedungombo' },
 			{ code: 'PLTA-WDL', name: 'PLTA Wadaslintang' },

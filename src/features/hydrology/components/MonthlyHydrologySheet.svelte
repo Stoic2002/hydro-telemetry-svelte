@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select, { type SelectOption } from '$components/controls/Select.svelte';
@@ -223,14 +222,6 @@
 	{/snippet}
 
 	<form id="monthly-hydrology-form" onsubmit={submitHydrology} class="flex flex-col gap-6">
-		<div class="border-b border-surface-overlay pb-5">
-			<p class="text-xs font-medium text-brand-primary-pressed">Periode dan PLTA</p>
-			<p class="mt-1 text-sm font-semibold text-text-strong">
-				{monthLabel}
-				{year} · {plantName}
-			</p>
-		</div>
-
 		<section class="flex flex-col gap-4">
 			<div class="flex items-center gap-1.5">
 				<h3 class="text-sm font-semibold text-text-strong">Kondisi hidrologi</h3>
@@ -254,7 +245,7 @@
 		</section>
 
 		{#each NUMBER_GROUPS as group (group.title)}
-			<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
+			<section class="flex flex-col gap-4 border-t border-border-subtle pt-5">
 				<div class="flex items-center gap-1.5">
 					<h3 class="text-sm font-semibold text-text-strong">
 						{group.title} <span class="metric-unit ml-0.5">{group.unit}</span>
@@ -295,7 +286,6 @@
 				isLoading={isPending}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : 'Simpan Data'}
 			</Button>
 		</div>

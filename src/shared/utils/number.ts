@@ -7,10 +7,13 @@
 export function formatNumber(value: number | null | undefined, decimals = 0): string {
 	if (value === null || value === undefined || !Number.isFinite(value)) return '-';
 
+	// Nilai negatif yang membulat ke nol ditulis Intl sebagai "-0".
+	const rounded = Number(value.toFixed(decimals)) === 0 ? 0 : value;
+
 	return new Intl.NumberFormat('id-ID', {
 		minimumFractionDigits: decimals,
 		maximumFractionDigits: decimals
-	}).format(value);
+	}).format(rounded);
 }
 
 /** Format a dashboard metric with a fixed number of decimal places. */

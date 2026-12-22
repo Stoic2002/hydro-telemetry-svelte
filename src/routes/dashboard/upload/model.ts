@@ -26,21 +26,18 @@ export const UPLOAD_TABS: {
 	{
 		value: 'excel',
 		label: 'Excel Bulanan',
-		description:
-			'Unggah satu berkas Excel untuk mengisi ringkasan hidrologi bulanan seluruh PLTA sekaligus'
+		description: 'Satu berkas Excel untuk hidrologi bulanan seluruh PLTA'
 	},
 	{
 		value: 'harian',
 		label: 'Excel Harian',
-		description:
-			'Unggah satu berkas Excel untuk mengisi nilai harian manual seluruh PLTA sekaligus',
+		description: 'Satu berkas Excel untuk isian harian seluruh PLTA',
 		hint: 'Untuk rencana dan realisasi yang tidak datang dari sensor.'
 	},
 	{
 		value: 'prakiraan',
 		label: 'Gambar Hujan',
-		description:
-			'Unggah gambar prediksi dan realisasi curah hujan serta sifat hujan bulanan untuk seluruh PLTA',
+		description: 'Gambar prediksi dan realisasi hujan bulanan untuk seluruh PLTA',
 		hint: 'Mengunggah ulang periode dan jenis yang sama menggantikan gambar sebelumnya. Hapus hanya bila gambar salah terunggah dan penggantinya belum ada.'
 	},
 	{

@@ -11,7 +11,7 @@
 	import InfoTip from '$components/ui/InfoTip.svelte';
 	import { Select } from 'bits-ui';
 	import IconCaretDown from '~icons/ph/caret-down';
-	import IconCheck from '~icons/ph/check';
+	import IconCheck from '~icons/ph/check-light';
 
 	interface Props {
 		label?: string;
@@ -97,16 +97,14 @@
 			aria-invalid={error ? 'true' : undefined}
 			aria-describedby={error || helperText ? messageId : undefined}
 			class={`field relative flex cursor-pointer items-center ${
-				isCompact ? 'h-9 pr-8 text-compact' : 'h-10 pr-10'
-			} ${leadingIcon ? (isCompact ? 'pl-9' : 'pl-10') : ''} ${
-				error ? 'field-invalid' : ''
-			} ${controlClass}`}
+				isCompact ? 'h-8 pr-8 text-compact' : 'h-9 pr-9'
+			} ${leadingIcon ? 'pl-9' : ''} ${error ? 'field-invalid' : ''} ${controlClass}`}
 		>
 			{#if leadingIcon}
 				<span
 					aria-hidden="true"
 					class={`pointer-events-none absolute left-3 text-text-muted ${
-						isCompact ? '[&>svg]:size-3.5' : '[&>svg]:size-4'
+						isCompact ? '[&>svg]:size-4' : '[&>svg]:size-4.5'
 					}`}
 				>
 					{@render leadingIcon()}
@@ -122,10 +120,10 @@
 			<span
 				aria-hidden="true"
 				class={`pointer-events-none absolute flex items-center justify-center text-text-muted ${
-					isCompact ? 'right-3' : 'right-3.5'
+					isCompact ? 'right-2.5' : 'right-3'
 				}`}
 			>
-				<IconCaretDown class={isCompact ? 'size-3.5' : 'size-4'} />
+				<IconCaretDown class="size-3.5" />
 			</span>
 		</Select.Trigger>
 
@@ -137,8 +135,8 @@
 			<Select.Content
 				side="bottom"
 				align="start"
-				sideOffset={8}
-				class="z-200 w-[var(--bits-select-anchor-width)] overflow-hidden rounded-xl border border-border-subtle bg-surface-raised p-1 shadow-panel outline-none"
+				sideOffset={6}
+				class="menu z-200 w-[var(--bits-select-anchor-width)] overflow-hidden"
 			>
 				<Select.Viewport
 					class="max-h-[min(320px,var(--bits-select-content-available-height))] overflow-x-hidden overflow-y-auto"
@@ -148,12 +146,12 @@
 							value={option.value}
 							label={option.label}
 							disabled={option.disabled}
-							class="flex min-h-9 w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-text-secondary transition-colors outline-none data-disabled:cursor-not-allowed data-disabled:text-disabled data-highlighted:bg-surface-overlay data-highlighted:text-text-primary data-selected:bg-brand-tint data-selected:font-medium data-selected:text-brand-primary-pressed"
+							class="menu-item data-selected:font-medium data-selected:text-text-primary"
 						>
 							{#snippet children({ selected })}
 								<span class="min-w-0 flex-1 truncate">{option.label}</span>
 								{#if selected}
-									<IconCheck class="size-4 shrink-0" />
+									<IconCheck class="size-4 shrink-0 text-brand-primary-strong" />
 								{/if}
 							{/snippet}
 						</Select.Item>

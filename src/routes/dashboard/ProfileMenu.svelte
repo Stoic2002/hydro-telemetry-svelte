@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
-	import IconCaretUpDown from '~icons/ph/caret-up-down';
-	import IconGuide from '~icons/ph/book-open-text';
-	import IconLogout from '~icons/ph/sign-out';
-	import IconUser from '~icons/ph/user-circle';
+	import IconCaretUpDown from '~icons/ph/caret-up-down-light';
+	import IconGuide from '~icons/ph/signpost-light';
+	import IconLogout from '~icons/ph/sign-out-light';
+	import IconUser from '~icons/ph/user-circle-light';
 
 	import type { User } from '$features/auth';
 
@@ -29,14 +29,11 @@
 	}
 
 	const initials = $derived(getInitials(user.name));
-
-	const ITEM_CLASS =
-		'flex min-h-9 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-text-secondary outline-none transition-colors data-highlighted:bg-surface-overlay data-highlighted:text-text-primary';
 </script>
 
 {#snippet avatar(sizeClass: string)}
 	<div
-		class={`flex shrink-0 items-center justify-center rounded-lg border border-border-subtle bg-surface-overlay font-sans text-xs leading-none font-semibold text-text-subtle ${sizeClass}`}
+		class={`flex shrink-0 items-center justify-center rounded-full bg-control-active font-sans text-xs leading-none font-semibold text-text-strong ${sizeClass}`}
 		aria-hidden="true"
 	>
 		{initials}
@@ -47,11 +44,11 @@
 	<DropdownMenu.Trigger
 		aria-label={`Menu akun ${user.name}`}
 		title={collapsed ? user.name : undefined}
-		class={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors outline-none hover:bg-surface-overlay focus-visible:ring-2 focus-visible:ring-brand-primary-strong/40 data-[state=open]:bg-surface-overlay ${
+		class={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors outline-none hover:bg-control-hover focus-visible:ring-2 focus-visible:ring-brand-primary-strong/40 data-[state=open]:bg-control-hover ${
 			collapsed ? 'justify-center' : 'w-full'
 		}`}
 	>
-		{@render avatar('size-9')}
+		{@render avatar('size-8')}
 		{#if !collapsed}
 			<div class="flex min-w-0 flex-1 flex-col">
 				<span class="truncate font-sans text-compact font-medium text-text-primary">
@@ -59,7 +56,7 @@
 				</span>
 				<span class="truncate font-sans text-2xs text-text-muted">{user.role}</span>
 			</div>
-			<IconCaretUpDown class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+			<IconCaretUpDown class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
 		{/if}
 	</DropdownMenu.Trigger>
 
@@ -72,7 +69,7 @@
 			side={collapsed ? 'right' : 'top'}
 			align={collapsed ? 'end' : 'start'}
 			sideOffset={8}
-			class="z-200 w-60 rounded-xl border border-border-subtle bg-surface-raised p-1 shadow-overlay outline-none"
+			class="menu z-200 w-60"
 		>
 			<div class="flex items-center gap-2.5 px-3 py-2.5">
 				{@render avatar('size-8')}
@@ -84,12 +81,12 @@
 				</div>
 			</div>
 
-			<DropdownMenu.Separator class="my-1 h-px bg-surface-overlay" />
+			<DropdownMenu.Separator class="my-1 h-px bg-border-subtle" />
 
 			<DropdownMenu.Item onSelect={onNavigate}>
 				{#snippet child({ props })}
-					<a {...props} href={accountHref} class={ITEM_CLASS}>
-						<IconUser class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+					<a {...props} href={accountHref} class="menu-item">
+						<IconUser class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
 						Profil Saya
 					</a>
 				{/snippet}
@@ -97,20 +94,20 @@
 
 			<DropdownMenu.Item onSelect={onNavigate}>
 				{#snippet child({ props })}
-					<a {...props} href="/dashboard/panduan" class={ITEM_CLASS}>
-						<IconGuide class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+					<a {...props} href="/dashboard/panduan" class="menu-item">
+						<IconGuide class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
 						Panduan
 					</a>
 				{/snippet}
 			</DropdownMenu.Item>
 
-			<DropdownMenu.Separator class="my-1 h-px bg-surface-overlay" />
+			<DropdownMenu.Separator class="my-1 h-px bg-border-subtle" />
 
 			<DropdownMenu.Item
 				onSelect={onLogout}
-				class={`${ITEM_CLASS} text-status-danger-strong data-highlighted:bg-status-danger-soft data-highlighted:text-status-danger-strong`}
+				class="menu-item text-status-danger-strong data-highlighted:bg-status-danger-soft data-highlighted:text-status-danger-strong"
 			>
-				<IconLogout class="size-4 shrink-0" aria-hidden="true" />
+				<IconLogout class="size-4.5 shrink-0" aria-hidden="true" />
 				Keluar
 			</DropdownMenu.Item>
 		</DropdownMenu.Content>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconTrash from '~icons/ph/trash';
+	import IconTrash from '~icons/ph/trash-light';
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
 	import ConfirmDialog from '$components/ui/ConfirmDialog.svelte';
@@ -113,9 +113,7 @@
 
 		<div>
 			<p class="field-label">Gambar yang akan dihapus</p>
-			<div
-				class="mt-1.5 flex min-h-[200px] items-center justify-center overflow-hidden rounded-xl border border-border-subtle bg-surface-base"
-			>
+			<div class="frame mt-1.5 flex min-h-[200px] items-center justify-center">
 				{#if imageQuery.isLoading}
 					<p class="loading-text" role="status">Memuat gambar…</p>
 				{:else if imageUrl.current}
@@ -156,7 +154,6 @@
 				onclick={() => (isConfirmOpen = true)}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconTrash class="size-4" />{/snippet}
 				Hapus Gambar
 			</Button>
 		</div>

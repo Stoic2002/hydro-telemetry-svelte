@@ -4,7 +4,7 @@
 	import IconRefresh from '~icons/ph/arrow-clockwise';
 	import IconCaretDown from '~icons/ph/caret-down';
 	import IconClock from '~icons/ph/clock';
-	import IconSliders from '~icons/ph/sliders-horizontal';
+	import IconSliders from '~icons/ph/sliders-horizontal-light';
 	import IconWarning from '~icons/ph/warning';
 
 	import SourceMarker, {
@@ -399,13 +399,13 @@
 	<PageHeader
 		eyebrow="Telemetering · Hidrologi Harian"
 		title={displayName}
-		description="Kondisi hulu, bendungan, dan hilir hari ini"
+		description="Kondisi hari ini"
 	>
 		{#snippet actions()}
 			<div class="flex w-full flex-col gap-2 xl:items-end">
 				<div class="flex flex-wrap items-center gap-2 xl:justify-end">
 					{#if daily}
-						<span class="text-xs text-text-muted">{formatHydrologyDate(daily.date)}</span>
+						<span class="mr-1 text-compact text-text-muted">{formatHydrologyDate(daily.date)}</span>
 					{/if}
 					<PlantSwitcher page="telemetering/harian" />
 					<!-- Di kepala halaman seperti filter halaman lain; dulu di ujung baris penanda. -->
@@ -429,7 +429,7 @@
 					onclick={() => void dailyQuery.refetch()}
 					class="inline-flex cursor-pointer items-center gap-1 font-medium underline underline-offset-2"
 				>
-					<IconRefresh class="size-3" />
+					<IconRefresh class="size-3.5" />
 					Coba lagi
 				</button>
 			</span>
@@ -518,9 +518,9 @@
 			onclick={() => (layoutPanel = ZONE_PANEL[zone])}
 			aria-label={`Atur tampilan ${title}`}
 			title={`Atur tampilan ${title}`}
-			class="flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-overlay hover:text-brand-primary-strong"
+			class="icon-btn size-7"
 		>
-			<IconSliders class="size-4" aria-hidden="true" />
+			<IconSliders class="size-4.5" aria-hidden="true" />
 		</button>
 	{/snippet}
 
@@ -542,9 +542,7 @@
 		digabung: dulu dua tanda terpisah yang terbaca sama.
 	-->
 	{#snippet sourceLegend()}
-		<div
-			class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-xs font-medium tracking-wide text-text-muted uppercase"
-		>
+		<div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-compact text-text-secondary">
 			{#each DAILY_SOURCE_TYPES as type (type)}
 				{#if type === 'api'}
 					<span
@@ -568,7 +566,7 @@
 					onclick={monitoringStream.reconnect}
 					class="inline-flex cursor-pointer items-center gap-1 text-status-danger-strong"
 				>
-					<IconRefresh class="size-3" />
+					<IconRefresh class="size-3.5" />
 					Hubungkan ulang
 				</button>
 			{/if}
@@ -584,7 +582,7 @@
 		zones={ZONE_FILTER_ZONES[zoneFilter]}
 		isFiltered={rowFilter !== 'semua'}
 		emptyMessage={rowFilter === 'semua' ? undefined : DAILY_ROW_FILTER_EMPTY_MESSAGE[rowFilter]}
-		zoneControls={{ upstream: dmnPicker }}
+		zoneControls={dmnUnits.length > 0 ? { upstream: dmnPicker } : undefined}
 		zoneControlBeforeKeys={{ upstream: 'service_hour_full_load' }}
 		zoneAction={canEditData ? layoutAction : undefined}
 		onUpload={canEditData

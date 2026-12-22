@@ -120,34 +120,32 @@
 			: ''
 	}`}
 >
-	<div
-		class={`flex items-center justify-between gap-2 border-b px-4 py-2.5 ${presentation.borderClassName}`}
-	>
+	<div class="flex items-center justify-between gap-2 border-b border-border-subtle px-4 py-2.5">
 		<div class="flex items-center gap-2">
 			<span
 				class={`flex size-5 shrink-0 items-center justify-center rounded-full font-mono text-xs font-medium ${presentation.badgeClassName}`}
 			>
 				{presentation.order}
 			</span>
-			<h3 class="text-sm font-semibold text-text-primary">{presentation.title}</h3>
+			<h3 class="card-title">{presentation.title}</h3>
 			{@render headerAction?.()}
 		</div>
-		<span class="shrink-0 text-xs text-text-muted">{rowCount} parameter</span>
+		<span class="shrink-0 text-compact text-text-muted">{rowCount} parameter</span>
 	</div>
 
 	{#if zoneControl && !isControlAnchored}
-		<div class={`border-b px-4 py-2.5 ${presentation.borderClassName}`}>
+		<div class="border-b border-border-subtle px-4 py-3">
 			{@render zoneControl()}
 		</div>
 	{/if}
 
 	{#if rowCount === 0}
-		<p class="px-4 py-3 text-xs text-text-muted">{emptyMessage}</p>
+		<p class="px-4 py-3 text-compact text-text-muted">{emptyMessage}</p>
 	{/if}
 
 	{#snippet metricRow(row: MetricSection['rows'][number])}
 		{#if zoneControl && isControlAnchored && row.key === zoneControlBeforeKey}
-			<div class="py-2.5">
+			<div class="py-3">
 				{@render zoneControl()}
 			</div>
 		{/if}
@@ -171,9 +169,9 @@
 				<div class="grid items-start px-4 lg:grid-cols-2 lg:gap-x-10">
 					{#each [section.rows.slice(0, half), section.rows.slice(half)] as column, columnIndex (columnIndex)}
 						<div
-							class={`divide-y ${presentation.dividerClassName} ${
+							class={`divide-y divide-border-subtle ${
 								columnIndex === 0 && half < section.rows.length
-									? 'border-b border-surface-overlay lg:border-b-0'
+									? 'border-b border-border-subtle lg:border-b-0'
 									: ''
 							}`}
 						>
@@ -184,7 +182,7 @@
 					{/each}
 				</div>
 			{:else}
-				<div class={`divide-y ${presentation.dividerClassName} px-4`}>
+				<div class="divide-y divide-border-subtle px-4">
 					{#each section.rows as row (row.label)}
 						{@render metricRow(row)}
 					{/each}
@@ -198,13 +196,13 @@
 			type="button"
 			onclick={() => (isExpanded = !isExpanded)}
 			aria-expanded={isExpanded}
-			class="flex cursor-pointer items-center gap-1 px-4 py-2.5 text-left text-xs font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed"
+			class="btn btn-ghost btn-sm mx-4 mt-2 mb-4"
 		>
 			{#if isExpanded}
-				<IconCaretUp class="size-3.5" />
+				<IconCaretUp class="size-3.5 text-text-muted" />
 				Ringkas parameter
 			{:else}
-				<IconCaretDown class="size-3.5" />
+				<IconCaretDown class="size-3.5 text-text-muted" />
 				Lihat semua ({rowCount})
 			{/if}
 		</button>

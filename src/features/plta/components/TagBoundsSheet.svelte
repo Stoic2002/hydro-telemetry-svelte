@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Banner from '$components/ui/Banner.svelte';
@@ -79,9 +78,8 @@
 	{/snippet}
 
 	<form id="tag-bounds-form" onsubmit={save} class="flex flex-col gap-6">
-		<div class="border-b border-surface-overlay pb-5">
-			<p class="text-xs font-medium text-brand-primary-pressed">Tag</p>
-			<p class="mt-1 text-sm font-semibold text-text-strong">{targetLabel}</p>
+		<div class="panel px-4 py-3.5">
+			<p class="text-sm font-semibold text-text-strong">{targetLabel}</p>
 			<p class="mt-1 font-mono text-xs text-text-muted">
 				{tag.parameter}{tag.station ? ` · ${tag.station}` : ''}{tag.unit
 					? ` · ${displayUnit(tag.unit)}`
@@ -143,7 +141,6 @@
 				disabled={!parsed.ok || !isChanged}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : 'Simpan'}
 			</Button>
 		</div>

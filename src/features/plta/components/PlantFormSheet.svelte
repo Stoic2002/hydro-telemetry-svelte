@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -162,7 +161,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
+		<section class="flex flex-col gap-4 border-t border-border-subtle pt-5">
 			<div class="grid gap-4 sm:grid-cols-3">
 				<Input
 					label="Lintang"
@@ -195,7 +194,7 @@
 			</div>
 		</section>
 
-		<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
+		<section class="flex flex-col gap-4 border-t border-border-subtle pt-5">
 			<div class="flex flex-col gap-1.5">
 				<span class="field-label">Rasio beban → outflow</span>
 				<div class="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
@@ -250,7 +249,6 @@
 				disabled={!canSave}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : isEdit ? 'Simpan' : 'Tambah'}
 			</Button>
 		</div>

@@ -18,19 +18,17 @@
 </svelte:head>
 
 <main class="flex min-h-dvh items-center justify-center bg-surface-base px-4">
-	<div
-		class="w-full max-w-md rounded-xl border border-border-subtle bg-surface-raised px-6 py-10 text-center"
-	>
-		<p class="font-mono text-xs text-text-muted tabular-nums">{page.status}</p>
-		<h1 class="mt-1 text-base font-semibold text-text-strong">
+	<div class="w-full max-w-md text-center">
+		<p class="text-sm text-text-muted tabular-nums">{page.status}</p>
+		<h1 class="page-title mt-1">
 			{isNotFound ? 'Halaman tidak ditemukan' : 'Halaman ini gagal ditampilkan'}
 		</h1>
-		<p class="mx-auto mt-1 max-w-sm text-sm text-text-muted">
+		<p class="mx-auto mt-2 max-w-sm text-sm text-text-muted">
 			{isNotFound
 				? 'Alamat yang dibuka tidak ada di aplikasi ini. Periksa kembali alamatnya, atau kembali ke Overview.'
 				: 'Terjadi gangguan saat menyiapkan halaman. Kembali ke Overview, lalu coba buka lagi.'}
 		</p>
-		<div class="mt-5 flex justify-center">
+		<div class="mt-6 flex justify-center">
 			<a href="/dashboard/overview" class="btn btn-primary">Kembali ke Overview</a>
 		</div>
 	</div>

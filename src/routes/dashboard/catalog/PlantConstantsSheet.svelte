@@ -1,7 +1,6 @@
 <script lang="ts">
-	import IconPlus from '~icons/ph/plus';
-	import IconSave from '~icons/ph/floppy-disk';
-	import IconTrash from '~icons/ph/trash';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconTrash from '~icons/ph/trash-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -153,7 +152,7 @@
 			{/each}
 
 			{#each Object.values(UNIT_LIST_FIELDS) as list (list.key)}
-				<section class="flex flex-col gap-2.5 border-t border-surface-overlay pt-5">
+				<section class="flex flex-col gap-2.5 border-t border-border-subtle pt-5">
 					<div>
 						<h3 class="field-label">{list.label}</h3>
 						<p class="mt-0.5 text-xs text-text-muted">{list.hint}</p>
@@ -186,9 +185,9 @@
 										onclick={() => removeRow(list.key, row.key)}
 										disabled={isPending}
 										aria-label={`Hapus baris ${index + 1} ${list.label}`}
-										class="btn btn-ghost btn-sm h-10"
+										class="btn btn-ghost h-9"
 									>
-										<IconTrash class="size-4" aria-hidden="true" />
+										<IconTrash class="size-4.5" aria-hidden="true" />
 									</button>
 								</div>
 							{/each}
@@ -205,13 +204,13 @@
 						disabled={isPending}
 						class="btn btn-ghost btn-sm self-start"
 					>
-						<IconPlus class="size-3.5" aria-hidden="true" />
+						<IconPlus class="size-4" aria-hidden="true" />
 						Tambah unit
 					</button>
 				</section>
 			{/each}
 
-			<section class="flex flex-col gap-4 border-t border-surface-overlay pt-5">
+			<section class="flex flex-col gap-4 border-t border-border-subtle pt-5">
 				<h3 class="field-label">Inflow</h3>
 				<Select
 					label="Inflow untuk estimasi waktu limpas"
@@ -243,7 +242,6 @@
 				disabled={!isDirty}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : 'Simpan'}
 			</Button>
 		</div>

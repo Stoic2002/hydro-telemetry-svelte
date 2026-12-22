@@ -12,31 +12,22 @@
 
 {#snippet pageHeading()}
 	<div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-		<div class="space-y-2">
-			<Skeleton class="h-6 w-44 rounded-xl" />
-			<Skeleton class="h-3 w-72 max-w-[70vw] rounded" />
-		</div>
-		<Skeleton class="h-10 w-44 max-w-full rounded-full" />
+		<Skeleton class="h-7 w-96 max-w-[70vw] rounded" />
+		<Skeleton class="h-9 w-44 max-w-full rounded-lg" />
 	</div>
 {/snippet}
 
 {#snippet tableVariant()}
-	<div class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-		<div
-			class="flex flex-col gap-3 border-b border-border-subtle p-4 sm:flex-row sm:justify-between"
-		>
-			<Skeleton class="h-10 w-full rounded-xl sm:w-72" />
-			<Skeleton class="h-10 w-32 rounded-full" />
+	<div class="flex flex-col gap-4">
+		<div class="flex items-center justify-between gap-3">
+			<Skeleton class="h-8 w-72 max-w-full rounded-lg" />
+			<Skeleton class="h-8 w-32 rounded-lg" />
 		</div>
-		<div class="overflow-hidden">
-			<div class="grid grid-cols-[1.5fr_1fr_0.8fr_88px] gap-4 bg-surface-base px-4 py-3">
-				{#each range(4) as index (index)}
-					<Skeleton class="h-3 w-full rounded" />
-				{/each}
-			</div>
-			{#each range(6) as rowIndex (rowIndex)}
+		<div class="frame">
+			<div class="h-9 bg-surface-overlay"></div>
+			{#each range(8) as rowIndex (rowIndex)}
 				<div
-					class="grid grid-cols-[1.5fr_1fr_0.8fr_88px] gap-4 border-t border-surface-overlay px-4 py-4"
+					class="grid grid-cols-[1.5fr_1fr_0.8fr_88px] gap-4 border-t border-border-subtle px-4 py-4"
 				>
 					{#each range(4) as columnIndex (columnIndex)}
 						<Skeleton class="h-3 w-full rounded" />
@@ -48,63 +39,48 @@
 {/snippet}
 
 {#snippet telemeteringVariant()}
-	<div class="border-t border-border-subtle pt-5">
-		<div class="flex justify-between">
-			<Skeleton class="h-5 w-40 rounded" />
-			<Skeleton class="h-3 w-12 rounded" />
+	<div class="grid gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+		<div>
+			<Skeleton class="h-6 w-48 rounded" />
+			<Skeleton class="mt-3 h-[380px] rounded-lg" />
 		</div>
-		<Skeleton class="mt-4 h-28 w-full rounded-xl" />
-		<div class="mt-5 grid gap-5 xl:grid-cols-[minmax(340px,0.9fr)_minmax(0,1.1fr)]">
-			<Skeleton class="h-[360px] rounded-xl" />
-			<div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-				<Skeleton class="h-[172px] rounded-xl" />
-				<Skeleton class="h-[172px] rounded-xl" />
+		<div>
+			<Skeleton class="h-6 w-32 rounded" />
+			<div class="mt-3 grid grid-cols-2 gap-3">
+				{#each range(4) as index (index)}
+					<Skeleton class="aspect-[4/3] rounded-lg" />
+				{/each}
 			</div>
 		</div>
 	</div>
-	<div class="border-t border-border-subtle pt-5">
-		<Skeleton class="h-5 w-36 rounded" />
-		<div class="mt-4 grid gap-4 xl:grid-cols-3">
-			{#each range(3) as index (index)}
-				<Skeleton class="h-72 rounded-xl" />
-			{/each}
-		</div>
-		<Skeleton class="mt-5 h-[380px] rounded-xl" />
+	<div class="mt-4">
+		<Skeleton class="h-6 w-28 rounded" />
+		<Skeleton class="mt-3 h-[380px] rounded-lg" />
 	</div>
 {/snippet}
 
 {#snippet trendsVariant()}
-	<div class="flex flex-col gap-4 border-y border-border-subtle py-4 sm:flex-row">
-		<Skeleton class="h-10 w-full rounded-xl sm:w-64" />
-		<Skeleton class="h-10 w-full rounded-xl sm:w-64" />
+	<div class="flex flex-col gap-2 sm:flex-row">
+		<Skeleton class="h-8 w-full rounded-lg sm:w-64" />
+		<Skeleton class="h-8 w-full rounded-lg sm:w-56" />
 	</div>
-	<div class="rounded-xl border border-border-subtle bg-surface-raised p-4 sm:p-6">
-		<div class="flex justify-between gap-4">
-			<div class="space-y-2">
-				<Skeleton class="h-5 w-28 rounded" />
-				<Skeleton class="h-3 w-40 rounded" />
-			</div>
-			<Skeleton class="h-9 w-28 rounded-full" />
+	<div class="flex flex-col gap-4">
+		<div class="flex items-end justify-between gap-4">
+			<Skeleton class="h-6 w-44 rounded" />
+			<Skeleton class="h-14 w-40 rounded" />
 		</div>
-		<div class="mt-5 grid grid-cols-2 border-y border-surface-overlay lg:grid-cols-4">
-			{#each range(4) as index (index)}
-				<div class="px-3 py-3 sm:px-4">
-					<Skeleton class="h-2.5 w-16 rounded" />
-					<Skeleton class="mt-2 h-4 w-24 max-w-full rounded" />
-				</div>
-			{/each}
-		</div>
-		<Skeleton class="mt-5 h-[330px] rounded-xl" />
+		<Skeleton class="h-[322px] rounded-lg" />
+		<Skeleton class="h-[76px] rounded-xl" />
 	</div>
 {/snippet}
 
 {#snippet forecastingVariant()}
-	<div class="grid grid-cols-2 gap-4 xl:grid-cols-4">
-		{#each range(4) as index (index)}
-			<Skeleton class="h-24 rounded-xl" />
-		{/each}
+	<Skeleton class="h-8 w-96 max-w-full rounded-lg" />
+	<div class="flex flex-col gap-4">
+		<Skeleton class="h-6 w-56 rounded" />
+		<Skeleton class="h-[438px] rounded-lg" />
+		<Skeleton class="h-[100px] rounded-xl" />
 	</div>
-	<Skeleton class="h-[420px] rounded-xl" />
 {/snippet}
 
 {#snippet loadingText()}
@@ -116,13 +92,17 @@
 	<p class="loading-text">Memuat…</p>
 {/snippet}
 
-<div role="status" aria-label="Memuat halaman" class="flex w-full flex-col gap-5 py-1">
+<div role="status" aria-label="Memuat halaman" class="flex w-full flex-col gap-6">
 	{@render pageHeading()}
 
 	{#if variant === 'overview'}
 		<!-- Sama dengan wadah peta Overview, supaya tidak melompat saat peta termuat. -->
-		<div class="mx-auto w-full max-w-[1480px]">
-			<Skeleton class="h-[clamp(280px,55vw,560px)] w-full rounded-xl" />
+		<div class="flex flex-col gap-4 lg:flex-row lg:items-start">
+			<Skeleton class="h-[clamp(280px,55vw,560px)] min-w-0 flex-1 rounded-lg" />
+			<div class="hidden w-[232px] shrink-0 flex-col gap-4 lg:flex">
+				<Skeleton class="h-56 rounded-xl" />
+				<Skeleton class="h-52 rounded-xl" />
+			</div>
 		</div>
 	{:else if variant === 'telemetering'}
 		{@render telemeteringVariant()}

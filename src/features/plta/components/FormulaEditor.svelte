@@ -1,7 +1,7 @@
 <script lang="ts">
-	import IconFlask from '~icons/ph/flask';
-	import IconPlus from '~icons/ph/plus';
-	import IconTrash from '~icons/ph/trash';
+	import IconFlask from '~icons/ph/flask-light';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconTrash from '~icons/ph/trash-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select, { type SelectOption } from '$components/controls/Select.svelte';
@@ -226,7 +226,7 @@
 
 		{#each values.variables as row, index (row.id)}
 			{@const rowErrors = errors.rows[row.id] ?? {}}
-			<div class="flex flex-col gap-3 rounded-xl border border-border-subtle p-3">
+			<div class="panel flex flex-col gap-3 p-4">
 				<div class="grid grid-cols-[1fr_1fr_auto] items-end gap-3">
 					<Input
 						label="Nama"
@@ -244,7 +244,7 @@
 						aria-label={`Hapus variabel ${row.name || index + 1}`}
 						class="mb-1 inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-text-muted transition-colors hover:bg-status-danger-soft hover:text-status-danger-strong disabled:cursor-not-allowed disabled:opacity-50"
 					>
-						<IconTrash class="size-4" />
+						<IconTrash class="size-4.5" />
 					</button>
 				</div>
 
@@ -316,12 +316,12 @@
 			onclick={addVariable}
 			class="inline-flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium text-brand-primary-strong hover:text-brand-primary-pressed disabled:cursor-not-allowed disabled:opacity-50"
 		>
-			<IconPlus class="size-4" />
+			<IconPlus class="size-4.5" />
 			Tambah variabel
 		</button>
 	</div>
 
-	<div class="flex flex-col gap-3 rounded-xl bg-surface-base p-3">
+	<div class="panel flex flex-col gap-3 p-4">
 		<div class="flex flex-wrap items-center justify-between gap-2">
 			<span class="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
 				Uji rumus
@@ -337,7 +337,7 @@
 				disabled={disabled || testMutation.isPending}
 				onclick={() => void runTest()}
 			>
-				{#snippet leftIcon()}<IconFlask class="size-3.5" />{/snippet}
+				{#snippet leftIcon()}<IconFlask class="size-4" />{/snippet}
 				{testMutation.isPending ? 'Menguji…' : 'Uji rumus'}
 			</Button>
 		</div>

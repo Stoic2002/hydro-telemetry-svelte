@@ -1,10 +1,7 @@
 <script lang="ts">
 	import { z } from 'zod';
 	import { goto } from '$app/navigation';
-	import IconKey from '~icons/ph/key';
-	import IconSave from '~icons/ph/floppy-disk';
-	import IconSignOut from '~icons/ph/sign-out';
-	import IconUser from '~icons/ph/user-circle';
+	import IconSignOut from '~icons/ph/sign-out-light';
 
 	import { ApiError } from '$api/http';
 	import Button from '$components/controls/Button.svelte';
@@ -17,7 +14,6 @@
 		createChangeCurrentPasswordMutation,
 		createUpdateCurrentUserMutation
 	} from '$features/users';
-	import RoleBadge from '$features/users/components/RoleBadge.svelte';
 	import { Form } from '$shared/lib/form.svelte';
 	import { authStore } from '$features/auth';
 	import { notificationStore } from '$shared/lib/notification.svelte';
@@ -132,7 +128,7 @@
 	});
 </script>
 
-<div class="flex flex-1 flex-col gap-6">
+<div class="flex flex-1 flex-col gap-8">
 	<PageHeader title="Profil Saya" description="Ubah data diri dan password akun Anda" />
 
 	{#if !user}
@@ -140,7 +136,7 @@
 			Tanpa profil sesi, kedua form hanya akan menampilkan field kosong dan
 			menyimpan data ke akun yang tidak diketahui.
 		-->
-		<div class="rounded-xl border border-border-subtle bg-surface-raised">
+		<div class="panel">
 			<ErrorState
 				title="Data akun belum dapat dimuat"
 				description="Data akun Anda belum tersedia di perangkat ini. Muat ulang data akun, atau masuk kembali bila masalahnya berlanjut."
@@ -150,43 +146,33 @@
 			/>
 		</div>
 	{:else}
-		<div class="grid grid-cols-1 gap-6 xl:grid-cols-2 xl:items-start">
-			<section
-				class="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised"
-			>
-				<div class="flex items-center gap-2.5 border-b border-border-subtle px-[18px] py-3.5">
-					<div
-						class="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-overlay text-text-subtle"
-					>
-						<IconUser class="size-4" />
-					</div>
-					<span class="card-title">Informasi Profil</span>
-				</div>
+		<!-- Tiga panel sejajar jarak 16; tombol tiap form di dasar panelnya. -->
+		<div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+			<section aria-labelledby="profile-title" class="panel flex flex-col gap-5 p-6">
+				<h2 id="profile-title" class="card-title">Informasi Profil</h2>
 
 				<form
 					novalidate
 					onsubmit={(event) => profileForm.submit(event)}
 					class="flex flex-1 flex-col"
 				>
-					<div class="flex flex-col gap-4 p-[18px]">
-						<div class="flex flex-col gap-2.5 rounded-lg bg-surface-overlay p-3.5">
-							<div class="flex items-center justify-between gap-3">
-								<span class="flex items-center gap-1 text-xs text-text-muted">
+					<div class="flex flex-col gap-4">
+						<dl class="divide-y divide-border-subtle border-y border-border-subtle text-compact">
+							<div class="flex items-center justify-between gap-3 py-2.5">
+								<dt class="flex items-center gap-1 text-text-muted">
 									Username
 									<InfoTip
 										label="Keterangan username dan peran"
 										text="Username dan peran dikelola admin dan tidak bisa diubah dari halaman ini."
 									/>
-								</span>
-								<span class="font-mono text-xs font-medium text-text-primary">
-									@{user.username}
-								</span>
+								</dt>
+								<dd class="font-medium text-text-primary">@{user.username}</dd>
 							</div>
-							<div class="flex items-center justify-between gap-3">
-								<span class="text-xs text-text-muted">Peran</span>
-								<RoleBadge role={user.role} />
+							<div class="flex items-center justify-between gap-3 py-2.5">
+								<dt class="text-text-muted">Peran</dt>
+								<dd class="font-medium text-text-primary">{user.role}</dd>
 							</div>
-						</div>
+						</dl>
 
 						<Input
 							label="Nama Lengkap"
@@ -201,32 +187,25 @@
 						/>
 					</div>
 
-					<div
-						class="flex justify-end border-t border-border-subtle bg-surface-base px-[18px] py-3.5"
-					>
+					<div class="mt-auto pt-6">
 						<Button
 							type="submit"
 							variant="primary"
 							size="sm"
 							isLoading={updateProfileMutation.isPending}
 						>
-							{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 							{updateProfileMutation.isPending ? 'Menyimpan…' : 'Simpan Profil'}
 						</Button>
 					</div>
 				</form>
 			</section>
 
-			<section
-				class="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised"
-			>
-				<div class="flex items-center gap-2.5 border-b border-border-subtle px-[18px] py-3.5">
-					<div
-						class="flex size-[30px] shrink-0 items-center justify-center rounded-full border border-border-subtle bg-surface-overlay text-text-subtle"
-					>
-						<IconKey class="size-4" />
-					</div>
-					<span class="card-title">Ganti Password</span>
+			<section aria-labelledby="password-title" class="panel flex flex-col gap-5 p-6">
+				<div>
+					<h2 id="password-title" class="card-title">Ganti Password</h2>
+					<p class="mt-1 text-compact text-text-muted">
+						Setelah password berubah, Anda akan keluar dari aplikasi dan perlu masuk kembali.
+					</p>
 				</div>
 
 				<form
@@ -234,10 +213,7 @@
 					onsubmit={(event) => passwordForm.submit(event)}
 					class="flex flex-1 flex-col"
 				>
-					<div class="flex flex-col gap-4 p-[18px]">
-						<p class="text-xs leading-relaxed text-text-muted">
-							Setelah password berubah, Anda akan keluar dari aplikasi dan perlu masuk kembali.
-						</p>
+					<div class="flex flex-col gap-4">
 						<Input
 							label="Password Saat Ini"
 							type="password"
@@ -261,9 +237,7 @@
 						/>
 					</div>
 
-					<div
-						class="flex justify-end border-t border-border-subtle bg-surface-base px-[18px] py-3.5"
-					>
+					<div class="mt-auto pt-6">
 						<Button
 							type="submit"
 							variant="primary"
@@ -271,7 +245,6 @@
 							isLoading={changePasswordMutation.isPending}
 							disabled={!passwordForm.isValid}
 						>
-							{#snippet leftIcon()}<IconKey class="size-4" />{/snippet}
 							{changePasswordMutation.isPending ? 'Mengubah…' : 'Ubah Password'}
 						</Button>
 					</div>
@@ -281,11 +254,11 @@
 
 		<section
 			aria-labelledby="sessions-title"
-			class="flex flex-col gap-3 rounded-xl border border-border-subtle bg-surface-raised px-[18px] py-4 sm:flex-row sm:items-center sm:justify-between"
+			class="panel -mt-4 flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between sm:gap-8"
 		>
 			<div class="min-w-0">
 				<h2 id="sessions-title" class="card-title">Sesi di perangkat lain</h2>
-				<p class="mt-1 text-xs leading-relaxed text-text-muted">
+				<p class="mt-1 max-w-[70ch] text-compact text-text-muted">
 					Bila Anda curiga akun dipakai di perangkat lain, keluarkan semua sesi sekaligus. Semua
 					perangkat, termasuk yang ini, harus masuk kembali.
 				</p>
@@ -297,7 +270,7 @@
 				onclick={() => (isLogoutAllOpen = true)}
 				class="shrink-0 whitespace-nowrap text-status-danger-strong"
 			>
-				{#snippet leftIcon()}<IconSignOut class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconSignOut class="size-4.5" />{/snippet}
 				Keluar dari semua perangkat
 			</Button>
 		</section>

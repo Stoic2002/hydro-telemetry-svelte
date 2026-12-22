@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { MeasuredRain } from '$features/monitoring';
-import { describeMeasuredRain } from './measured-rain';
+import { describeMeasuredRain, rainLevel } from './measured-rain';
 
 const base: MeasuredRain = {
 	pltaId: 'plta',
@@ -59,5 +59,18 @@ describe('describeMeasuredRain', () => {
 		expect(description.tone).toBe('stale');
 		expect(description.text).toBe('Tidak diperbarui sejak 25 Sep 10:00');
 		expect(description.text).not.toMatch(/tidak hujan/i);
+	});
+});
+
+describe('rainLevel', () => {
+	it.each([
+		[0.2, 'light'],
+		[4.9, 'light'],
+		[5, 'moderate'],
+		[9.9, 'moderate'],
+		[10, 'heavy'],
+		[60.6, 'heavy']
+	])('%s mm/jam = %s', (total, level) => {
+		expect(rainLevel(total)).toBe(level);
 	});
 });

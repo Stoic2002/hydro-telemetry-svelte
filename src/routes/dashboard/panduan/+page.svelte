@@ -1,18 +1,6 @@
 <script lang="ts">
-	import type { Component } from 'svelte';
-	import IconActivity from '~icons/ph/activity';
 	import IconArrowRight from '~icons/ph/arrow-right';
-	import IconChart from '~icons/ph/chart-bar';
-	import IconDatabase from '~icons/ph/database';
-	import IconFileText from '~icons/ph/file-text';
-	import IconLayoutDashboard from '~icons/ph/squares-four';
-	import IconQuestion from '~icons/ph/question';
-	import IconRocket from '~icons/ph/rocket-launch';
-	import IconSearch from '~icons/ph/magnifying-glass';
-	import IconTrendingUp from '~icons/ph/trend-up';
-	import IconUpload from '~icons/ph/cloud-arrow-up';
-	import IconUser from '~icons/ph/user-circle';
-	import IconUsers from '~icons/ph/users';
+	import IconSearch from '~icons/ph/magnifying-glass-light';
 
 	import Input from '$components/controls/Input.svelte';
 	import EmptyState from '$components/ui/EmptyState.svelte';
@@ -22,21 +10,6 @@
 	import GuideExample from './GuideExample.svelte';
 	import GuideText from './GuideText.svelte';
 	import { GUIDE_CHAPTERS, filterGuideByAccess, searchGuide, type GuideChapterId } from './guide';
-
-	/** Ikon mengikuti ikon menu di sidebar, supaya bab mudah dikenali. */
-	const CHAPTER_ICONS: Record<GuideChapterId, Component> = {
-		memulai: IconRocket,
-		overview: IconLayoutDashboard,
-		telemetering: IconActivity,
-		forecasting: IconTrendingUp,
-		tren: IconChart,
-		laporan: IconFileText,
-		upload: IconUpload,
-		katalog: IconDatabase,
-		'user-management': IconUsers,
-		profil: IconUser,
-		faq: IconQuestion
-	};
 
 	/**
 	 * Tautan ke menu yang dibahas. Rute tanpa `pltaId` dialihkan sendiri ke PLTA
@@ -68,13 +41,13 @@
 	}
 </script>
 
-<div class="flex flex-1 flex-col gap-6">
+<div class="flex flex-1 flex-col gap-10">
 	<PageHeader
 		title="Panduan Penggunaan"
 		description="Cara memakai setiap menu, disesuaikan dengan peran akun Anda"
 	/>
 
-	<div class="grid items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)]">
+	<div class="grid items-start gap-8 lg:grid-cols-[200px_minmax(0,1fr)] xl:gap-12">
 		<aside class="flex flex-col gap-4 lg:sticky lg:top-6">
 			<Input
 				type="search"
@@ -84,20 +57,18 @@
 				aria-label="Cari di panduan"
 				maxlength={100}
 			>
-				{#snippet leftIcon()}<IconSearch class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconSearch class="size-4.5" />{/snippet}
 			</Input>
 
 			<nav aria-label="Daftar isi panduan" class="hidden lg:block">
 				<p class="table-head-cell px-3">Daftar isi</p>
 				<ul class="mt-2 flex flex-col gap-0.5">
 					{#each visibleChapters as chapter (chapter.id)}
-						{@const Icon = CHAPTER_ICONS[chapter.id]}
 						<li>
 							<a
 								href={`#${anchorId(chapter.id)}`}
-								class="flex items-center gap-2.5 rounded-lg px-3 py-1.5 text-sm text-text-secondary transition-colors hover:bg-surface-overlay hover:text-text-primary"
+								class="flex h-8 items-center rounded-full px-3 text-compact text-text-secondary transition-colors hover:bg-control hover:text-text-primary"
 							>
-								<Icon class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
 								{chapter.title}
 							</a>
 						</li>
@@ -124,37 +95,28 @@
 					<section
 						id={anchorId(chapter.id)}
 						aria-labelledby={`${anchorId(chapter.id)}-judul`}
-						class={`scroll-mt-6 ${chapterIndex > 0 ? 'mt-8 border-t border-border-subtle pt-8' : ''}`}
+						class={`scroll-mt-6 ${chapterIndex > 0 ? 'mt-10 border-t border-border-subtle pt-10' : ''}`}
 					>
 						<div class="flex flex-wrap items-start justify-between gap-3">
-							<!--
-								Tanpa kotak ikon di judul bab: ikon menu sudah ada di daftar isi,
-								dan mengulangnya di sini hanya hiasan.
-							-->
-							<div class="flex min-w-0 items-start gap-3">
-								<div class="min-w-0">
-									<h2 id={`${anchorId(chapter.id)}-judul`} class="section-title">
-										{chapter.title}
-									</h2>
-									<p class="mt-0.5 text-sm text-text-muted">{chapter.summary}</p>
-								</div>
+							<div class="min-w-0">
+								<h2 id={`${anchorId(chapter.id)}-judul`} class="section-title">
+									{chapter.title}
+								</h2>
+								<p class="mt-0.5 text-sm text-text-muted">{chapter.summary}</p>
 							</div>
 
 							{#if link}
-								<a
-									href={link}
-									class="inline-flex shrink-0 items-center gap-1 text-xs font-medium text-brand-primary-strong hover:text-brand-primary-pressed"
-								>
+								<a href={link} class="btn btn-ghost btn-sm shrink-0">
 									Buka {chapter.title}
-									<IconArrowRight class="size-3" aria-hidden="true" />
+									<IconArrowRight class="size-3.5" aria-hidden="true" />
 								</a>
 							{/if}
 						</div>
 
-						<div class="mt-5 grid gap-x-8 gap-y-6 xl:grid-cols-2">
+						<div class="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-2">
 							{#each chapter.blocks as block (block.title)}
 								<div class="min-w-0">
-									<h3 class="card-title">{block.title}</h3>
+									<h3 class="text-sm font-semibold text-text-primary">{block.title}</h3>
 
 									{#if block.steps}
 										<ol class="mt-2.5 flex flex-col gap-2">
@@ -162,7 +124,7 @@
 												<li class="flex gap-2.5 text-sm leading-relaxed text-text-secondary">
 													<span
 														aria-hidden="true"
-														class="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-surface-overlay font-mono text-2xs font-medium text-text-subtle"
+														class="w-4 shrink-0 font-semibold text-text-primary tabular-nums"
 													>
 														{stepIndex + 1}
 													</span>
@@ -182,7 +144,7 @@
 													-->
 													<span
 														aria-hidden="true"
-														class="mt-[9px] size-1 shrink-0 rounded-full bg-text-muted"
+														class="mx-1.5 mt-[9px] size-1 shrink-0 rounded-full bg-text-muted"
 													></span>
 													<span class="min-w-0"><GuideText text={note} /></span>
 												</li>

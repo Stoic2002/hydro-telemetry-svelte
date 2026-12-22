@@ -1,7 +1,6 @@
 <script lang="ts">
 	import IconRefresh from '~icons/ph/arrow-clockwise';
-	import IconReset from '~icons/ph/arrow-counter-clockwise';
-	import IconSave from '~icons/ph/floppy-disk';
+	import IconReset from '~icons/ph/arrow-counter-clockwise-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import StatusToggle from '$components/controls/StatusToggle.svelte';
@@ -221,7 +220,7 @@
 					onclick={() => void visibilityQuery.refetch()}
 					class="inline-flex cursor-pointer items-center gap-1 font-medium underline underline-offset-2"
 				>
-					<IconRefresh class="size-3" />
+					<IconRefresh class="size-3.5" />
 					Coba lagi
 				</button>
 			</span>
@@ -307,7 +306,7 @@
 									title={`Nama bawaan: ${metric.defaultLabel}`}
 									class="flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed"
 								>
-									<IconReset class="size-3.5" aria-hidden="true" />
+									<IconReset class="size-4" aria-hidden="true" />
 								</button>
 							{/snippet}
 							<div class="flex min-w-0 flex-1 items-center gap-2">
@@ -368,7 +367,6 @@
 				disabled={changeCount === 0 || !visibilityQuery.isSuccess}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : changeCount > 0 ? `Simpan (${changeCount})` : 'Simpan'}
 			</Button>
 		</div>

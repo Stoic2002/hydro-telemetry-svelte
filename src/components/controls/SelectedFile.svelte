@@ -1,7 +1,7 @@
 <script lang="ts">
-	import IconCheck from '~icons/ph/check-circle';
-	import IconTrash from '~icons/ph/trash';
-	import IconWarning from '~icons/ph/warning';
+	import IconCheck from '~icons/ph/check-circle-light';
+	import IconTrash from '~icons/ph/trash-light';
+	import IconWarning from '~icons/ph/warning-light';
 
 	interface Props {
 		file: File;
@@ -22,7 +22,7 @@
 </script>
 
 <div
-	class={`rounded-xl border p-3.5 ${
+	class={`rounded-lg border p-3.5 ${
 		error
 			? 'border-status-danger-strong/30 bg-status-danger-soft'
 			: 'border-status-success-strong/30 bg-status-success-soft'
@@ -48,7 +48,7 @@
 			title="Hapus file"
 			class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted hover:bg-surface-raised hover:text-status-danger-strong disabled:cursor-not-allowed disabled:opacity-50"
 		>
-			<IconTrash class="size-4" aria-hidden="true" />
+			<IconTrash class="size-4.5" aria-hidden="true" />
 		</button>
 	</div>
 </div>

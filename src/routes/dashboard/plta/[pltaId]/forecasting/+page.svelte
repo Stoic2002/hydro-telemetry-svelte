@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { scaleTime } from 'd3-scale';
 	import { Area, Axis, Chart, Highlight, Spline, Svg, Tooltip } from 'layerchart';
-	import IconBuilding from '~icons/ph/buildings';
+	import IconBuilding from '~icons/ph/buildings-light';
 	import IconCaretDown from '~icons/ph/caret-down';
 	import IconCaretUp from '~icons/ph/caret-up';
 
@@ -275,15 +275,13 @@
 				bisa diklik.
 			-->
 			<span class="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-text-secondary">
-				<IconBuilding class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+				<IconBuilding class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
 				{plantName}
 			</span>
 		{/snippet}
 	</PageHeader>
 
-	<section
-		class="flex flex-col gap-3 border-b border-border-subtle pb-4 sm:flex-row sm:items-center sm:gap-6"
-	>
+	<section class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
 		<div class="flex items-center gap-2.5">
 			<span class="field-label">Parameter</span>
 			<SegmentedControl
@@ -293,7 +291,6 @@
 				options={PARAMETER_OPTIONS}
 			/>
 		</div>
-		<span class="hidden h-5 w-px bg-border-subtle sm:block"></span>
 		<div class="flex items-center gap-2.5">
 			<span class="field-label">Horizon</span>
 			<SegmentedControl
@@ -306,14 +303,12 @@
 	</section>
 
 	{#if plantsQuery.isError}
-		<section class="rounded-xl border border-border-subtle bg-surface-raised">
-			<ErrorState
-				title="Daftar PLTA belum bisa dimuat"
-				description={getPLTAErrorMessage(plantsQuery.error)}
-				isRetrying={plantsQuery.isFetching}
-				onRetry={() => void plantsQuery.refetch()}
-			/>
-		</section>
+		<ErrorState
+			title="Daftar PLTA belum bisa dimuat"
+			description={getPLTAErrorMessage(plantsQuery.error)}
+			isRetrying={plantsQuery.isFetching}
+			onRetry={() => void plantsQuery.refetch()}
+		/>
 	{:else if plantsQuery.isSuccess && !forecastingPlant}
 		<EmptyState
 			title="PLTA Soedirman tidak ditemukan"
@@ -325,50 +320,27 @@
 			halaman sejenis — bukan teks "Memuat…". Bentuknya mengikuti isi aslinya
 			supaya tata letak tidak melompat saat data tiba.
 		-->
-		<div role="status" aria-label="Memuat prediksi" class="flex flex-col gap-6">
-			<div
-				class="grid grid-cols-1 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4"
-			>
-				{#each [0, 1, 2, 3] as index (index)}
-					<div class="p-4">
-						<Skeleton class="h-2.5 w-24 rounded" />
-						<Skeleton class="mt-2.5 h-6 w-28 rounded" />
-						<Skeleton class="mt-2 h-2.5 w-32 rounded" />
-					</div>
-				{/each}
+		<div role="status" aria-label="Memuat prediksi" class="flex flex-col gap-10">
+			<div class="flex flex-col gap-4">
+				<Skeleton class="h-6 w-56 rounded" />
+				<Skeleton class="h-[438px] w-full rounded-lg" />
+				<Skeleton class="h-[100px] w-full rounded-xl" />
 			</div>
 
-			<section class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-				<div class="border-b border-surface-overlay px-5 py-4">
-					<Skeleton class="h-4 w-32 rounded" />
-					<Skeleton class="mt-2 h-2.5 w-64 max-w-full rounded" />
-				</div>
-				<div class="px-2 pt-5 pb-3 sm:px-5">
-					<Skeleton class="h-[360px] w-full rounded-lg" />
-				</div>
-			</section>
-
-			<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-				<div class="flex flex-col gap-3">
-					<Skeleton class="h-4 w-36 rounded" />
-					{#each [0, 1, 2, 3] as index (index)}
-						<Skeleton class="h-5 w-full rounded" />
-					{/each}
-				</div>
-				<Skeleton class="h-[222px] rounded-xl" />
+			<div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+				<Skeleton class="h-[240px] rounded-xl" />
+				<Skeleton class="h-[240px] rounded-lg" />
 			</div>
 
 			<span class="sr-only">Memuat prediksi...</span>
 		</div>
 	{:else if forecastQuery.isError}
-		<section class="rounded-xl border border-border-subtle bg-surface-raised">
-			<ErrorState
-				title="Prediksi belum bisa dimuat"
-				description={errorMessage(forecastQuery.error)}
-				isRetrying={forecastQuery.isFetching}
-				onRetry={() => void forecastQuery.refetch()}
-			/>
-		</section>
+		<ErrorState
+			title="Prediksi belum bisa dimuat"
+			description={errorMessage(forecastQuery.error)}
+			isRetrying={forecastQuery.isFetching}
+			onRetry={() => void forecastQuery.refetch()}
+		/>
 	{:else}
 		{#if dataNotes.length === 1}
 			<Banner tone="warning" title={dataNotes[0].title}>{dataNotes[0].detail}</Banner>
@@ -382,250 +354,246 @@
 			</Banner>
 		{/if}
 
-		<div
-			class="grid grid-cols-1 divide-y divide-border-subtle overflow-hidden rounded-xl border border-border-subtle bg-surface-raised sm:grid-cols-2 sm:divide-x sm:divide-y-0 xl:grid-cols-4"
-		>
-			{#each [{ label: 'Prediksi awal', value: firstPoint ? formatNumber(firstPoint.value, 2) : 'N/A', detail: firstPoint ? formatDateTime(firstPoint.time) : 'Belum ada data' }, { label: 'Prediksi maksimum', value: peakPoint ? formatNumber(peakPoint.value, 2) : 'N/A', detail: peakPoint ? formatDateTime(peakPoint.time) : 'Belum ada data' }, { label: 'Prediksi minimum', value: minimumPoint ? formatNumber(minimumPoint.value, 2) : 'N/A', detail: minimumPoint ? formatDateTime(minimumPoint.time) : 'Belum ada data' }, { label: 'Rata-rata', value: average === null ? 'N/A' : formatNumber(average, 2), detail: `${valuedPoints.length} titik · horizon ${horizon} jam` }] as item (item.label)}
-				<div class="p-4">
-					<p class="stat-label">{item.label}</p>
-					<p class="metric-value mt-1.5 text-xl font-semibold">
-						{item.value}{#if item.value !== 'N/A'}<span class="metric-unit ml-1">{unit}</span>{/if}
-					</p>
-					<p class="mt-1 text-xs text-text-muted">{item.detail}</p>
-				</div>
-			{/each}
-		</div>
-
-		<section class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-			<div
-				class="flex flex-col justify-between gap-3 border-b border-surface-overlay px-5 py-4 sm:flex-row sm:items-start"
-			>
-				<div>
-					<h2 class="section-title flex items-center gap-1.5">
+		<div class="flex flex-col gap-10">
+			<section aria-labelledby="forecast-chart-title">
+				<div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+					<h2 id="forecast-chart-title" class="section-title flex items-center gap-1.5">
 						{series?.label ?? parameterLabel}
 						<InfoTip
 							label="Keterangan grafik prediksi"
 							text="Aktual historis dan prediksi P50 dari model terbaru."
 						/>
 					</h2>
-				</div>
-				<div class="text-left text-xs text-text-muted sm:text-right">
-					<p class="flex items-center gap-1.5 font-medium sm:justify-end">
-						{formatForecastModelName(series?.modelName)}
-						{#if series?.modelName && formatForecastModelName(series.modelName) !== series.modelName}
-							<InfoTip label="Nama teknis model" text={series.modelName} />
-						{/if}
-					</p>
-					<p class="mt-1 flex items-center gap-1.5 sm:justify-end">
-						Dibuat {formatDateTime(series?.generatedAt)}
-						{#if isStale}<Badge tone="amber">Usang</Badge>{/if}
-					</p>
-				</div>
-			</div>
-
-			<div class="px-2 pt-5 pb-3 sm:px-5">
-				<div class="h-[360px] w-full">
-					<Chart
-						data={chartData}
-						x="time"
-						y="forecast"
-						xScale={scaleTime()}
-						{yDomain}
-						padding={{ top: 12, right: 18, bottom: 28, left: 58 }}
-						tooltipContext={{ mode: 'bisect-x' }}
-					>
-						<Svg>
-							<Axis
-								placement="left"
-								rule={false}
-								tickMarks={false}
-								grid={{ class: 'stroke-chart-grid' }}
-								ticks={yAxis.ticks}
-								format={(value: number) => formatNumber(value, yAxis.fractionDigits)}
-								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
-							/>
-							<Axis
-								placement="bottom"
-								rule={false}
-								tickMarks={false}
-								format={(value: Date) =>
-									horizon === 24
-										? formatTimeWIB(value.toISOString())
-										: formatDayMonthWIB(value.toISOString())}
-								classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
-							/>
-
-							{#if hasBand}
-								<Area
-									data={bandData}
-									y0={(datum: ForecastChartDatum) => datum.p10}
-									y1={(datum: ForecastChartDatum) => datum.p90}
-									fill="var(--color-brand-primary)"
-									fillOpacity={0.22}
-								/>
+					<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-compact text-text-muted">
+						<span class="flex items-center gap-1.5">
+							{formatForecastModelName(series?.modelName)}
+							{#if series?.modelName && formatForecastModelName(series.modelName) !== series.modelName}
+								<InfoTip label="Nama teknis model" text={series.modelName} />
 							{/if}
+						</span>
+						<span>· Dibuat {formatDateTime(series?.generatedAt)}</span>
+						{#if isStale}<Badge tone="amber">Usang</Badge>{/if}
+					</div>
+				</div>
 
-							<Spline
-								data={chart.actual}
-								y={(datum: ForecastChartDatum) => datum.actual}
-								class="stroke-chart-axis stroke-[2.25]"
-							/>
-							<Spline
-								data={chart.forecast}
-								y={(datum: ForecastChartDatum) => datum.forecast}
-								defined={(datum: ForecastChartDatum) => datum.forecast !== undefined}
-								class="stroke-chart-series-1 stroke-[2.75]"
-							/>
+				<div class="frame mt-3 p-5">
+					<!-- Keterangan di atas grafik: dibaca sebelum garisnya, bukan sesudah. -->
+					<div
+						class="mb-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-compact text-text-secondary"
+					>
+						<span class="inline-flex items-center gap-1.5">
+							<span class="h-0.5 w-4 rounded-full bg-chart-axis"></span>Aktual
+						</span>
+						<span class="inline-flex items-center gap-1.5">
+							<span class="h-0.5 w-4 rounded-full bg-chart-series-1"></span>Prediksi P50
+						</span>
+						{#if hasBand}
+							<span class="inline-flex items-center gap-1.5">
+								<span class="size-3 rounded-sm bg-brand-primary/25"></span>Rentang P10–P90
+							</span>
+						{/if}
+						<span class="ml-auto text-text-muted">Satuan {unit}</span>
+					</div>
+					<div class="h-[360px] w-full">
+						<Chart
+							data={chartData}
+							x="time"
+							y="forecast"
+							xScale={scaleTime()}
+							{yDomain}
+							padding={{ top: 12, right: 18, bottom: 28, left: 58 }}
+							tooltipContext={{ mode: 'bisect-x' }}
+						>
+							<Svg>
+								<Axis
+									placement="left"
+									rule={false}
+									tickMarks={false}
+									grid={{ class: 'stroke-chart-grid' }}
+									ticks={yAxis.ticks}
+									format={(value: number) => formatNumber(value, yAxis.fractionDigits)}
+									classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
+								/>
+								<Axis
+									placement="bottom"
+									rule={false}
+									tickMarks={false}
+									format={(value: Date) =>
+										horizon === 24
+											? formatTimeWIB(value.toISOString())
+											: formatDayMonthWIB(value.toISOString())}
+									classes={{ tickLabel: 'fill-chart-axis text-2xs' }}
+								/>
 
-							<Highlight points lines />
-						</Svg>
+								{#if hasBand}
+									<Area
+										data={bandData}
+										y0={(datum: ForecastChartDatum) => datum.p10}
+										y1={(datum: ForecastChartDatum) => datum.p90}
+										fill="var(--color-brand-primary)"
+										fillOpacity={0.22}
+									/>
+								{/if}
 
-						<!--
+								<Spline
+									data={chart.actual}
+									y={(datum: ForecastChartDatum) => datum.actual}
+									class="stroke-chart-axis stroke-[2.25]"
+								/>
+								<Spline
+									data={chart.forecast}
+									y={(datum: ForecastChartDatum) => datum.forecast}
+									defined={(datum: ForecastChartDatum) => datum.forecast !== undefined}
+									class="stroke-chart-series-1 stroke-[2.75]"
+								/>
+
+								<Highlight points lines />
+							</Svg>
+
+							<!--
 							Varian bawaan layerchart berlatar putih 90% + blur dan mengandalkan token
 							`--color-surface-*` miliknya sendiri yang tidak ada di project ini, jadi
 							tooltip tampak tembus pandang dan teks terangnya tidak terbaca. Latar
 							disetel sendiri dengan token permukaan gelap yang tidak tembus.
 						-->
-						<Tooltip.Root variant="none" classes={{ container: 'chart-tooltip' }}>
-							{#snippet children({ data })}
-								{@const datum = data as ForecastChartDatum}
-								<div class="min-w-48">
-									<p class="text-xs font-medium text-text-on-inverse">
-										{formatDateTime(datum.iso)}
-									</p>
-									<div class="mt-2 space-y-1.5">
-										{#each [{ label: 'Aktual', value: datum.actual }, { label: 'Prediksi P50', value: datum.forecast }, { label: 'P10', value: datum.p10 }, { label: 'P90', value: datum.p90 }].filter((item) => item.value !== undefined) as item (item.label)}
-											<div class="flex items-center justify-between gap-5 text-xs">
-												<span class="text-text-on-inverse-muted">{item.label}</span>
-												<span class="font-mono font-medium text-text-on-inverse tabular-nums">
-													{formatNumber(item.value ?? 0, 2)}
-													{unit}
-												</span>
-											</div>
-										{/each}
+							<Tooltip.Root variant="none" classes={{ container: 'chart-tooltip' }}>
+								{#snippet children({ data })}
+									{@const datum = data as ForecastChartDatum}
+									<div class="min-w-48">
+										<p class="text-xs font-medium text-text-on-inverse">
+											{formatDateTime(datum.iso)}
+										</p>
+										<div class="mt-2 space-y-1.5">
+											{#each [{ label: 'Aktual', value: datum.actual }, { label: 'Prediksi P50', value: datum.forecast }, { label: 'P10', value: datum.p10 }, { label: 'P90', value: datum.p90 }].filter((item) => item.value !== undefined) as item (item.label)}
+												<div class="flex items-center justify-between gap-5 text-xs">
+													<span class="text-text-on-inverse-muted">{item.label}</span>
+													<span class="font-mono font-medium text-text-on-inverse tabular-nums">
+														{formatNumber(item.value ?? 0, 2)}
+														{unit}
+													</span>
+												</div>
+											{/each}
+										</div>
 									</div>
-								</div>
-							{/snippet}
-						</Tooltip.Root>
-					</Chart>
+								{/snippet}
+							</Tooltip.Root>
+						</Chart>
+					</div>
 				</div>
 
-				<div
-					class="flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-surface-overlay px-2 pt-3 text-xs text-text-muted"
-				>
-					<span class="inline-flex items-center gap-1.5">
-						<span class="h-0.5 w-4 bg-chart-axis"></span>Aktual
-					</span>
-					<span class="inline-flex items-center gap-1.5">
-						<span class="h-0.5 w-4 bg-chart-series-1"></span>Prediksi P50
-					</span>
-					{#if hasBand}
-						<span class="inline-flex items-center gap-1.5">
-							<span class="size-3 bg-brand-primary/25"></span>Rentang P10–P90
-						</span>
-					{/if}
-				</div>
-			</div>
-		</section>
-
-		<div class="grid gap-5 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
-			<section>
-				<h2 class="card-title">Kelayakan Prediksi</h2>
-				<div class="mt-2.5 divide-y divide-surface-overlay border-t border-border-subtle text-sm">
-					<div class="flex items-center justify-between gap-4 py-2.5">
-						<span class="text-sm text-text-secondary">Status</span>
-						<span class="flex items-center gap-2">
-							{#if series?.accuracy}
-								<span class="text-xs text-text-muted">
-									{series.accuracy.windowDays} hari terakhir
-								</span>
-							{/if}
-							<Badge tone={feasibility.tone}>{feasibility.label}</Badge>
-						</span>
-					</div>
-					{#if isBaselineSeries}
-						<p class="py-2.5 text-xs text-status-warning-strong">
-							Prediksi yang tampil memakai cadangan tanpa model (pola musiman), bukan model
-							terlatih.
-						</p>
-					{/if}
-					<div class="flex items-center justify-between gap-4 py-2.5">
-						<span class="flex items-center gap-1.5 text-sm text-text-secondary">
-							Skill score
-							<InfoTip
-								label="Keterangan skill score"
-								text="Seberapa jauh model lebih baik dari tebakan “sama dengan kemarin”. Positif = lebih baik, 0 = sama saja, negatif = lebih buruk. Status Layak/Belum layak dinilai server."
-							/>
-						</span>
-						<span class="metric-value text-sm">
-							{series?.accuracy?.skill === null || series?.accuracy?.skill === undefined
-								? 'N/A'
-								: formatNumber(series.accuracy.skill, 2)}
-						</span>
-					</div>
-					<div class="flex items-center justify-between gap-4 py-2.5">
-						<span class="text-sm text-text-secondary">Sampel</span>
-						<span class="metric-value text-sm">{series?.accuracy?.sampleCount ?? 0} titik</span>
-					</div>
-					<div class="flex items-center justify-between gap-4 py-2.5">
-						<span class="text-sm text-text-secondary">Jendela data</span>
-						<span class="metric-value text-sm">{series?.accuracy?.windowDays ?? 0} hari</span>
-					</div>
-				</div>
+				<dl class="panel mt-4 grid grid-cols-2 gap-x-4 gap-y-5 px-6 py-5 xl:grid-cols-4">
+					{#each [{ label: 'Prediksi awal', value: firstPoint ? formatNumber(firstPoint.value, 2) : 'N/A', detail: firstPoint ? formatDateTime(firstPoint.time) : 'Belum ada data' }, { label: 'Prediksi maksimum', value: peakPoint ? formatNumber(peakPoint.value, 2) : 'N/A', detail: peakPoint ? formatDateTime(peakPoint.time) : 'Belum ada data' }, { label: 'Prediksi minimum', value: minimumPoint ? formatNumber(minimumPoint.value, 2) : 'N/A', detail: minimumPoint ? formatDateTime(minimumPoint.time) : 'Belum ada data' }, { label: 'Rata-rata', value: average === null ? 'N/A' : formatNumber(average, 2), detail: `${valuedPoints.length} titik · horizon ${horizon} jam` }] as item (item.label)}
+						<div>
+							<dt class="stat-label">{item.label}</dt>
+							<dd class="metric-value mt-1 text-xl font-semibold">
+								{item.value}{#if item.value !== 'N/A'}<span class="metric-unit ml-1">{unit}</span
+									>{/if}
+							</dd>
+							<dd class="mt-1 text-xs text-text-muted">{item.detail}</dd>
+						</div>
+					{/each}
+				</dl>
 			</section>
 
-			<section class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-				<div class="overflow-x-auto">
-					<table class="w-full min-w-[360px] border-collapse text-left">
-						<thead class="bg-surface-overlay">
-							<tr>
-								<th class="table-head-cell px-3.5 py-2">Waktu</th>
-								<th class="table-head-cell px-3.5 py-2">P50</th>
-								{#if hasQuantiles}
-									<th class="table-head-cell px-3.5 py-2">P10</th>
-									<th class="table-head-cell px-3.5 py-2">P90</th>
+			<div class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+				<section class="panel px-6 py-5">
+					<h2 class="card-title">Kelayakan Prediksi</h2>
+					<div class="mt-2 divide-y divide-border-subtle text-sm">
+						<div class="flex items-center justify-between gap-4 py-2.5">
+							<span class="text-sm text-text-secondary">Status</span>
+							<span class="flex items-center gap-2">
+								{#if series?.accuracy}
+									<span class="text-xs text-text-muted">
+										{series.accuracy.windowDays} hari terakhir
+									</span>
 								{/if}
-							</tr>
-						</thead>
-						<tbody class="divide-y divide-surface-overlay">
-							{#each visiblePoints as point (point.time)}
-								<tr class="font-mono text-xs text-text-secondary hover:bg-surface-base/70">
-									<td class="px-3.5 py-2">{formatDateTime(point.time)}</td>
-									<td class="px-3.5 py-2 font-medium text-text-primary">
-										{point.value === null ? '—' : formatNumber(point.value, 2)}
-									</td>
+								<Badge tone={feasibility.tone}>{feasibility.label}</Badge>
+							</span>
+						</div>
+						{#if isBaselineSeries}
+							<p class="py-2.5 text-xs text-status-warning-strong">
+								Prediksi yang tampil memakai cadangan tanpa model (pola musiman), bukan model
+								terlatih.
+							</p>
+						{/if}
+						<div class="flex items-center justify-between gap-4 py-2.5">
+							<span class="flex items-center gap-1.5 text-sm text-text-secondary">
+								Skill score
+								<InfoTip
+									label="Keterangan skill score"
+									text="Seberapa jauh model lebih baik dari tebakan “sama dengan kemarin”. Positif = lebih baik, 0 = sama saja, negatif = lebih buruk. Status Layak/Belum layak dinilai server."
+								/>
+							</span>
+							<span class="metric-value text-sm">
+								{series?.accuracy?.skill === null || series?.accuracy?.skill === undefined
+									? 'N/A'
+									: formatNumber(series.accuracy.skill, 2)}
+							</span>
+						</div>
+						<div class="flex items-center justify-between gap-4 py-2.5">
+							<span class="text-sm text-text-secondary">Sampel</span>
+							<span class="metric-value text-sm">{series?.accuracy?.sampleCount ?? 0} titik</span>
+						</div>
+						<div class="flex items-center justify-between gap-4 py-2.5">
+							<span class="text-sm text-text-secondary">Jendela data</span>
+							<span class="metric-value text-sm">{series?.accuracy?.windowDays ?? 0} hari</span>
+						</div>
+					</div>
+				</section>
+
+				<section class="frame" aria-label="Nilai prediksi per waktu">
+					<div class="overflow-x-auto">
+						<table class="list-table min-w-[360px]">
+							<thead>
+								<tr>
+									<th>Waktu</th>
+									<th class="text-right">P50</th>
 									{#if hasQuantiles}
-										<td class="px-3.5 py-2 text-text-muted">
-											{point.valueP10 === null ? '—' : formatNumber(point.valueP10, 2)}
-										</td>
-										<td class="px-3.5 py-2 text-text-muted">
-											{point.valueP90 === null ? '—' : formatNumber(point.valueP90, 2)}
-										</td>
+										<th class="text-right">P10</th>
+										<th class="text-right">P90</th>
 									{/if}
 								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-				{#if points.length > POINT_PREVIEW_COUNT}
-					<button
-						type="button"
-						onclick={() => (isPointTableExpanded = !isPointTableExpanded)}
-						aria-expanded={isPointTableExpanded}
-						class="flex w-full cursor-pointer items-center gap-1 border-t border-surface-overlay px-3.5 py-2.5 text-left text-xs font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed"
-					>
-						{#if isPointTableExpanded}
-							<IconCaretUp class="size-3.5" aria-hidden="true" />
-							Ringkas
-						{:else}
-							<IconCaretDown class="size-3.5" aria-hidden="true" />
-							Lihat semua ({points.length})
-						{/if}
-					</button>
-				{/if}
-			</section>
-		</div>
+							</thead>
+							<tbody>
+								{#each visiblePoints as point (point.time)}
+									<tr class="font-mono tabular-nums">
+										<td>{formatDateTime(point.time)}</td>
+										<td class="metric-value text-right">
+											{point.value === null ? '—' : formatNumber(point.value, 2)}
+										</td>
+										{#if hasQuantiles}
+											<td class="text-right">
+												{point.valueP10 === null ? '—' : formatNumber(point.valueP10, 2)}
+											</td>
+											<td class="text-right">
+												{point.valueP90 === null ? '—' : formatNumber(point.valueP90, 2)}
+											</td>
+										{/if}
+									</tr>
+								{/each}
+							</tbody>
+						</table>
+					</div>
+					{#if points.length > POINT_PREVIEW_COUNT}
+						<button
+							type="button"
+							onclick={() => (isPointTableExpanded = !isPointTableExpanded)}
+							aria-expanded={isPointTableExpanded}
+							class="flex w-full cursor-pointer items-center gap-1 border-t border-border-subtle px-4 py-2.5 text-left text-compact font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed"
+						>
+							{#if isPointTableExpanded}
+								<IconCaretUp class="size-3.5" aria-hidden="true" />
+								Ringkas
+							{:else}
+								<IconCaretDown class="size-3.5" aria-hidden="true" />
+								Lihat semua ({points.length})
+							{/if}
+						</button>
+					{/if}
+				</section>
+			</div>
 
-		<ForecastAccuracyPanel {pltaId} {parameter} {horizon} {unit} />
+			<ForecastAccuracyPanel {pltaId} {parameter} {horizon} {unit} />
+		</div>
 	{/if}
 </div>

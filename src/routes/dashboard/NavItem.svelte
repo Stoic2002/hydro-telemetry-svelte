@@ -20,16 +20,19 @@
 	{href}
 	aria-current={isActive ? 'page' : undefined}
 	title={collapsed ? label : undefined}
-	class={`flex items-center gap-2.5 overflow-hidden rounded-lg px-3 py-1.5 text-sm whitespace-nowrap transition-colors duration-[0.12s] ${
-		isActive ? 'bg-surface-overlay' : 'hover:bg-surface-overlay'
-	} ${collapsed ? 'justify-center px-0 py-2' : ''}`}
+	class={`flex h-8 items-center gap-2.5 overflow-hidden rounded-full whitespace-nowrap transition-colors duration-150 ${
+		isActive ? 'bg-control-active' : 'hover:bg-control'
+	} ${collapsed ? 'mx-auto w-9 justify-center' : 'px-3'}`}
 >
-	<span aria-hidden="true" class={`shrink-0 ${isActive ? 'text-text-primary' : 'text-text-muted'}`}>
+	<span
+		aria-hidden="true"
+		class={`shrink-0 ${isActive ? 'text-text-primary' : 'text-text-subtle'}`}
+	>
 		{@render icon()}
 	</span>
 	{#if !collapsed}
 		<span
-			class={`font-sans text-sm ${
+			class={`font-sans text-compact ${
 				isActive ? 'font-medium text-text-primary' : 'text-text-secondary'
 			}`}
 		>

@@ -121,8 +121,8 @@
 	);
 </script>
 
-<div class="flex flex-col gap-4">
-	<div class="flex flex-wrap items-center gap-2 border-b border-border-subtle pb-4">
+<div class="flex flex-col gap-6">
+	<div class="flex flex-wrap items-center gap-2">
 		<div class="w-full sm:w-60">
 			<Select
 				ariaLabel="Parameter grafik"

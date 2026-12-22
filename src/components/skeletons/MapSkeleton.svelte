@@ -10,7 +10,7 @@
 <div
 	role="status"
 	aria-label="Memuat peta"
-	class="skeleton-shimmer h-[clamp(280px,55vw,560px)] w-full rounded-xl"
+	class="skeleton-shimmer h-[clamp(280px,55vw,560px)] w-full rounded-lg"
 >
 	<span class="sr-only">Memuat peta...</span>
 </div>

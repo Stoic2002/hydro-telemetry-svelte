@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconArrowRight from '~icons/ph/arrow-right';
+	import IconArrowRight from '~icons/ph/arrow-right-light';
 	import InfoTip from '$components/ui/InfoTip.svelte';
 
 	interface Tip {
@@ -42,6 +42,6 @@
 		class="inline-flex items-center gap-1 text-xs font-medium text-brand-primary-strong hover:text-brand-primary-pressed"
 	>
 		Panduan lengkap
-		<IconArrowRight class="size-3.5" aria-hidden="true" />
+		<IconArrowRight class="size-4" aria-hidden="true" />
 	</a>
 </div>

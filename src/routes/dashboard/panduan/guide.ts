@@ -154,7 +154,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Hujan terukur',
 				notes: [
 					'Berbeda dari citra awan yang hanya perkiraan, **Hujan terukur** berasal dari penakar hujan milik PLTA sendiri.',
-					'PLTA yang penakarnya mencatat hujan pada jam ini atau jam sebelumnya diberi cincin biru dan tanda tetes pada penandanya. Arahkan kursor ke penanda untuk melihat nilainya.',
+					'PLTA yang penakarnya mencatat hujan pada jam ini atau jam sebelumnya diberi cincin biru dan tanda tetes pada penandanya. Makin lebat hujannya, makin besar dan pekat cincinnya: di bawah 5, 5–10, dan 10 mm/jam ke atas. Arahkan kursor ke penanda untuk melihat nilainya.',
 					'Daftar **Hujan terukur** di kolom kanan peta memuat setiap PLTA yang punya penakar hujan, termasuk yang belum tampil di peta karena koordinatnya belum diisi.',
 					'Bila tertulis **Tidak diperbarui sejak …**, penakarnya tidak mengirim data lebih dari 3 jam. Itu **bukan** berarti tidak hujan.',
 					'Nilai yang ditampilkan adalah total hujan satu jam (mm/jam) beserta kategori intensitas BMKG: **Sangat ringan** (< 1), **Ringan** (1–5), **Sedang** (5–10), **Lebat** (10–20), dan **Sangat lebat** (> 20 mm/jam). Dari jam ini dan jam sebelumnya, yang ditampilkan adalah yang lebih besar.',
@@ -165,7 +165,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				title: 'Ringkasan hidrologi seluruh PLTA',
 				steps: [
 					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya Januari sampai bulan berjalan.',
-					'Pilih periode di baris tepat di atas kartu: **Dari** (bulan — atau **Sepanjang tahun** — dan tahun) dan **Sampai**. Kosongkan **Sampai** (—) untuk satu bulan saja; tekan tanda silang di sebelahnya untuk menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
+					'Pilih periode di baris tepat di bawah judulnya: **Dari** (bulan — atau **Sepanjang tahun** — dan tahun) dan **Sampai**. Kosongkan **Sampai** (—) untuk satu bulan saja; tekan tanda silang di sebelahnya untuk menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
 					'Kartu berisi tabel seperti Hidrologi Bulanan: kolom **Target**, **Prediksi**, dan **Realisasi** (GWh). Baris **Energi** adalah total seluruh bulan dalam periode; baris **Energi akumulasi** adalah posisi Januari s.d. bulan terakhir yang berdata. Di bawah masing-masing ada **Prosentase agregat terhadap target** dan **Prosentase rata-rata PLTA terhadap target**, dan di bawah akumulasi ada **Status per PLTA**.',
 					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di ujung kanan baris periode.',
 					'Grafik **Energi seluruh PLTA** memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu, untuk target, prediksi, dan realisasi.'
@@ -369,7 +369,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: [
 					'Buka menu **Tren & Grafik** dan pilih PLTA di kanan atas.',
 					'Pilih periode di baris kontrol di atas grafik: **24 jam**, **7 hari**, atau **30 hari** terakhir. Untuk 30 hari, pilih juga **Per hari** atau **Per jam**; 24 jam dan 7 hari selalu per jam.',
-					'Bila daftar tren PLTA ini sudah diatur admin, pilih grafiknya dari kotak pilihan paling kiri di baris kontrol. Tanpa pilihan, yang terbuka adalah grafik pertama yang berisi data sensor. Pilihannya mengikuti urutan dan grup daftar tren: metrik yang satu grup digambar dalam satu grafik, dan satuan kedua memakai sumbu kanan.',
+					'Bila daftar tren PLTA ini sudah diatur admin, pilih grafiknya dari kotak pilihan paling kiri di baris kontrol. Ketik nama grafik atau metriknya di **Cari grafik atau metrik** untuk menemukannya lebih cepat. Tanpa pilihan, yang terbuka adalah grafik pertama yang berisi data sensor. Pilihannya mengikuti urutan dan grup daftar tren: metrik yang satu grup digambar dalam satu grafik dan namanya tertulis di bawah nama grupnya, sedangkan satuan kedua memakai sumbu kanan.',
 					'Bila belum diatur, halaman menampilkan satu grafik — pilih parameternya dari kotak pilihan di atas grafik.',
 					'Arahkan kursor ke grafik untuk melihat nilai seluruh garisnya pada waktu tertentu.'
 				],

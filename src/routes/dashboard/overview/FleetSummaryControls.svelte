@@ -1,6 +1,6 @@
 <script lang="ts">
-	import IconArrowRight from '~icons/ph/arrow-right';
-	import IconX from '~icons/ph/x';
+	import IconArrowRight from '~icons/ph/arrow-right-light';
+	import IconX from '~icons/ph/x-light';
 
 	import Select from '$components/controls/Select.svelte';
 	import {
@@ -49,7 +49,7 @@
 <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
 	<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
 		<div class="flex flex-nowrap items-center gap-2">
-			<span class="text-xs font-medium text-text-muted">Dari</span>
+			<span class="text-compact text-text-muted">Dari</span>
 			<div class="w-[160px] shrink-0">
 				<Select
 					ariaLabel="Bulan ringkasan"
@@ -71,7 +71,7 @@
 		</div>
 
 		<div class="flex flex-nowrap items-center gap-2">
-			<span class="text-xs font-medium text-text-muted">Sampai</span>
+			<span class="text-compact text-text-muted">Sampai</span>
 			<div class="w-[116px] shrink-0">
 				<Select
 					ariaLabel="Bulan akhir ringkasan"
@@ -96,9 +96,9 @@
 					onclick={() => summary.setPeriods({ tahun_akhir: NO_RANGE, bulan_akhir: NO_RANGE })}
 					aria-label="Hapus rentang"
 					title="Hapus rentang"
-					class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
+					class="icon-btn"
 				>
-					<IconX class="size-3.5" aria-hidden="true" />
+					<IconX class="size-4" aria-hidden="true" />
 				</button>
 			{/if}
 		</div>
@@ -106,9 +106,9 @@
 
 	<a
 		href={summary.reportHref}
-		class="inline-flex items-center gap-1 text-xs font-medium text-brand-primary-strong hover:text-brand-primary-pressed hover:underline"
+		class="inline-flex items-center gap-1 text-compact font-medium text-brand-primary-strong hover:text-brand-primary-pressed hover:underline"
 	>
 		Unduh laporan Excel
-		<IconArrowRight class="size-3.5 shrink-0" aria-hidden="true" />
+		<IconArrowRight class="size-4 shrink-0" aria-hidden="true" />
 	</a>
 </div>

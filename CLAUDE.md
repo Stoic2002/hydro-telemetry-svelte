@@ -13,13 +13,16 @@ Dokumen yang sudah ada — baca dulu sebelum mengubah apa pun:
 - `README.md` — tech stack, env var, cara jalan, deployment
 - `docs/architecture.md` — layer, dependency direction, struktur feature
   (WAJIB dibaca sebelum menambah folder/file baru)
-- `docs/design-system.md` — bahasa visual rujukan (dari `app.uniswap.org`),
-  WAJIB dibaca sebelum menyentuh UI. Token warna, tipografi, dan penyimpangan
+- `docs/redesign.md` — bahasa visual yang berlaku sejak 22 Des 2026 (susunan
+  dan ukuran, rujukan `anthropic.com`; warna dan font tetap), beserta daftar
+  phase-nya. WAJIB dibaca sebelum menyentuh UI.
+- `docs/design-system.md` — rujukan lama (dari `app.uniswap.org`); masih berlaku
+  untuk warna dan tipografi, kalah oleh `redesign.md` bila berbeda. Token warna, tipografi, dan penyimpangan
   yang disengaja dari dokumen itu ada di `src/routes/layout.css` (blok
   `@theme` dan komentarnya). `system-style-design-guide.md` dihapus 17 Des
   2026 atas keputusan user; jangan dibuat ulang.
 
-File ini hanya berisi hal yang tidak tertulis di ketiga dokumen itu.
+File ini hanya berisi hal yang tidak tertulis di dokumen-dokumen itu.
 
 ## Cara kerja & komunikasi
 
@@ -66,6 +69,9 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   membaca status mutation, jadi effect-nya ikut bergantung pada status itu dan
   berjalan lagi setiap kali status berubah. `TagTestSheet` (15 Des 2026) menguji
   ulang tanpa henti dan tertahan di "Menguji sumber…".
+- **Fokus awal `Sheet` jatuh ke panelnya, bukan ke elemen pertama**
+  (`onOpenAutoFocus`, 22 Des 2026). Elemen pertama sering ikon (i) di
+  keterangan, dan fokus membuka tooltip-nya sampai menutupi isian.
 - **`jsdom` di-pin ke `26.1.0`.** Versi 30 mensyaratkan Node ≥ 22; mesin dev
   memakai Node 20 dan seluruh test DOM gagal dengan
   `webidl.util.markAsUncloneable is not a function`.
@@ -201,8 +207,12 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   pantai waduk. **Seluruh 18 PLTA prod sudah punya citra dan `outline`.** Lima yang menyusul 13 Des 2026 (Tapen, Siteki, Plumbungan, Gunung Wugul, Lambur) belum dikonfirmasi tim — saluran dan sungainya digambar manual dari garis tengah yang dilebarkan, hanya waduk dan teluk Tapen yang hasil flood fill; bingkainya ±1,2 km di sekitar koordinat PLTA dari backend, arah aliran dari ketinggian SRTM, dan gedung PLTM-nya belum ditemukan. Siteki dan Plumbungan berada pada satu saluran irigasi (±670 m terpisah); Tapen di teluk barat Waduk Mrica, dan hubungannya dengan saluran itu belum terlihat jelas. Air yang
   jelas ditelusuri otomatis (flood fill warna dari titik benih); tanggul,
   gedung PLTA, dan perairan yang berkabut, berbuih, atau tertutup hutan
-  digambar manual di atas grid persen. Penanda hilir Soedirman berada sedikit
-  di luar batasnya sendiri — sudah begitu sejak awal. Sidorejo, Klambu, dan Pejengkolan bendung, bukan bendungan waduk.
+  digambar manual di atas grid persen. **Lima batas ditelusuri
+  ulang 22 Des 2026** (Soedirman, Wonogiri, Kedungombo, Gunung Wugul, Lambur;
+  seluruh penanda kini di dalam zonanya, dijaga uji `dam-imagery.test.ts`).
+  Zona digambar warna tipis + garis tepi utuh; garis arsiran hanya di zona yang
+  disorot. Belum terjawab tim: zona Bendungan Tapen berada di atas kolam air,
+  dan apakah genangan barat tanggul Wonogiri termasuk Hulu. Sidorejo, Klambu, dan Pejengkolan bendung, bukan bendungan waduk.
   Garung, Jelok, Timo, Ketenger, dan Tulis memakai saluran/terowongan panjang,
   jadi bingkainya 2,4–6,6 km dan "hilir" = gedung PLTA (kecuali Tulis, yang
   gedungnya belum ditemukan). Rantai Timo: Rawa Pening → Bendung Tuntang →
@@ -217,6 +227,8 @@ Hal-hal yang sudah pernah menggigit dan tidak akan terlihat dari membaca kode:
   AVIF butuh Chrome 85+, Firefox 93+, Safari 16.4+, atau Edge 121+; browser
   yang lebih tua memicu `onImageError` dan jatuh ke skema generik. `<picture>`
   tidak bisa dipakai karena gambarnya `<image>` di dalam SVG.
+  **Buka peta satelit** di baris legenda, di luar citra (22 Des 2026; dulu
+  melayang di pojok citra dan menimpa penanda Hilir Jelok).
   Tidak ada overlay keterangan di atas citra: kotak nama bendungan + kredit
   sumber sudah dihapus atas permintaan tim
   karena dinilai mengganggu, jadi **isinya masih citra Esri tapi kreditnya tidak
@@ -282,7 +294,7 @@ null` untuk keduanya. Banner **"N sensor bermasalah"** (merah bila ada yang
   `data.xlsx`/`data.csv` di atas grafik (CSV diambil sebagai blob supaya BOM
   UTF-8 tetap ada). **Sejak 17 Okt 2026 hanya SATU grafik yang tampil**,
   dipilih lewat `?grafik=` (dulu seluruh grafik bertumpuk, dinilai boros).
-  Pilihannya per grafik admin — grup tidak dipecah — dan nilainya kunci
+  Pilihannya per grafik admin — grup tidak dipecah, tetapi isinya ditulis di bawah nama grup (22 Des 2026; klien mengira Kekeruhan Air Hilir tidak ada karena yang tampil hanya "Metrik A") dan pemilihnya berkolom cari (`SearchSelect`; nama metrik di dalam grup ikut dicari) — dan nilainya kunci
   metrik (`tma_waduk`), dicocokkan dengan item mana pun di grafik itu; tak
   dikenal = grafik pertama (`selectTrendChart`). Data diminta hanya untuk item
   grafik itu (`?item=` berulang; `url.ts` kini mengirim array sebagai
@@ -492,7 +504,7 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   dipangkas sejak 11 Des 2026**: "PB Soedirman" adalah nama di daftar client
   16 Nov dan di Excel (catatan backend D4); dulu layar menulis "Soedirman".
   **Hujan terukur** (penakar ARR milik PLTA, `features/monitoring/rainfall.ts`)
-  melengkapinya: cincin biru di penanda PLTA + daftar di panel (PLTA tanpa
+  melengkapinya: cincin biru di penanda PLTA, makin lebat makin besar dan pekat dalam tiga tingkat (`RAIN_LEVELS`: < 5, 5–10, ≥ 10 mm/jam; 22 Des 2026) + daftar di panel (PLTA tanpa
   koordinat tetap masuk daftar). Per 25 Sep 2026 hanya Soedirman (4 stasiun
   OPC), Sidorejo, dan Wadaslintang yang punya penakar. **Sejak 11 Des 2026**
   angkanya **total per jam** dari `/trends?resolution=1h` per stasiun (catatan
@@ -859,7 +871,8 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   parameter periode ada di URL, URL dibaca apa adanya, dan `fleetSummarySearch`
   menulis bawaannya dulu supaya mengganti bulan awal tidak menghapus rentang).
   **Pemilih periode ("Dari … Sampai …") + Unduh laporan Excel di baris tepat di
-  atas kartu** (`FleetSummaryControls`) sejak 14 Des 2026 — 23 Okt s.d. 14 Des
+  atas tabelnya, di bawah judul** (`FleetSummaryControls`, dirender `FleetSummary`)
+  sejak 22 Des 2026 — di atas judul sejak 14 Des 2026 — 23 Okt s.d. 14 Des
   2026 di kepala halaman, sebelumnya di kaki kartu. Dulu kartu **Detail ringkasan** terlipat di
   kolom kanan peta (`FleetSummaryDetail`, slot `rightPanel` — keduanya dihapus);
   tim menilai buka-tutupnya membuat isinya tidak ketahuan. Keduanya membaca

@@ -1,9 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconDownload from '~icons/ph/download-simple';
-	import IconFileXls from '~icons/ph/file-xls';
-	import IconX from '~icons/ph/x';
+	import IconDownload from '~icons/ph/download-simple-light';
+	import IconX from '~icons/ph/x-light';
 
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -164,8 +163,8 @@
 	}
 </script>
 
-<div class="flex flex-col gap-5">
-	<div class="flex flex-col gap-2 border-b border-border-subtle pb-4">
+<div class="flex flex-col gap-6">
+	<div class="flex flex-col gap-2">
 		<div class="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end">
 			<Select
 				label="Bulan"
@@ -212,9 +211,9 @@
 							onclick={() => setFilters({ tahun_akhir: NO_RANGE, bulan_akhir: NO_RANGE })}
 							aria-label="Hapus rentang"
 							title="Hapus rentang"
-							class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
+							class="icon-btn"
 						>
-							<IconX class="size-3.5" aria-hidden="true" />
+							<IconX class="size-4" aria-hidden="true" />
 						</button>
 					{/if}
 				</div>
@@ -234,17 +233,10 @@
 		{/if}
 	</div>
 
-	<ul
-		class="divide-y divide-border-subtle rounded-xl border border-border-subtle bg-surface-raised"
-	>
-		<li class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-			<div class="flex min-w-0 items-start gap-3">
-				<span
-					class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-overlay text-text-muted"
-				>
-					<IconFileXls class="size-[18px]" aria-hidden="true" />
-				</span>
-				<div class="min-w-0">
+	<ul class="grid gap-4 lg:grid-cols-2">
+		<li class="panel flex flex-col justify-between gap-6 p-6">
+			<div class="min-w-0">
+				<div>
 					<h3 class="card-title flex items-center gap-1.5">
 						Laporan Hidrologi Bulanan
 						<!--
@@ -256,7 +248,7 @@
 							text="Tiga lembar: rekap per PLTA dengan status pencapaian, ringkasan rata-rata, dan peta BMKG (prediksi & realisasi). Peta hanya untuk 12 bulan terakhir rentang."
 						/>
 					</h3>
-					<p class="mt-0.5 text-xs text-text-muted">{monthlyPeriodLabel} · {scopeLabel}</p>
+					<p class="mt-1 text-sm text-text-muted">{monthlyPeriodLabel} · {scopeLabel}</p>
 				</div>
 			</div>
 			<Button
@@ -265,21 +257,16 @@
 				size="sm"
 				disabled={monthlyReportMutation.isPending || Boolean(rangeError)}
 				onclick={() => void downloadMonthlyReport()}
-				class="shrink-0 whitespace-nowrap text-brand-primary-strong"
+				class="self-start whitespace-nowrap"
 			>
-				{#snippet leftIcon()}<IconDownload class="size-3.5" />{/snippet}
+				{#snippet leftIcon()}<IconDownload class="size-4" />{/snippet}
 				{monthlyReportMutation.isPending ? 'Menyiapkan…' : 'Unduh Excel'}
 			</Button>
 		</li>
 
-		<li class="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between">
-			<div class="flex min-w-0 items-start gap-3">
-				<span
-					class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-surface-overlay text-text-muted"
-				>
-					<IconFileXls class="size-[18px]" aria-hidden="true" />
-				</span>
-				<div class="min-w-0">
+		<li class="panel flex flex-col justify-between gap-6 p-6">
+			<div class="min-w-0">
+				<div>
 					<h3 class="card-title flex items-center gap-1.5">
 						Laporan Hidrologi Harian
 						<InfoTip
@@ -287,7 +274,7 @@
 							text="Satu lembar per panel, satu baris per PLTA per tanggal."
 						/>
 					</h3>
-					<p class="mt-0.5 text-xs text-text-muted">
+					<p class="mt-1 text-sm text-text-muted">
 						{periodLabel} · {scopeLabel}
 						{#if hasReportRange(monthlyPeriod)}
 							· <span class="text-status-warning-strong">Tidak mendukung rentang.</span>
@@ -295,7 +282,7 @@
 					</p>
 				</div>
 			</div>
-			<div class="flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center">
+			<div class="flex flex-col gap-2 sm:flex-row sm:items-center">
 				<Select
 					ariaLabel="Panel laporan harian"
 					bind:value={panel}
@@ -310,9 +297,9 @@
 					size="sm"
 					disabled={dailyReportMutation.isPending}
 					onclick={() => void downloadDailyReport()}
-					class="whitespace-nowrap text-brand-primary-strong"
+					class="whitespace-nowrap"
 				>
-					{#snippet leftIcon()}<IconDownload class="size-3.5" />{/snippet}
+					{#snippet leftIcon()}<IconDownload class="size-4" />{/snippet}
 					{dailyReportMutation.isPending ? 'Menyiapkan…' : 'Unduh Excel'}
 				</Button>
 			</div>

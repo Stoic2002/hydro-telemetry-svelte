@@ -15,8 +15,7 @@
 	}
 
 	/**
-	 * Tab bergaya segmented control. Tanpa bayangan: tab aktif dibedakan lewat
-	 * isian terang dan border, bukan elevasi.
+	 * Tab bersambung, serupa `SegmentedControl` (kelas `segmented`).
 	 *
 	 * Panel isinya dirender pemanggil, dengan `id="{idPrefix}-panel-{value}"` dan
 	 * `aria-labelledby="{idPrefix}-tab-{value}"` supaya hubungan tab-panelnya
@@ -32,25 +31,16 @@
 	}: Props = $props();
 </script>
 
-<div
-	role="tablist"
-	aria-label={ariaLabel}
-	class={`grid w-full grid-cols-1 gap-1 rounded-lg bg-surface-overlay p-1 sm:w-fit sm:auto-cols-fr sm:grid-flow-col ${className}`}
->
+<div role="tablist" aria-label={ariaLabel} class={`segmented w-fit ${className}`}>
 	{#each items as item (item.value)}
-		{@const isActive = item.value === activeValue}
 		<button
 			id={`${idPrefix}-tab-${item.value}`}
 			type="button"
 			role="tab"
-			aria-selected={isActive}
+			aria-selected={item.value === activeValue}
 			aria-controls={`${idPrefix}-panel-${item.value}`}
 			onclick={() => onChange(item.value)}
-			class={`inline-flex h-8 cursor-pointer items-center justify-center rounded-md px-3.5 text-sm whitespace-nowrap transition-colors ${
-				isActive
-					? 'border border-border-subtle bg-surface-raised font-semibold text-brand-primary-strong'
-					: 'border border-transparent font-medium text-text-subtle hover:text-text-primary'
-			}`}
+			class="segmented-item"
 		>
 			{item.label}
 		</button>

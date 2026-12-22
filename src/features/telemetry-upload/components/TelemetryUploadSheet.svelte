@@ -1,10 +1,8 @@
 <script lang="ts">
-	import IconDownload from '~icons/ph/download-simple';
-	import IconFileSpreadsheet from '~icons/ph/microsoft-excel-logo';
-	import IconPlus from '~icons/ph/plus';
-	import IconSave from '~icons/ph/floppy-disk';
-	import IconTrash from '~icons/ph/trash';
-	import IconUpload from '~icons/ph/upload-simple';
+	import IconDownload from '~icons/ph/download-simple-light';
+	import IconFileSpreadsheet from '~icons/ph/file-arrow-up-light';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconTrash from '~icons/ph/trash-light';
 
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -370,7 +368,7 @@
 							disabled={isPending}
 							aria-invalid={rowErrors[0]?.value ? 'true' : undefined}
 							aria-describedby={rowErrors[0]?.value ? 'telemetry-constant-value-error' : undefined}
-							class={`field h-10 ${rowErrors[0]?.value ? 'field-invalid' : ''}`}
+							class={`field h-9 ${rowErrors[0]?.value ? 'field-invalid' : ''}`}
 						/>
 						{#if rowErrors[0]?.value}
 							<span
@@ -385,11 +383,7 @@
 			</section>
 		{:else}
 			<!-- Peran tab (temuan aksesibilitas QA): dulu tiga tombol polos. -->
-			<div
-				role="tablist"
-				aria-label="Cara mengisi"
-				class="grid grid-cols-3 border-b border-border-subtle"
-			>
+			<div role="tablist" aria-label="Cara mengisi" class="segmented w-full">
 				{#each MODE_TABS as tab (tab.value)}
 					<button
 						id={`telemetry-mode-tab-${tab.value}`}
@@ -399,11 +393,7 @@
 						aria-controls={`telemetry-mode-panel-${tab.value}`}
 						disabled={isPending}
 						onclick={() => (mode = tab.value)}
-						class={`cursor-pointer border-b-2 px-3 py-3 text-xs font-medium transition-colors ${
-							mode === tab.value
-								? 'border-brand-primary-strong text-brand-primary-pressed'
-								: 'border-transparent text-text-muted hover:text-text-secondary'
-						}`}
+						class="segmented-item flex-1"
 					>
 						{tab.label}
 					</button>
@@ -436,7 +426,7 @@
 						/>
 					</div>
 
-					<div class="divide-y divide-surface-overlay border-y border-surface-overlay">
+					<div class="divide-y divide-border-subtle border-y border-border-subtle">
 						{#each rows as row, index (row.id)}
 							{@const errors: TelemetryRowErrors = rowErrors[index] ?? {}}
 							<div class="py-4">
@@ -450,7 +440,7 @@
 											aria-label={`Hapus data ${index + 1}`}
 											class="inline-flex size-8 cursor-pointer items-center justify-center rounded-sm text-text-muted transition-colors hover:bg-status-danger-soft hover:text-status-danger-strong disabled:cursor-not-allowed disabled:opacity-50"
 										>
-											<IconTrash class="size-4" />
+											<IconTrash class="size-4.5" />
 										</button>
 									{/if}
 								</div>
@@ -466,7 +456,7 @@
 											bind:value={row.date}
 											disabled={isPending}
 											aria-invalid={errors.date ? 'true' : undefined}
-											class={`field h-10 ${errors.date ? 'field-invalid' : ''}`}
+											class={`field h-9 ${errors.date ? 'field-invalid' : ''}`}
 										/>
 										{#if errors.date}
 											<span class="text-xs font-medium text-status-danger-strong"
@@ -482,7 +472,7 @@
 												bind:value={row.time}
 												disabled={isPending}
 												aria-invalid={errors.time ? 'true' : undefined}
-												class={`field h-10 ${errors.time ? 'field-invalid' : ''}`}
+												class={`field h-9 ${errors.time ? 'field-invalid' : ''}`}
 											/>
 											{#if errors.time}
 												<span class="text-xs font-medium text-status-danger-strong">
@@ -500,7 +490,7 @@
 											bind:value={row.value}
 											disabled={isPending}
 											aria-invalid={errors.value ? 'true' : undefined}
-											class={`field h-10 ${errors.value ? 'field-invalid' : ''}`}
+											class={`field h-9 ${errors.value ? 'field-invalid' : ''}`}
 										/>
 										{#if errors.value}
 											<span class="text-xs font-medium text-status-danger-strong"
@@ -519,7 +509,7 @@
 						onclick={() => (rows = [...rows, createPointRow(rows.at(-1)?.date || defaultDate)])}
 						class="inline-flex cursor-pointer items-center gap-1.5 self-start text-xs font-medium text-brand-primary-strong hover:text-brand-primary-pressed disabled:cursor-not-allowed disabled:opacity-50"
 					>
-						<IconPlus class="size-4" />
+						<IconPlus class="size-4.5" />
 						{isDailyValue ? 'Tambah tanggal' : 'Tambah titik data'}
 					</button>
 				</div>
@@ -530,9 +520,9 @@
 					aria-labelledby="telemetry-mode-tab-excel"
 					class="flex flex-col gap-4"
 				>
-					<div class="flex flex-col gap-3 rounded-xl border border-border-subtle p-4">
+					<div class="panel flex flex-col gap-3 p-4">
 						<div class="flex items-center gap-1.5">
-							<h4 class="text-xs font-semibold text-text-strong">Template</h4>
+							<h4 class="text-sm font-semibold text-text-primary">Template</h4>
 							<InfoTip
 								label="Keterangan template"
 								text="Satu berkas untuk parameter ini saja. Template sudah berisi nilai tersimpan, jadi cukup dikoreksi lalu diunggah."
@@ -554,7 +544,7 @@
 									type="date"
 									bind:value={templateDate}
 									disabled={isPending || templateMutation.isPending}
-									class="field h-10"
+									class="field h-9"
 								/>
 							</label>
 						</div>
@@ -569,18 +559,18 @@
 							type="button"
 							onclick={() => void downloadTemplate()}
 							disabled={isPending || templateMutation.isPending || !templateDate}
-							class="btn btn-ghost btn-sm h-9 self-start"
+							class="btn btn-ghost btn-sm self-start"
 						>
-							<IconDownload class="size-3.5" />
+							<IconDownload class="size-4" />
 							{templateMutation.isPending ? 'Menyiapkan…' : 'Unduh Template'}
 						</button>
 					</div>
 
 					<label
-						class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border-strong px-5 py-8 text-center transition-colors hover:border-brand-primary-strong hover:bg-brand-tint/40"
+						class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface-overlay px-5 py-8 text-center transition-colors focus-within:border-brand-primary-strong hover:border-text-muted"
 					>
-						<IconFileSpreadsheet class="size-8 text-brand-primary-strong" />
-						<span class="mt-3 text-sm font-medium text-text-secondary">
+						<IconFileSpreadsheet class="size-6 text-text-muted" aria-hidden="true" />
+						<span class="mt-2 text-sm font-medium text-text-secondary">
 							{file?.name ?? 'Pilih file Excel'}
 						</span>
 						<span class="mt-1 text-xs text-text-muted">Format .xlsx, maksimal 5 MB</span>
@@ -618,7 +608,7 @@
 									type="date"
 									bind:value={item.boundary.date}
 									disabled={isPending}
-									class="field h-10"
+									class="field h-9"
 								/>
 							</label>
 							<label class="field-label flex flex-col gap-1.5">
@@ -627,7 +617,7 @@
 									type="time"
 									bind:value={item.boundary.time}
 									disabled={isPending}
-									class="field h-10"
+									class="field h-9"
 								/>
 							</label>
 						</fieldset>
@@ -660,11 +650,6 @@
 				disabled={mode === 'delete' && !deleteRange.ok}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}
-					{#if mode === 'manual'}<IconSave class="size-4" />{:else if mode === 'excel'}<IconUpload
-							class="size-4"
-						/>{:else}<IconTrash class="size-4" />{/if}
-				{/snippet}
 				{#if isPending}
 					{mode === 'manual' ? 'Menyimpan…' : mode === 'excel' ? 'Mengunggah…' : 'Menghapus…'}
 				{:else}

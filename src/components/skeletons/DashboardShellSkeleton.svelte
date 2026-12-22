@@ -24,27 +24,29 @@
 
 <div role="status" aria-label="Memuat dashboard" class="flex min-h-screen min-w-0 bg-surface-base">
 	<aside
-		class="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col border-r border-border-subtle bg-surface-raised lg:flex"
+		class="fixed inset-y-0 left-0 z-40 hidden w-60 flex-col border-r border-border-subtle bg-surface-base lg:flex"
 	>
-		<div class="flex h-[72px] shrink-0 items-center gap-2.5 border-b border-border-subtle px-4">
-			<Skeleton class="size-9 shrink-0 rounded-xl" />
+		<div class="flex h-[72px] shrink-0 items-center gap-2.5 px-4">
+			<Skeleton class="size-8 shrink-0 rounded-lg" />
 			<div class="flex flex-1 flex-col gap-1.5">
 				<Skeleton class="h-3 w-28 rounded" />
 				<Skeleton class="h-2 w-16 rounded" />
 			</div>
 		</div>
 
-		<nav class="flex flex-1 flex-col gap-0.5 p-3">
+		<nav class="flex flex-1 flex-col gap-0.5 px-3 py-2">
 			{#each range(7) as index (index)}
-				<div class="flex h-10 items-center gap-2.5 px-3">
-					<Skeleton class="size-[18px] shrink-0 rounded" />
+				<div class="flex h-8 items-center gap-2.5 px-3">
+					<Skeleton class="size-4 shrink-0 rounded" />
 					<Skeleton class="h-3 flex-1 rounded" />
 				</div>
 			{/each}
 		</nav>
 
-		<div class="flex h-[68px] shrink-0 items-center gap-2.5 border-t border-border-subtle px-4">
-			<Skeleton class="size-9 shrink-0 rounded-full" />
+		<div
+			class="mx-3 flex h-[61px] shrink-0 items-center gap-2.5 border-t border-border-subtle px-1.5"
+		>
+			<Skeleton class="size-8 shrink-0 rounded-full" />
 			<div class="flex flex-1 flex-col gap-1.5">
 				<Skeleton class="h-3 w-24 rounded" />
 				<Skeleton class="h-2 w-16 rounded" />
@@ -52,16 +54,16 @@
 		</div>
 	</aside>
 
-	<div class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-64">
+	<div class="flex min-h-screen min-w-0 flex-1 flex-col lg:ml-60">
 		<header
-			class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border-subtle bg-surface-raised/95 px-4 lg:hidden"
+			class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border-subtle bg-surface-base/95 px-4 lg:hidden"
 		>
-			<Skeleton class="size-10 shrink-0 rounded-xl" />
-			<Skeleton class="size-8 shrink-0 rounded-xl" />
+			<Skeleton class="size-9 shrink-0 rounded-lg" />
+			<Skeleton class="size-8 shrink-0 rounded-lg" />
 			<Skeleton class="h-3 w-32 rounded" />
 		</header>
 
-		<main class="mx-auto w-full max-w-[1440px] min-w-0 flex-1 p-3 sm:p-4 lg:p-6">
+		<main class="mx-auto w-full max-w-[1440px] min-w-0 flex-1 p-4 lg:px-8 lg:pt-6 lg:pb-12">
 			<DashboardPageSkeleton variant={getDashboardSkeletonVariant(pathname)} />
 		</main>
 	</div>

@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconDownload from '~icons/ph/download-simple';
+	import IconDownload from '~icons/ph/download-simple-light';
 	import IconInfo from '~icons/ph/info';
 
 	import FileDropzone from '$components/controls/FileDropzone.svelte';
@@ -147,8 +147,8 @@
 </script>
 
 <div class="flex flex-col gap-6">
-	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_268px]">
-		<div class="flex flex-col gap-5">
+	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
+		<div class="flex min-w-0 flex-col gap-8">
 			{#if !selectedFile}
 				<FileDropzone
 					accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -201,7 +201,7 @@
 							type="button"
 							onclick={() => void uploadWorkbook()}
 							disabled={isUploading}
-							class="btn btn-primary mt-2.5 h-10 w-full"
+							class="btn btn-primary mt-2.5 w-full"
 						>
 							{isUploading ? 'Sedang mengunggah…' : 'Unggah sekarang'}
 						</button>
@@ -226,10 +226,10 @@
 						Perbaiki lalu unggah ulang. Paling banyak 50 masalah ditampilkan.
 					</p>
 
-					<div class="mt-3">
-						<ul class="flex flex-col">
+					<div class="frame mt-3">
+						<ul class="divide-y divide-border-subtle">
 							{#each problems as problem, index (index)}
-								<li class="border-b border-border-subtle px-3 py-2.5 text-sm text-text-secondary">
+								<li class="px-4 py-2.5 text-compact text-text-secondary">
 									{problem}
 								</li>
 							{/each}
@@ -243,12 +243,12 @@
 					<h2 class="section-title">Hasil unggahan</h2>
 
 					<div
-						class={`mt-3 grid gap-px overflow-hidden rounded-xl bg-border-subtle ${
+						class={`panel mt-3 grid gap-4 px-6 py-5 ${
 							resultTiles.length > 3 ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-3'
 						}`}
 					>
 						{#each resultTiles as item (item.label)}
-							<div class="bg-surface-raised px-4 py-3">
+							<div>
 								<p class="stat-label">{item.label}</p>
 								<p class="metric-value mt-1 text-xl font-semibold">{item.value}</p>
 							</div>
@@ -295,7 +295,7 @@
 			/>
 		</div>
 
-		<aside class="flex flex-col gap-3.5 rounded-xl bg-surface-overlay p-4">
+		<aside class="panel flex flex-col gap-4 p-5">
 			<p class="card-title">Template</p>
 
 			<Input
@@ -325,9 +325,9 @@
 				type="button"
 				onclick={() => void downloadTemplate()}
 				disabled={templateMutation.isPending || Boolean(rangeError)}
-				class="btn btn-ghost btn-sm h-9"
+				class="btn btn-ghost btn-sm"
 			>
-				<IconDownload class="size-3.5" />
+				<IconDownload class="size-4" />
 				{templateMutation.isPending ? 'Menyiapkan…' : 'Unduh Template'}
 			</button>
 

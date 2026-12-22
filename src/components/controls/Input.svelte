@@ -39,8 +39,8 @@
 	// Bentuk dasar, fokus, dan keadaan nonaktif datang dari kelas `.field` di
 	// `layout.css`. Yang ditambahkan di sini hanya ruang untuk ikon.
 	const SIZE_CLASS = {
-		md: 'h-10',
-		sm: 'h-9 text-compact'
+		md: 'h-9',
+		sm: 'h-8 text-compact'
 	} as const;
 
 	const ICON_PADDING = {

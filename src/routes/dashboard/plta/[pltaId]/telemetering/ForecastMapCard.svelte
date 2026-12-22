@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { Dialog } from 'bits-ui';
-	import IconImageBroken from '~icons/ph/image-broken';
-	import IconMagnifyingGlassPlus from '~icons/ph/magnifying-glass-plus';
-	import IconX from '~icons/ph/x';
+	import IconImageBroken from '~icons/ph/image-broken-light';
+	import IconMagnifyingGlassPlus from '~icons/ph/magnifying-glass-plus-light';
+	import IconX from '~icons/ph/x-light';
 	import Skeleton from '$components/controls/Skeleton.svelte';
 
 	interface Props {
@@ -20,7 +20,7 @@
 	 * berlaku untuk seluruh PLTA — mengunggahnya dari halaman yang ter-scope satu
 	 * PLTA menyiratkan cakupan yang salah.
 	 *
-	 * Petak 190px terlalu kecil untuk membaca peta prakiraan BMKG, jadi gambarnya
+	 * Petak sekecil ini tidak cukup untuk membaca peta prakiraan BMKG, jadi gambarnya
 	 * bisa diklik untuk dibuka besar. Ukuran kartu sengaja tidak dibesarkan:
 	 * kedua gambar berdampingan dengan tabel prakiraan, dan memperbesarnya di
 	 * tempat akan mendorong tabel itu ke bawah lipatan layar.
@@ -29,13 +29,18 @@
 
 	let isZoomOpen = $state(false);
 
+	/**
+	 * Hanya keadaan; periodenya sudah ditulis di judul bagian dan nama baris
+	 * (Prediksi / Realisasi), dan mengulanginya di sini memotong judul gambar.
+	 */
 	const meta = $derived(
-		isLoading ? 'Memuat…' : imageUrl ? subtitle : isError ? 'Gagal dimuat' : 'Belum tersedia'
+		isLoading ? 'Memuat…' : imageUrl ? null : isError ? 'Gagal dimuat' : 'Belum tersedia'
 	);
 </script>
 
-<article class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-	<div class="flex h-[190px] items-center justify-center bg-surface-overlay">
+<!-- Gambar berbingkai dengan keterangan di bawahnya, seperti gambar di dalam artikel. -->
+<article>
+	<div class="frame flex aspect-[4/3] items-center justify-center">
 		{#if isLoading}
 			<Skeleton class="size-full rounded-none" />
 		{:else if imageUrl}
@@ -50,7 +55,7 @@
 					aria-hidden="true"
 					class="pointer-events-none absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-surface-raised/90 px-1.5 py-1 text-xs font-medium text-text-secondary opacity-0 backdrop-blur-[2px] transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
 				>
-					<IconMagnifyingGlassPlus class="size-3.5" />
+					<IconMagnifyingGlassPlus class="size-4" />
 					Perbesar
 				</span>
 			</button>
@@ -74,9 +79,9 @@
 			</div>
 		{/if}
 	</div>
-	<div class="flex items-center justify-between gap-2 border-t border-border-subtle px-3 py-2">
-		<span class="truncate text-xs font-medium text-text-primary">{title}</span>
-		<span class="shrink-0 text-xs text-text-muted">{meta}</span>
+	<div class="mt-2 flex items-baseline justify-between gap-2">
+		<span class="truncate text-compact font-medium text-text-primary">{title}</span>
+		{#if meta}<span class="shrink-0 text-xs text-text-muted">{meta}</span>{/if}
 	</div>
 </article>
 
@@ -93,11 +98,9 @@
 			<Dialog.Content
 				class="fixed top-1/2 left-1/2 z-100 flex max-h-[calc(100vh-3rem)] w-[calc(100vw-2rem)] max-w-[960px] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised shadow-dialog outline-none"
 			>
-				<header
-					class="flex items-center justify-between gap-3 border-b border-border-subtle px-4 py-3"
-				>
+				<header class="flex items-center justify-between gap-3 px-5 py-3.5">
 					<div class="min-w-0">
-						<Dialog.Title class="truncate text-sm font-semibold text-text-primary">
+						<Dialog.Title class="truncate text-base font-semibold text-text-primary">
 							{title}
 						</Dialog.Title>
 						<Dialog.Description class="truncate text-xs text-text-muted">
@@ -105,11 +108,8 @@
 						</Dialog.Description>
 					</div>
 
-					<Dialog.Close
-						aria-label="Tutup gambar"
-						class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-subtle text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary"
-					>
-						<IconX class="size-3.5" />
+					<Dialog.Close aria-label="Tutup gambar" class="icon-btn">
+						<IconX class="size-4.5" />
 					</Dialog.Close>
 				</header>
 

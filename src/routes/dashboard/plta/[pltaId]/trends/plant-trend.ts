@@ -18,6 +18,8 @@ export interface TrendChartOption {
 	/** Nilai `?grafik=`: kunci metrik item pertama grafik itu, mis. `tma_waduk`. */
 	value: string;
 	label: string;
+	/** Nama metrik di dalamnya; kosong bila sama dengan `label`. */
+	detail?: string;
 	chart: PlantTrendChart;
 }
 
@@ -27,13 +29,20 @@ export interface TrendChartOption {
  *
  * Grafik tidak punya id sendiri; kunci metrik dipakai karena unik dalam satu
  * daftar dan terbaca di URL. Grafik tanpa item yang dikenal dilewati.
+ *
+ * Grafik bergrup membawa nama isinya: judulnya hanya nama grup ("Metrik A"),
+ * dan klien mengira Kekeruhan Air Hilir tidak ada (17 Des 2026).
  */
 export function trendChartOptions(list: PlantTrendList): TrendChartOption[] {
-	const keyById = new Map(list.items.map((item) => [item.id, item.key]));
+	const itemById = new Map(list.items.map((item) => [item.id, item]));
 
 	return list.charts.flatMap((chart) => {
-		const key = chart.itemIds.map((id) => keyById.get(id)).find((value) => value !== undefined);
-		return key ? [{ value: key, label: chart.title, chart }] : [];
+		const items = chart.itemIds.flatMap((id) => itemById.get(id) ?? []);
+		if (items.length === 0) return [];
+
+		const names = items.map((item) => item.label).join(', ');
+		const detail = names === chart.title ? undefined : names;
+		return [{ value: items[0].key, label: chart.title, detail, chart }];
 	});
 }
 

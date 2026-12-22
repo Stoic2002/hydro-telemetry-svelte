@@ -1,7 +1,7 @@
 <script lang="ts">
-	import IconPencil from '~icons/ph/pencil-simple';
-	import IconPlus from '~icons/ph/plus';
-	import IconTrash from '~icons/ph/trash';
+	import IconPencil from '~icons/ph/pencil-simple-light';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconTrash from '~icons/ph/trash-light';
 	import Button from '$components/controls/Button.svelte';
 	import Skeleton from '$components/controls/Skeleton.svelte';
 	import ConfirmDialog from '$components/ui/ConfirmDialog.svelte';
@@ -105,8 +105,8 @@
 <CatalogTable
 	columns={[
 		{ key: 'code', label: 'Kode', class: 'w-px whitespace-nowrap' },
-		{ key: 'name', label: 'Wilayah Sungai' },
-		{ key: 'description', label: 'Deskripsi', class: 'w-[38%]' },
+		{ key: 'name', label: 'Wilayah Sungai', class: 'w-[28%]' },
+		{ key: 'description', label: 'Deskripsi', class: 'w-auto' },
 		{ key: 'plants', label: 'Jumlah PLTA', class: 'w-36 text-center' },
 		...(canManage ? [{ key: 'action', label: 'Aksi', class: 'w-44' }] : [])
 	]}
@@ -139,7 +139,7 @@
 	{#snippet actions()}
 		{#if canManage}
 			<Button type="button" size="sm" onclick={() => openForm(null)} class="whitespace-nowrap">
-				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 				Tambah Wilayah Sungai
 			</Button>
 		{/if}
@@ -147,20 +147,16 @@
 
 	{#snippet rows()}
 		{#each riverBasins as riverBasin (riverBasin.id)}
-			<tr
-				class="border-b border-surface-overlay transition-colors last:border-b-0 hover:bg-surface-base/60"
-			>
+			<tr>
 				<!-- Kode tidak dipatah: WS-BENGAWAN-SOLO dulu terbelah di tanda hubung. -->
-				<td
-					class="px-3.5 py-2.5 font-mono text-xs font-medium whitespace-nowrap text-text-secondary tabular-nums"
-				>
+				<td class="font-mono whitespace-nowrap tabular-nums">
 					{riverBasin.code}
 				</td>
-				<td class="px-3.5 py-2.5 text-sm font-medium text-text-primary">{riverBasin.name}</td>
-				<td class="px-3.5 py-2.5 text-xs leading-normal text-text-muted">
+				<td class="font-medium text-text-primary">{riverBasin.name}</td>
+				<td class="text-text-muted">
 					<span class="line-clamp-2">{riverBasin.description || '—'}</span>
 				</td>
-				<td class="px-3.5 py-2.5 text-center text-sm font-medium text-text-secondary">
+				<td class="text-center font-medium">
 					{#if plantsCatalogQuery.isPending}
 						<Skeleton class="mx-auto h-3.5 w-8 rounded-sm" />
 					{:else if plantsCatalogQuery.isError}
@@ -170,7 +166,7 @@
 					{/if}
 				</td>
 				{#if canManage}
-					<td class="px-3.5 py-2.5">
+					<td>
 						<div class="flex items-center gap-1.5">
 							<button
 								type="button"
@@ -178,7 +174,7 @@
 								aria-label={`Ubah Wilayah Sungai ${riverBasin.name}`}
 								class="btn btn-ghost btn-sm"
 							>
-								<IconPencil class="size-3.5" aria-hidden="true" />
+								<IconPencil class="size-4" aria-hidden="true" />
 								Ubah
 							</button>
 							{#if canDelete(riverBasin)}
@@ -188,7 +184,7 @@
 									aria-label={`Hapus Wilayah Sungai ${riverBasin.name}`}
 									class="btn btn-ghost btn-sm text-status-danger-strong"
 								>
-									<IconTrash class="size-3.5" aria-hidden="true" />
+									<IconTrash class="size-4" aria-hidden="true" />
 									Hapus
 								</button>
 							{/if}

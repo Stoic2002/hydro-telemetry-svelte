@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconSave from '~icons/ph/floppy-disk';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Sheet from '$components/ui/Sheet.svelte';
@@ -131,7 +130,6 @@
 				disabled={!canSave}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : isEdit ? 'Simpan' : 'Tambah'}
 			</Button>
 		</div>

@@ -1,5 +1,4 @@
 <script lang="ts">
-	import IconPlus from '~icons/ph/plus';
 	import { ApiError } from '$api/http';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
@@ -133,7 +132,6 @@
 				isLoading={isPending}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan...' : 'Simpan Pengguna'}
 			</Button>
 		</div>

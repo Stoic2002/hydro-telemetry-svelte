@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
-	import IconEdit from '~icons/ph/pencil-simple';
-	import IconKey from '~icons/ph/key';
-	import IconPlus from '~icons/ph/plus';
-	import IconSignOut from '~icons/ph/sign-out';
-	import IconTrash from '~icons/ph/trash';
+	import IconEdit from '~icons/ph/pencil-simple-light';
+	import IconKey from '~icons/ph/key-light';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconSignOut from '~icons/ph/sign-out-light';
+	import IconTrash from '~icons/ph/trash-light';
 
 	import Button from '$components/controls/Button.svelte';
 	import SearchForm from '$components/controls/SearchForm.svelte';
@@ -178,186 +178,181 @@
 		description="Kelola akun, peran, dan status pengguna aplikasi"
 	>
 		{#snippet actions()}
-			<Button type="button" size="lg" onclick={() => (isCreateSheetOpen = true)}>
-				{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+			<Button type="button" onclick={() => (isCreateSheetOpen = true)}>
+				{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 				Tambah User
 			</Button>
 		{/snippet}
 	</PageHeader>
 
-	<div class="flex flex-col gap-2.5 border-b border-border-subtle pb-4 sm:flex-row sm:items-center">
-		<SearchForm
-			bind:value={searchInput}
-			placeholder="Cari nama, username, atau email…"
-			ariaLabel="Cari pengguna"
-			onSubmit={applySearch}
-			class="sm:w-80"
-		/>
-		{#if !usersQuery.isError}
-			<span class="shrink-0 text-xs text-text-muted sm:ml-auto">{total} pengguna</span>
-		{/if}
-	</div>
-
-	<section
-		class="flex flex-col overflow-clip rounded-xl border border-border-subtle bg-surface-raised"
-	>
-		<RefetchBar isRefetching={usersQuery.isFetching && !usersQuery.isLoading} />
-
-		{#if usersQuery.isError}
-			<ErrorState
-				title="Daftar pengguna belum bisa dimuat"
-				description={getUserManagementErrorMessage(usersQuery.error)}
-				isRetrying={usersQuery.isFetching}
-				onRetry={() => void usersQuery.refetch()}
-				class="py-10"
+	<div class="flex flex-col gap-4">
+		<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
+			<SearchForm
+				bind:value={searchInput}
+				placeholder="Cari nama, username, atau email…"
+				ariaLabel="Cari pengguna"
+				onSubmit={applySearch}
+				class="sm:w-80"
 			/>
-		{:else if !usersQuery.isLoading && users.length === 0}
-			<EmptyState
-				title={search ? 'Pengguna tidak ditemukan' : 'Belum ada pengguna'}
-				description={search
-					? 'Coba kata kunci lain atau kosongkan pencarian.'
-					: 'Pengguna yang ditambahkan akan muncul di daftar ini.'}
-				class="m-5"
-			/>
-		{:else}
-			<!--
+			{#if !usersQuery.isError}
+				<span class="shrink-0 text-compact text-text-muted sm:ml-auto">{total} pengguna</span>
+			{/if}
+		</div>
+
+		<section class={users.length > 0 || usersQuery.isLoading ? 'frame' : ''}>
+			<RefetchBar isRefetching={usersQuery.isFetching && !usersQuery.isLoading} />
+
+			{#if usersQuery.isError}
+				<ErrorState
+					title="Daftar pengguna belum bisa dimuat"
+					description={getUserManagementErrorMessage(usersQuery.error)}
+					isRetrying={usersQuery.isFetching}
+					onRetry={() => void usersQuery.refetch()}
+					class="py-10"
+				/>
+			{:else if !usersQuery.isLoading && users.length === 0}
+				<EmptyState
+					title={search ? 'Pengguna tidak ditemukan' : 'Belum ada pengguna'}
+					description={search
+						? 'Coba kata kunci lain atau kosongkan pencarian.'
+						: 'Pengguna yang ditambahkan akan muncul di daftar ini.'}
+				/>
+			{:else}
+				<!--
 				Kolom Role/Status/Aksi selebar tetap. Di layar sempit tabelnya
 				digulir ke samping — dulu `overflow-clip` pada wadahnya memotong
 				kolom Aksi sehingga tombolnya tidak terjangkau.
 			-->
-			<HorizontalScroll>
-				<div class="flex min-w-[720px] flex-col">
-					<div
-						class="flex h-9 w-full items-center gap-4 border-b border-border-subtle bg-surface-overlay px-5"
-					>
-						<div class="table-head-cell min-w-[220px] flex-1">User</div>
-						<div class="table-head-cell w-[160px] shrink-0">Role</div>
-						<div class="table-head-cell w-[140px] shrink-0">Status</div>
-						<div class="table-head-cell w-[156px] shrink-0">Aksi</div>
-					</div>
-
-					{#if usersQuery.isLoading}
-						<UserTableSkeleton rows={PAGE_LIMIT} />
-					{:else}
-						{#each users as user (user.id)}
-							{@const isSelf = user.id === currentUser?.id}
-							<div
-								class={`flex w-full items-center gap-4 border-b border-b-surface-overlay px-5 py-3.5 transition-colors hover:bg-surface-base/50 ${
-									isSelf ? 'bg-surface-base' : ''
-								}`}
-							>
-								<div class="flex min-w-[220px] flex-1 items-center gap-3">
-									<div
-										class={`flex size-9 shrink-0 items-center justify-center rounded-full border text-xs font-semibold ${
-											isSelf
-												? 'border-brand-tint-border bg-brand-tint text-brand-primary-pressed'
-												: 'border-border-subtle bg-surface-overlay text-text-subtle'
-										}`}
-									>
-										{getUserInitials(user)}
-									</div>
-									<div class="flex min-w-0 flex-col">
-										<span class="flex items-center gap-1.5">
-											<span class="truncate text-sm font-medium text-text-primary">
-												{getUserDisplayName(user)}
-											</span>
-											{#if isSelf}
-												<span
-													class="inline-flex h-[19px] shrink-0 items-center rounded-full bg-surface-overlay px-2 text-2xs font-semibold tracking-[0.04em] text-text-subtle uppercase"
+				{#if usersQuery.isLoading}
+					<span role="status" class="sr-only">Memuat daftar pengguna...</span>
+				{/if}
+				<HorizontalScroll>
+					<table class="list-table min-w-[720px]" aria-busy={usersQuery.isLoading}>
+						<thead>
+							<tr>
+								<th scope="col">User</th>
+								<th scope="col" class="w-[160px]">Role</th>
+								<th scope="col" class="w-[140px]">Status</th>
+								<th scope="col" class="w-[150px]">Aksi</th>
+							</tr>
+						</thead>
+						<tbody>
+							{#if usersQuery.isLoading}
+								<UserTableSkeleton rows={PAGE_LIMIT} />
+							{:else}
+								{#each users as user (user.id)}
+									{@const isSelf = user.id === currentUser?.id}
+									<tr>
+										<td>
+											<div class="flex items-center gap-3">
+												<div
+													class="flex size-8 shrink-0 items-center justify-center rounded-full bg-surface-overlay text-xs font-medium text-text-secondary"
 												>
-													Akun Anda
-												</span>
-											{/if}
-										</span>
-										<span class="truncate font-mono text-2xs text-text-muted">
-											@{user.username}{user.email ? ` · ${user.email}` : ''}
-										</span>
-									</div>
-								</div>
+													{getUserInitials(user)}
+												</div>
+												<div class="flex min-w-0 flex-col">
+													<span class="flex items-center gap-1.5">
+														<span class="truncate font-medium text-text-primary">
+															{getUserDisplayName(user)}
+														</span>
+														{#if isSelf}
+															<span class="shrink-0 text-xs text-text-muted"> Akun Anda </span>
+														{/if}
+													</span>
+													<span class="truncate text-xs text-text-muted">
+														@{user.username}{user.email ? ` · ${user.email}` : ''}
+													</span>
+												</div>
+											</div>
+										</td>
 
-								<div class="flex w-[160px] shrink-0">
-									<RoleBadge role={mapApiRoleToUIRole(user.role)} />
-								</div>
+										<td><RoleBadge role={mapApiRoleToUIRole(user.role)} /></td>
 
-								<div class="flex w-[140px] shrink-0">
-									<StatusToggle
-										variant="inline"
-										label={`Status akun ${user.username}`}
-										isActive={user.isActive}
-										disabled={toggleStatusMutation.isPending || deleteMutation.isPending || isSelf}
-										onChange={() => requestStatusChange(user)}
-									/>
-								</div>
+										<td>
+											<StatusToggle
+												variant="inline"
+												label={`Status akun ${user.username}`}
+												isActive={user.isActive}
+												disabled={toggleStatusMutation.isPending ||
+													deleteMutation.isPending ||
+													isSelf}
+												onChange={() => requestStatusChange(user)}
+											/>
+										</td>
 
-								<div class="flex w-[156px] shrink-0 items-center gap-1.5">
-									{#if isSelf}
-										<!--
+										<td>
+											{#if isSelf}
+												<!--
 									Akun sendiri tidak bisa dicabut sesinya, dihapus, atau diubah
 									statusnya dari sini. Dulu tiga ikon (dua nonaktif) dengan
 									alasannya hanya di tooltip — tak terbaca di layar sentuh.
 								-->
-										<Button
-											type="button"
-											variant="ghost"
-											size="sm"
-											onclick={() => void openEditSheet(user)}
-										>
-											Profil Saya
-										</Button>
-									{:else}
-										<!--
+												<Button
+													type="button"
+													variant="ghost"
+													size="sm"
+													onclick={() => void openEditSheet(user)}
+												>
+													Profil Saya
+												</Button>
+											{:else}
+												<!--
 											Empat aksi di balik ⋯ (permintaan Robi 15 Des 2026); dulu
 											empat ikon sebaris. Hanya Hapus yang merah.
 										-->
-										<OverflowMenu
-											size="sm"
-											ariaLabel={`Aksi pengguna ${user.username}`}
-											items={[
-												{
-													label: 'Edit pengguna',
-													icon: IconEdit,
-													onSelect: () => void openEditSheet(user)
-												},
-												{
-													label: 'Reset password',
-													icon: IconKey,
-													onSelect: () => (userToResetPassword = user)
-												},
-												{
-													label: 'Cabut semua sesi',
-													icon: IconSignOut,
-													disabled: revokeMutation.isPending,
-													onSelect: () => (userToRevoke = user)
-												},
-												{
-													label: 'Hapus pengguna',
-													icon: IconTrash,
-													tone: 'danger',
-													disabled: deleteMutation.isPending,
-													onSelect: () => (userToDelete = user)
-												}
-											]}
-										/>
-									{/if}
-								</div>
-							</div>
-						{/each}
-					{/if}
-				</div>
-			</HorizontalScroll>
-		{/if}
+												<OverflowMenu
+													size="sm"
+													ariaLabel={`Aksi pengguna ${user.username}`}
+													items={[
+														{
+															label: 'Edit pengguna',
+															icon: IconEdit,
+															onSelect: () => void openEditSheet(user)
+														},
+														{
+															label: 'Reset password',
+															icon: IconKey,
+															onSelect: () => (userToResetPassword = user)
+														},
+														{
+															label: 'Cabut semua sesi',
+															icon: IconSignOut,
+															disabled: revokeMutation.isPending,
+															onSelect: () => (userToRevoke = user)
+														},
+														{
+															label: 'Hapus pengguna',
+															icon: IconTrash,
+															tone: 'danger',
+															disabled: deleteMutation.isPending,
+															onSelect: () => (userToDelete = user)
+														}
+													]}
+												/>
+											{/if}
+										</td>
+									</tr>
+								{/each}
+							{/if}
+						</tbody>
+					</table>
+				</HorizontalScroll>
+			{/if}
 
-		<TablePagination
-			{page}
-			{totalPages}
-			{total}
-			pageSize={PAGE_LIMIT}
-			itemLabel="pengguna"
-			isBusy={usersQuery.isFetching}
-			onPrevious={() => (page = Math.max(page - 1, 1))}
-			onNext={() => (page = Math.min(page + 1, totalPages))}
-		/>
-	</section>
+			{#if users.length > 0}
+				<TablePagination
+					{page}
+					{totalPages}
+					{total}
+					pageSize={PAGE_LIMIT}
+					itemLabel="pengguna"
+					isBusy={usersQuery.isFetching}
+					onPrevious={() => (page = Math.max(page - 1, 1))}
+					onNext={() => (page = Math.min(page + 1, totalPages))}
+				/>
+			{/if}
+		</section>
+	</div>
 </div>
 
 <CreateUserSheet isOpen={isCreateSheetOpen} onClose={() => (isCreateSheetOpen = false)} />

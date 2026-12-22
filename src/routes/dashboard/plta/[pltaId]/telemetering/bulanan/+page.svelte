@@ -1,10 +1,10 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconReport from '~icons/ph/file-text';
-	import IconPencil from '~icons/ph/pencil-line';
+	import IconReport from '~icons/ph/file-text-light';
+	import IconPencil from '~icons/ph/pencil-simple-light';
 	import IconRefresh from '~icons/ph/arrow-clockwise';
-	import IconUpload from '~icons/ph/upload-simple';
+	import IconUpload from '~icons/ph/upload-simple-light';
 
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -167,7 +167,7 @@
 	<PageHeader
 		eyebrow="Telemetering · Hidrologi Bulanan"
 		title={displayName}
-		description="Prediksi dan realisasi kondisi hidrologi bulanan"
+		description="Prediksi dan realisasi"
 	>
 		{#snippet actions()}
 			<!--
@@ -204,17 +204,17 @@
 					onclick={() => void panelQuery.refetch()}
 					class="inline-flex cursor-pointer items-center gap-1 font-medium underline underline-offset-2"
 				>
-					<IconRefresh class="size-3" />
+					<IconRefresh class="size-3.5" />
 					Coba lagi
 				</button>
 			</span>
 		</Banner>
 	{/if}
 
-	<div class="grid gap-6 xl:grid-cols-2">
+	<div class="grid gap-x-8 gap-y-10 xl:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
 		<section>
 			<div class="flex items-center justify-between gap-3">
-				<h2 class="card-title flex items-center gap-1.5">
+				<h2 class="section-title flex items-center gap-1.5">
 					Ringkasan {monthLabel}
 					{year}
 					<!--
@@ -237,12 +237,9 @@
 						</span>
 					</InfoTip>
 				</h2>
-				<div class="flex shrink-0 items-center gap-1">
-					<a
-						href={reportHref}
-						class="btn btn-ghost btn-sm h-8 whitespace-nowrap text-brand-primary-strong"
-					>
-						<IconReport class="size-3.5" />
+				<div class="flex shrink-0 items-center gap-2">
+					<a href={reportHref} class="btn btn-ghost btn-sm">
+						<IconReport class="size-4" />
 						Buka laporan
 					</a>
 					{#if canEditData}
@@ -252,16 +249,16 @@
 							variant="ghost"
 							disabled={panelQuery.isLoading}
 							onclick={() => (isMonthlySheetOpen = true)}
-							class="whitespace-nowrap text-brand-primary-strong"
+							class="whitespace-nowrap"
 						>
-							{#snippet leftIcon()}<IconPencil class="size-3.5" />{/snippet}
+							{#snippet leftIcon()}<IconPencil class="size-4" />{/snippet}
 							{hasMonthlyRecord ? 'Edit data' : 'Input data'}
 						</Button>
 					{/if}
 				</div>
 			</div>
 
-			<div class="mt-2.5">
+			<div class="mt-3">
 				{#if panelQuery.isLoading}
 					<p class="loading-text py-4" role="status">Memuat ringkasan…</p>
 				{:else}
@@ -274,7 +271,7 @@
 					href={UPLOAD_PATH}
 					class="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed"
 				>
-					<IconUpload class="size-3.5" />
+					<IconUpload class="size-4" />
 					Butuh mengisi banyak PLTA sekaligus? Buka Upload
 				</a>
 			{/if}
@@ -282,32 +279,28 @@
 
 		<section>
 			<div class="flex items-center justify-between gap-3">
-				<h2 class="card-title flex items-center gap-1.5">
+				<h2 class="section-title flex items-center gap-1.5">
 					Gambar Hujan
 					<InfoTip
 						label="Keterangan gambar hujan"
 						text="Peta BMKG berlaku sama untuk seluruh PLTA."
 					/>
 				</h2>
-				<span class="shrink-0 text-xs text-text-muted">{monthLabel} {year}</span>
+				<span class="shrink-0 text-compact text-text-muted">{monthLabel} {year}</span>
 			</div>
 
-			<div class="mt-2.5 flex flex-col gap-3">
+			<div class="mt-3 flex flex-col gap-4">
 				{#if areAllImagesEmpty}
-					<p
-						class="rounded-xl border border-dashed border-border-subtle px-4 py-6 text-center text-sm text-text-muted"
-					>
+					<p class="panel px-4 py-8 text-center text-compact text-text-muted">
 						Belum ada gambar hujan untuk {monthLabel}
 						{year}.
 					</p>
 				{/if}
 				{#each areAllImagesEmpty ? [] : imageRows as row (row.group)}
 					<div>
-						<p class="table-head-cell mb-1.5">{row.group}</p>
+						<p class="mb-2 text-compact font-semibold text-text-primary">{row.group}</p>
 						{#if isImageRowEmpty(row)}
-							<p
-								class="rounded-xl border border-dashed border-border-subtle px-4 py-4 text-center text-sm text-text-muted"
-							>
+							<p class="panel px-4 py-5 text-center text-compact text-text-muted">
 								Belum ada gambar {row.group.toLowerCase()} untuk {monthLabel}
 								{year}.
 							</p>
@@ -347,14 +340,14 @@
 		Energi bulanan (batang) dan akumulasinya (garis) dalam satu grafik, satu
 		sumber data (permintaan tim 9 Nov 2026).
 	-->
-	<section>
+	<section class="mt-4">
 		<div class="flex items-center justify-between gap-3">
-			<h2 class="card-title">Energi {year}</h2>
-			<span class="shrink-0 text-xs text-text-muted">Bulanan dan akumulasi</span>
+			<h2 class="section-title">Energi {year}</h2>
+			<span class="shrink-0 text-compact text-text-muted">Bulanan dan akumulasi</span>
 		</div>
 		{#if yearQuery.isLoading}
 			<div class="mt-2.5" role="status" aria-label="Memuat grafik energi">
-				<div class="skeleton-shimmer h-[300px] rounded-xl"></div>
+				<div class="skeleton-shimmer h-[380px] rounded-lg"></div>
 				<span class="sr-only">Memuat grafik energi...</span>
 			</div>
 		{:else if yearQuery.isError}
@@ -366,7 +359,7 @@
 				/>
 			</div>
 		{:else}
-			<div class="mt-2.5">
+			<div class="frame mt-3 p-5">
 				<MonthlyEnergyChart months={energyMonths} unit={yearQuery.data?.[0]?.energyUnit} />
 			</div>
 		{/if}

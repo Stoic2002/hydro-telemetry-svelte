@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconDownload from '~icons/ph/download-simple';
+	import IconDownload from '~icons/ph/download-simple-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Sheet from '$components/ui/Sheet.svelte';
@@ -89,8 +89,8 @@
 	}
 </script>
 
-<button type="button" onclick={() => (isOpen = true)} class="btn btn-ghost btn-sm h-9">
-	<IconDownload class="size-3.5" aria-hidden="true" />
+<button type="button" onclick={() => (isOpen = true)} class="btn btn-ghost btn-sm">
+	<IconDownload class="size-4" aria-hidden="true" />
 	Excel per jam
 </button>
 
@@ -148,7 +148,7 @@
 				onclick={() => void download()}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconDownload class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconDownload class="size-4.5" />{/snippet}
 				{isPending ? 'Menyiapkan…' : 'Unduh Excel'}
 			</Button>
 		</div>

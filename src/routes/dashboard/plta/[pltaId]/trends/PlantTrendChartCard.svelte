@@ -103,68 +103,79 @@
 	}
 </script>
 
-<article class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
-	<div class="p-4 sm:p-6">
-		<div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-start">
-			<div class="min-w-0">
-				<h2 class="card-title">{chart.title}</h2>
-				{#if chart.rightUnit}
-					<p class="mt-0.5 text-xs text-text-muted">
-						Kiri: {displayUnit(chart.leftUnit) ?? '—'} · Kanan: {displayUnit(chart.rightUnit)}
-					</p>
-				{:else if chart.leftUnit}
-					<p class="mt-0.5 text-xs text-text-muted">{displayUnit(chart.leftUnit)}</p>
-				{/if}
-			</div>
-
-			{#if headline?.stats}
-				<div class="text-left sm:text-right">
-					<p class="text-xs font-medium text-text-muted">
-						Nilai terkini{#if !isSingleSeries}&nbsp;· {headline.name}{/if}
-					</p>
-					<p class="metric-value mt-0.5 text-2xl font-semibold tracking-tight">
-						{formatNumber(headline.stats.latest.value, 2)}<span class="metric-unit ml-1.5 text-xs"
-							>{displayUnit(headline.unit) ?? ''}</span
-						>
-					</p>
-					<p
-						class="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-text-muted sm:justify-end"
-					>
-						{#if headlineChange !== null}
-							<span class="inline-flex items-center gap-0.5 font-medium text-text-secondary">
-								{#if headlineChange > 0}
-									<IconArrowUp class="size-3.5" aria-hidden="true" />
-								{:else if headlineChange < 0}
-									<IconArrowDown class="size-3.5" aria-hidden="true" />
-								{:else}
-									<IconMinus class="size-3.5" aria-hidden="true" />
-								{/if}
-								{headlineChange > 0 ? '+' : ''}{formatNumber(headlineChange, 2)}
-							</span>
-							<span class="whitespace-nowrap"
-								>sejak {formatDayMonthTimeWIB(headline.points[0].time)} ·</span
-							>
-						{/if}
-						<span class="whitespace-nowrap"
-							>pembacaan {formatDayMonthTimeWIB(headline.stats.latest.time)} WIB</span
-						>
-					</p>
-				</div>
+<section aria-label={chart.title}>
+	<div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+		<h2 class="section-title">
+			{chart.title}
+			{#if chart.rightUnit}
+				<span class="font-normal text-text-muted"
+					>kiri {displayUnit(chart.leftUnit) ?? '—'}, kanan {displayUnit(chart.rightUnit)}</span
+				>
+			{:else if chart.leftUnit}
+				<span class="font-normal text-text-muted">{displayUnit(chart.leftUnit)}</span>
 			{/if}
-		</div>
+		</h2>
 
-		{#if !chart.hasData}
-			<div
-				class="mt-4 flex h-[220px] items-center justify-center border-y border-surface-overlay bg-surface-base/40 px-4 text-center text-xs text-text-muted"
-			>
-				Belum ada data pada periode ini.
+		{#if headline?.stats}
+			<div class="text-left sm:text-right">
+				<p class="stat-label">
+					Nilai terkini{#if !isSingleSeries}&nbsp;· {headline.name}{/if}
+				</p>
+				<p class="metric-value mt-0.5 text-2xl font-semibold tracking-tight">
+					{formatNumber(headline.stats.latest.value, 2)}<span class="metric-unit ml-1.5 text-xs"
+						>{displayUnit(headline.unit) ?? ''}</span
+					>
+				</p>
+				<p
+					class="mt-0.5 flex flex-wrap items-center gap-x-1 gap-y-0.5 text-xs text-text-muted sm:justify-end"
+				>
+					{#if headlineChange !== null}
+						<span class="inline-flex items-center gap-0.5 font-medium text-text-secondary">
+							{#if headlineChange > 0}
+								<IconArrowUp class="size-3.5" aria-hidden="true" />
+							{:else if headlineChange < 0}
+								<IconArrowDown class="size-3.5" aria-hidden="true" />
+							{:else}
+								<IconMinus class="size-3.5" aria-hidden="true" />
+							{/if}
+							{headlineChange > 0 ? '+' : ''}{formatNumber(headlineChange, 2)}
+						</span>
+						<span class="whitespace-nowrap"
+							>sejak {formatDayMonthTimeWIB(headline.points[0].time)} ·</span
+						>
+					{/if}
+					<span class="whitespace-nowrap"
+						>pembacaan {formatDayMonthTimeWIB(headline.stats.latest.time)} WIB</span
+					>
+				</p>
 			</div>
-		{:else}
-			<div
-				class="mt-4"
-				role="img"
-				aria-label={`Grafik ${chart.title} dengan tooltip nilai per waktu`}
-			>
+		{/if}
+	</div>
+
+	{#if !chart.hasData}
+		<div
+			class="panel mt-4 flex h-[220px] items-center justify-center px-4 text-center text-sm text-text-muted"
+		>
+			Belum ada data pada periode ini.
+		</div>
+	{:else}
+		<div class="frame mt-4 p-5">
+			{#if !isSingleSeries}
+				<!-- Keterangan di atas grafik: dibaca sebelum garisnya; angkanya di tabel bawah. -->
+				<ul class="mb-3 flex flex-wrap gap-x-5 gap-y-1 text-compact text-text-secondary">
+					{#each chart.series as view (view.id)}
+						<li class="flex items-center gap-1.5">
+							<span
+								class={`h-0.5 w-4 shrink-0 rounded-full ${view.isStep ? 'opacity-70' : ''}`}
+								style:background-color={view.color}
+							></span>
+							{view.name}
+							{#if view.axis === 'right'}<span class="text-text-muted">(kanan)</span>{/if}
+						</li>
+					{/each}
+				</ul>
+			{/if}
+			<div role="img" aria-label={`Grafik ${chart.title} dengan tooltip nilai per waktu`}>
 				<div class="h-[280px] w-full">
 					<Chart
 						data={chart.data}
@@ -268,39 +279,41 @@
 					</Chart>
 				</div>
 			</div>
-		{/if}
+		</div>
+	{/if}
 
-		{#if isSingleSeries && headline?.stats}
-			{@const stats = headline.stats}
-			<dl class="mt-3 grid grid-cols-3 border-t border-surface-overlay pt-3">
-				{#each [{ label: 'Rata-rata', value: stats.average }, { label: 'Minimum', value: stats.minimum }, { label: 'Maksimum', value: stats.maximum }] as statistic (statistic.label)}
-					<div class="border-surface-overlay px-1 not-first:border-l not-first:pl-3 sm:px-3">
-						<dt class="stat-label">{statistic.label}</dt>
-						<dd class="metric-value mt-0.5 text-sm text-text-strong">
-							{formatNumber(statistic.value, 2)}<span class="metric-unit ml-1"
-								>{displayUnit(headline.unit) ?? ''}</span
-							>
-						</dd>
-					</div>
-				{/each}
-			</dl>
-		{:else if chart.series.length > 0}
-			<div class="mt-3 overflow-x-auto border-t border-surface-overlay">
-				<table class="w-full min-w-[520px] border-collapse text-left">
+	{#if isSingleSeries && headline?.stats}
+		{@const stats = headline.stats}
+		<dl class="panel mt-4 grid grid-cols-3 gap-4 px-6 py-4">
+			{#each [{ label: 'Rata-rata', value: stats.average }, { label: 'Minimum', value: stats.minimum }, { label: 'Maksimum', value: stats.maximum }] as statistic (statistic.label)}
+				<div>
+					<dt class="stat-label">{statistic.label}</dt>
+					<dd class="metric-value mt-1 text-base">
+						{formatNumber(statistic.value, 2)}<span class="metric-unit ml-1"
+							>{displayUnit(headline.unit) ?? ''}</span
+						>
+					</dd>
+				</div>
+			{/each}
+		</dl>
+	{:else if chart.series.length > 0}
+		<div class="frame mt-4">
+			<div class="overflow-x-auto">
+				<table class="list-table min-w-[520px]">
 					<thead>
-						<tr class="border-b border-surface-overlay">
-							<th class="table-head-cell py-2 pr-3">Deret</th>
-							<th class="table-head-cell px-2 py-2 text-right">Terkini</th>
-							<th class="table-head-cell px-2 py-2 text-right">Rata-rata</th>
-							<th class="table-head-cell px-2 py-2 text-right">Min</th>
-							<th class="table-head-cell py-2 pl-2 text-right">Maks</th>
+						<tr>
+							<th>Deret</th>
+							<th class="text-right">Terkini</th>
+							<th class="text-right">Rata-rata</th>
+							<th class="text-right">Min</th>
+							<th class="text-right">Maks</th>
 						</tr>
 					</thead>
 					<tbody>
 						{#each chart.series as view (view.id)}
-							<tr class="border-b border-surface-overlay last:border-b-0">
-								<th scope="row" class="py-2 pr-3 text-left font-normal">
-									<span class="flex items-center gap-2 text-xs text-text-secondary">
+							<tr>
+								<th scope="row">
+									<span class="flex items-center gap-2 text-text-primary">
 										<span
 											class={`h-0.5 w-4 shrink-0 rounded-full ${view.isStep ? 'opacity-70' : ''}`}
 											style:background-color={view.color}
@@ -312,63 +325,61 @@
 								</th>
 								{#if view.stats}
 									<td
-										class="metric-value px-2 py-2 text-right text-xs text-text-primary"
+										class="metric-value text-right"
 										title={formatDayMonthTimeWIB(view.stats.latest.time)}
 									>
 										{formatNumber(view.stats.latest.value, 2)}{unitLabel(view.unit)}
 									</td>
-									<td class="metric-value px-2 py-2 text-right text-xs text-text-secondary">
+									<td class="text-right font-mono tabular-nums">
 										{formatNumber(view.stats.average, 2)}
 									</td>
-									<td class="metric-value px-2 py-2 text-right text-xs text-text-secondary">
+									<td class="text-right font-mono tabular-nums">
 										{formatNumber(view.stats.minimum, 2)}
 									</td>
-									<td class="metric-value py-2 pl-2 text-right text-xs text-text-secondary">
+									<td class="text-right font-mono tabular-nums">
 										{formatNumber(view.stats.maximum, 2)}
 									</td>
 								{:else}
-									<td colspan="4" class="py-2 pl-2 text-right text-xs text-text-muted">
-										Belum ada data
-									</td>
+									<td colspan="4" class="text-right text-text-muted">Belum ada data</td>
 								{/if}
 							</tr>
 						{/each}
 					</tbody>
 				</table>
 			</div>
-		{/if}
+		</div>
+	{/if}
 
-		{#if references.length > 0}
-			<!--
-				Batas tertulis dengan jaraknya ke nilai terkini, termasuk yang terlalu
-				jauh untuk digambar tanpa meratakan garis datanya.
-			-->
-			<ul class="mt-3 flex flex-col gap-1.5 border-t border-surface-overlay pt-3">
-				{#each references as reference (reference.key)}
-					<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs">
-						<span
-							aria-hidden="true"
-							class="w-4 shrink-0 border-t-[1.5px] border-dashed border-status-warning-strong"
-						></span>
-						<span class="text-text-secondary">{reference.label}</span>
-						<span class="metric-value text-text-primary">
-							{formatNumber(reference.value, 2)}{unitLabel(reference.unit)}
-						</span>
-						{#if reference.distanceFromLatest !== null}
-							<span class="text-text-muted">· {describeDistance(reference)}</span>
-						{/if}
-						{#if !reference.isOnChart}
-							<span class="text-text-muted">· di luar rentang grafik</span>
-						{/if}
-					</li>
-				{/each}
-			</ul>
-		{/if}
+	{#if references.length > 0}
+		<!--
+			Batas tertulis dengan jaraknya ke nilai terkini, termasuk yang terlalu
+			jauh untuk digambar tanpa meratakan garis datanya.
+		-->
+		<ul class="mt-4 flex flex-col gap-1.5">
+			{#each references as reference (reference.key)}
+				<li class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-compact">
+					<span
+						aria-hidden="true"
+						class="w-4 shrink-0 border-t-[1.5px] border-dashed border-status-warning-strong"
+					></span>
+					<span class="text-text-secondary">{reference.label}</span>
+					<span class="metric-value text-text-primary">
+						{formatNumber(reference.value, 2)}{unitLabel(reference.unit)}
+					</span>
+					{#if reference.distanceFromLatest !== null}
+						<span class="text-text-muted">· {describeDistance(reference)}</span>
+					{/if}
+					{#if !reference.isOnChart}
+						<span class="text-text-muted">· di luar rentang grafik</span>
+					{/if}
+				</li>
+			{/each}
+		</ul>
+	{/if}
 
-		{#if chart.series.some((view) => view.isTruncated)}
-			<p class="mt-2 text-xs text-status-warning-strong">
-				Sebagian deret dipotong pada batas 5.000 titik — perkecil rentang untuk melihat semuanya.
-			</p>
-		{/if}
-	</div>
-</article>
+	{#if chart.series.some((view) => view.isTruncated)}
+		<p class="mt-3 text-xs text-status-warning-strong">
+			Sebagian deret dipotong pada batas 5.000 titik — perkecil rentang untuk melihat semuanya.
+		</p>
+	{/if}
+</section>

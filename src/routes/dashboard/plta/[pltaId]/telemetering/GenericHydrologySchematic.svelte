@@ -7,7 +7,7 @@
 	let { plantName }: { plantName: string } = $props();
 </script>
 
-<article class="overflow-hidden rounded-xl border border-border-subtle bg-surface-raised">
+<article class="frame">
 	<div class="border-b border-border-subtle px-5 py-4">
 		<h3 class="card-title">Skema Hidrologi</h3>
 	</div>

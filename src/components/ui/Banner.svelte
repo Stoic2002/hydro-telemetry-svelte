@@ -4,7 +4,7 @@
 
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import IconX from '~icons/ph/x';
+	import IconX from '~icons/ph/x-light';
 
 	interface Props {
 		tone: BannerTone;
@@ -34,28 +34,28 @@
 		{ container: string; marker: string; title: string; body: string }
 	> = {
 		info: {
-			container: 'border-status-info/25 bg-status-info-soft',
+			container: 'bg-status-info-soft',
 			marker: 'bg-status-info text-white',
 			title: 'text-status-info',
-			body: 'text-status-info'
+			body: 'text-text-strong'
 		},
 		warning: {
-			container: 'border-status-warning-strong/25 bg-status-warning-soft',
+			container: 'bg-status-warning-soft',
 			marker: 'bg-status-warning-strong text-white',
 			title: 'text-status-warning-strong',
-			body: 'text-status-warning-strong'
+			body: 'text-text-strong'
 		},
 		danger: {
-			container: 'border-status-danger-strong/25 bg-status-danger-soft',
+			container: 'bg-status-danger-soft',
 			marker: 'bg-status-danger-strong text-white',
 			title: 'text-status-danger-strong',
-			body: 'text-status-danger-strong'
+			body: 'text-text-strong'
 		},
 		success: {
-			container: 'border-status-success-strong/25 bg-status-success-soft',
+			container: 'bg-status-success-soft',
 			marker: 'bg-status-success-strong text-white',
 			title: 'text-status-success-strong',
-			body: 'text-status-success-strong'
+			body: 'text-text-strong'
 		}
 	};
 
@@ -64,7 +64,7 @@
 
 <div
 	role={tone === 'danger' ? 'alert' : undefined}
-	class={`flex items-start gap-2.5 rounded-lg border px-3.5 py-3 ${config.container} ${className}`}
+	class={`flex items-start gap-2.5 rounded-lg px-4 py-3 ${config.container} ${className}`}
 >
 	<span
 		aria-hidden="true"
@@ -88,7 +88,7 @@
 			title={dismissLabel}
 			class={`-mt-0.5 -mr-1 flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-black/5 ${config.title}`}
 		>
-			<IconX class="size-3.5" aria-hidden="true" />
+			<IconX class="size-4" aria-hidden="true" />
 		</button>
 	{/if}
 </div>

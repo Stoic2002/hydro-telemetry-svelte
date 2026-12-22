@@ -21,15 +21,15 @@ describe('DashboardShellSkeleton', () => {
 		expect(sidebar).not.toBeNull();
 		// Lebar dan offset ini harus cocok dengan DashboardLayout, kalau tidak
 		// konten akan bergeser saat shell aslinya menggantikan skeleton.
-		expect(sidebar).toHaveClass('w-64');
-		expect(container.querySelector('main')?.parentElement).toHaveClass('lg:ml-64');
+		expect(sidebar).toHaveClass('w-60');
+		expect(container.querySelector('main')?.parentElement).toHaveClass('lg:ml-60');
 	});
 
 	it('memakai padding konten yang sama seperti layout asli', () => {
 		const main = shell('/dashboard/overview').querySelector('main');
 
 		expect(main).toHaveClass('max-w-[1440px]');
-		expect(main).toHaveClass('lg:p-6');
+		expect(main).toHaveClass('lg:px-8');
 	});
 
 	it('mengumumkan dirinya sebagai status pemuatan', () => {

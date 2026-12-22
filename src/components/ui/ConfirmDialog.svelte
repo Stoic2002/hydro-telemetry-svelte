@@ -40,9 +40,9 @@
 		ConfirmDialogVariant,
 		{ icon: string; button: 'danger' | 'primary' }
 	> = {
-		danger: { icon: 'bg-status-danger-soft text-status-danger-strong', button: 'danger' },
-		warning: { icon: 'bg-status-warning-soft text-status-warning-strong', button: 'primary' },
-		primary: { icon: 'bg-brand-tint text-brand-primary-strong', button: 'primary' }
+		danger: { icon: 'text-status-danger-strong', button: 'danger' },
+		warning: { icon: 'text-status-warning-strong', button: 'primary' },
+		primary: { icon: 'text-brand-primary-strong', button: 'primary' }
 	};
 
 	const styles = $derived(variantStyles[variant]);
@@ -59,27 +59,24 @@
 
 		<AlertDialog.Content
 			escapeKeydownBehavior={isConfirming ? 'ignore' : 'close'}
-			class="fixed top-1/2 left-1/2 z-100 w-[calc(100vw-2rem)] max-w-[380px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border-subtle bg-surface-raised p-6 shadow-dialog outline-none"
+			class="fixed top-1/2 left-1/2 z-100 w-[calc(100vw-2rem)] max-w-[420px] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-border-subtle bg-surface-raised p-6 shadow-dialog outline-none"
 		>
-			<div class={`flex size-11 items-center justify-center rounded-full ${styles.icon}`}>
+			<AlertDialog.Title
+				class="flex items-center gap-2 text-lg leading-snug font-semibold tracking-[-0.015em] text-text-primary"
+			>
 				{#if icon}
-					{@render icon()}
-				{:else}
-					<span aria-hidden="true" class="font-mono text-lg leading-none font-semibold">!</span>
+					<span aria-hidden="true" class={`shrink-0 ${styles.icon}`}>{@render icon()}</span>
 				{/if}
-			</div>
-
-			<AlertDialog.Title class="mt-3.5 text-base font-semibold text-text-primary">
 				{title}
 			</AlertDialog.Title>
 
 			<AlertDialog.Description
-				class="mt-1.5 text-sm leading-relaxed text-text-muted [&_strong]:font-semibold [&_strong]:text-text-secondary"
+				class="mt-2 text-sm leading-relaxed text-text-secondary [&_strong]:font-semibold [&_strong]:text-text-primary"
 			>
 				{@render description()}
 			</AlertDialog.Description>
 
-			<div class="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+			<div class="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<Button
 					type="button"
 					variant="ghost"

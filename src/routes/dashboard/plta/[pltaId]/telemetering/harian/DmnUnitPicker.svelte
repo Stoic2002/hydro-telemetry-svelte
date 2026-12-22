@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconGauge from '~icons/ph/gauge';
+	import IconGauge from '~icons/ph/gauge-light';
 	import type { DmnUnit } from '$features/hydrology';
 	import { formatNumber } from '$shared/utils/number';
 
@@ -73,8 +73,8 @@
 {#if units.length > 0}
 	<div class="flex flex-col gap-2">
 		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-			<span class="flex items-center gap-1.5 text-xs font-medium text-text-secondary">
-				<IconGauge class="size-3.5 shrink-0 text-text-muted" aria-hidden="true" />
+			<span class="flex items-center gap-1.5 text-compact font-medium text-text-strong">
+				<IconGauge class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
 				<!-- Redaksi review klien 13 Nov 2026; dulu "Unit beban penuh". -->
 				Pilih Beban Unit untuk Perkiraan Service Hour
 			</span>
@@ -89,33 +89,31 @@
 		</div>
 
 		<div class="flex flex-wrap items-center gap-1.5">
-			{#each units as item (item.unit)}
-				{@const isOn =
-					manualDmn === undefined &&
-					(selectedUnits.length === 0 || selectedUnits.includes(item.unit))}
-				<button
-					type="button"
-					role="switch"
-					aria-checked={isOn}
-					aria-label={`Unit ${item.unit}, ${formatNumber(item.dmnMw, 1)} MW`}
-					disabled={isBusy || manualDmn !== undefined}
-					onclick={() => toggleUnit(item.unit)}
-					class={`inline-flex h-7 items-center rounded-lg border px-2 text-xs font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-						isOn
-							? 'border-brand-tint-border bg-brand-tint text-brand-primary-pressed'
-							: 'border-border-subtle bg-surface-base text-text-muted hover:border-border-strong'
-					}`}
-				>
-					U{item.unit}
-				</button>
-			{/each}
+			<div class="segmented">
+				{#each units as item (item.unit)}
+					{@const isOn =
+						manualDmn === undefined &&
+						(selectedUnits.length === 0 || selectedUnits.includes(item.unit))}
+					<button
+						type="button"
+						role="switch"
+						aria-checked={isOn}
+						aria-label={`Unit ${item.unit}, ${formatNumber(item.dmnMw, 1)} MW`}
+						disabled={isBusy || manualDmn !== undefined}
+						onclick={() => toggleUnit(item.unit)}
+						class="segmented-item"
+					>
+						U{item.unit}
+					</button>
+				{/each}
+			</div>
 
 			{#if !isManualOpen}
 				<button
 					type="button"
 					disabled={isBusy}
 					onclick={() => (isManualOpen = true)}
-					class="h-7 px-1.5 text-xs font-medium text-brand-primary-strong transition-colors hover:text-brand-primary-pressed disabled:opacity-50"
+					class="h-8 cursor-pointer px-1.5 text-compact text-brand-primary-strong transition-colors hover:text-brand-primary-pressed disabled:opacity-50"
 				>
 					DMN manual
 				</button>
@@ -132,21 +130,16 @@
 					placeholder={String(totalDmn)}
 					disabled={isBusy}
 					bind:value={manualDraft}
-					class="field h-7 w-24 text-compact"
+					class="field h-8 w-24 text-compact"
 				/>
-				<button
-					type="button"
-					disabled={isBusy}
-					onclick={applyManual}
-					class="h-7 rounded-lg border border-border-subtle px-2 text-xs font-medium text-text-secondary transition-colors hover:border-border-strong disabled:opacity-50"
-				>
+				<button type="button" disabled={isBusy} onclick={applyManual} class="btn btn-ghost btn-sm">
 					Terapkan
 				</button>
 				<button
 					type="button"
 					disabled={isBusy}
 					onclick={clearManual}
-					class="h-7 px-1.5 text-xs font-medium text-text-muted transition-colors hover:text-text-primary disabled:opacity-50"
+					class="h-8 cursor-pointer px-1.5 text-compact text-text-muted transition-colors hover:text-text-primary disabled:opacity-50"
 				>
 					Batal
 				</button>

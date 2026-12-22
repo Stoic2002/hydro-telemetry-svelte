@@ -20,13 +20,12 @@
 	}
 </script>
 
-<div class="rounded-xl border border-border-subtle bg-surface-raised">
+<div class="panel">
 	<ErrorState
 		title="Data PLTA belum dapat dimuat"
 		description={page.error?.message ??
 			'Terjadi gangguan saat menyiapkan data PLTA. Coba lagi, atau pilih PLTA lain dari sidebar.'}
 		onRetry={retry}
 		{isRetrying}
-		class="py-10"
 	/>
 </div>

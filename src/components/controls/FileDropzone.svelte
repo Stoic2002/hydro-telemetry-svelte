@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconUploadCloud from '~icons/ph/cloud-arrow-up';
+	import IconUploadCloud from '~icons/ph/upload-simple-light';
 
 	interface Props {
 		/** Nilai `accept` untuk input berkas. */
@@ -60,12 +60,12 @@
 			open();
 		}
 	}}
-	class={`flex min-h-[190px] flex-col items-center justify-center rounded-xl border-2 border-dashed px-5 py-8 text-center transition-colors ${
+	class={`flex min-h-[190px] flex-col items-center justify-center rounded-xl border border-dashed px-5 py-8 text-center transition-colors ${
 		disabled
-			? 'cursor-not-allowed border-border-subtle bg-surface-base opacity-60'
+			? 'cursor-not-allowed border-border-subtle bg-surface-overlay opacity-60'
 			: isDragging
 				? 'cursor-pointer border-brand-primary-strong bg-brand-tint'
-				: 'cursor-pointer border-border-strong bg-surface-base hover:border-brand-primary-strong'
+				: 'cursor-pointer border-border-strong bg-surface-overlay hover:border-text-muted'
 	}`}
 >
 	<input

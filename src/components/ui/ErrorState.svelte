@@ -29,7 +29,7 @@
 </script>
 
 <div class={`px-6 py-12 text-center ${className}`}>
-	<p class="text-sm font-medium text-text-primary">{title}</p>
+	<p class="text-sm font-semibold text-text-primary">{title}</p>
 	<p class="mx-auto mt-1 max-w-sm text-sm text-text-muted">{description}</p>
 	{#if onRetry}
 		<div class="mt-4 flex justify-center">

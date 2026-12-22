@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconCaretDown from '~icons/ph/caret-down';
-	import IconDownload from '~icons/ph/download-simple';
+	import IconDownload from '~icons/ph/download-simple-light';
 	import IconInfo from '~icons/ph/info';
 
 	import FileDropzone from '$components/controls/FileDropzone.svelte';
@@ -164,8 +164,8 @@
 </script>
 
 <div class="flex flex-col gap-6">
-	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_268px]">
-		<div class="flex flex-col gap-5">
+	<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
+		<div class="flex min-w-0 flex-col gap-8">
 			{#if !selectedFile}
 				<FileDropzone
 					accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -198,7 +198,7 @@
 							type="button"
 							onclick={() => void uploadWorkbook()}
 							disabled={isUploading}
-							class="btn btn-primary mt-2.5 h-10 w-full"
+							class="btn btn-primary mt-2.5 w-full"
 						>
 							{isUploading ? 'Sedang mengunggah…' : 'Unggah sekarang'}
 						</button>
@@ -221,23 +221,23 @@
 					<h2 class="section-title">Baris bermasalah</h2>
 					<p class="mt-1 text-xs text-text-muted">Perbaiki lalu unggah ulang.</p>
 
-					<div class="mt-3 overflow-x-auto">
-						<table class="w-full min-w-[440px] border-collapse text-left">
+					<div class="frame mt-3 overflow-x-auto">
+						<table class="list-table min-w-[440px]">
 							<thead>
-								<tr class="bg-surface-overlay">
-									<th class="table-head-cell w-20 px-3 py-2">Baris</th>
-									<th class="table-head-cell w-36 px-3 py-2">Kode PLTA</th>
-									<th class="table-head-cell px-3 py-2">Keterangan</th>
+								<tr>
+									<th class="w-20">Baris</th>
+									<th class="w-36">Kode PLTA</th>
+									<th>Keterangan</th>
 								</tr>
 							</thead>
 							<tbody>
 								{#each rowErrors as row (`${row.row}-${row.pltaCode ?? ''}`)}
-									<tr class="border-b border-border-subtle">
-										<td class="px-3 py-2.5 font-mono text-xs text-text-secondary">{row.row}</td>
-										<td class="px-3 py-2.5 font-mono text-xs text-text-secondary">
+									<tr>
+										<td class="font-mono">{row.row}</td>
+										<td class="font-mono">
 											{row.pltaCode ?? '—'}
 										</td>
-										<td class="px-3 py-2.5 text-sm text-text-secondary">{row.message}</td>
+										<td>{row.message}</td>
 									</tr>
 								{/each}
 							</tbody>
@@ -250,9 +250,9 @@
 				<section>
 					<h2 class="section-title">Hasil unggahan</h2>
 
-					<div class="mt-3 grid grid-cols-3 gap-px overflow-hidden rounded-xl bg-border-subtle">
+					<div class="panel mt-3 grid grid-cols-3 gap-4 px-6 py-5">
 						{#each [{ label: 'Baris diproses', value: result.processedRows }, { label: 'Data baru', value: result.created }, { label: 'Data diperbarui', value: result.updated }] as item (item.label)}
-							<div class="bg-surface-raised px-4 py-3">
+							<div>
 								<p class="stat-label">{item.label}</p>
 								<p class="metric-value mt-1 text-xl font-semibold">{item.value}</p>
 							</div>
@@ -299,7 +299,7 @@
 			/>
 		</div>
 
-		<aside class="flex flex-col gap-3.5 rounded-xl bg-surface-overlay p-4">
+		<aside class="panel flex flex-col gap-4 p-5">
 			<p class="card-title">Template</p>
 
 			<Select
@@ -319,9 +319,9 @@
 				type="button"
 				onclick={() => void downloadTemplate()}
 				disabled={templateMutation.isPending}
-				class="btn btn-ghost btn-sm h-9"
+				class="btn btn-ghost btn-sm"
 			>
-				<IconDownload class="size-3.5" />
+				<IconDownload class="size-4" />
 				{templateMutation.isPending ? 'Menyiapkan…' : 'Unduh Template'}
 			</button>
 

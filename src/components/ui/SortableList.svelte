@@ -1,6 +1,6 @@
 <script lang="ts" generics="T">
 	import { tick, type Snippet } from 'svelte';
-	import IconGrip from '~icons/ph/dots-six-vertical';
+	import IconGrip from '~icons/ph/dots-six-vertical-light';
 	import { moveItem } from '$shared/utils/array';
 
 	interface Props {

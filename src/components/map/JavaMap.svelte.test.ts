@@ -243,9 +243,8 @@ describe('hujan terukur', () => {
 		renderWithRain();
 
 		// Soedirman hujan dan Sidorejo diam: keduanya dirinci, tanpa baris ringkasan kering.
-		expect(
-			screen.getByText('0,6 mm/jam · Sangat ringan · 10:00–11:00 · ARR_ST02')
-		).toBeInTheDocument();
+		expect(screen.getByText('0,6 mm/jam')).toBeInTheDocument();
+		expect(screen.getByText('Sangat ringan · 10:00–11:00 · ARR_ST02')).toBeInTheDocument();
 		expect(screen.queryByText(/Tidak hujan di/)).not.toBeInTheDocument();
 	});
 });

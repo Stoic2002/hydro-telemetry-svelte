@@ -53,11 +53,10 @@
 -->
 {#snippet plantList(list: OverviewPlantAchievement[], isMuted = false)}
 	{@const showPeriod = needsPeriod(list)}
-	<ol class={`text-sm ${list.length > 6 ? 'gap-x-6 sm:columns-2' : ''}`}>
+	<ol class={`text-compact ${list.length > 6 ? 'gap-x-8 sm:columns-2' : ''}`}>
 		{#each list as plant, index (`${plant.pltaId}-${plant.period}`)}
-			<li class="flex break-inside-avoid items-baseline gap-2 py-0.5">
-				<span class="w-5 shrink-0 text-right font-mono text-xs text-text-muted tabular-nums"
-					>{index + 1}.</span
+			<li class="flex break-inside-avoid items-baseline gap-2 border-b border-border-subtle py-1.5">
+				<span class="w-5 shrink-0 font-mono text-xs text-text-muted tabular-nums">{index + 1}.</span
 				>
 				<span class="min-w-0 flex-1 truncate">
 					{#if isMuted}
@@ -79,14 +78,14 @@
 	</ol>
 {/snippet}
 
-<section aria-label={`Status per PLTA s.d. ${through}`} class="mt-4">
-	<h3 class="text-sm font-medium text-text-primary">
+<section aria-label={`Status per PLTA s.d. ${through}`} class="mt-6">
+	<h3 class="card-title">
 		Status per PLTA <span class="font-normal text-text-muted">· akumulasi s.d. {through}</span>
 	</h3>
-	<div class="mt-2 grid gap-3 md:grid-cols-2">
+	<div class="mt-3 grid items-start gap-4 md:grid-cols-2">
 		{#each SIDES as side (side.key)}
-			<div class="flex flex-col gap-3 rounded-lg border border-border-subtle p-3">
-				<p class="text-xs font-medium text-text-secondary">{side.title}</p>
+			<div class="panel flex flex-col gap-4 p-5">
+				<p class="text-sm font-semibold text-text-primary">{side.title}</p>
 				{#if side.plants.notAchieved.length + side.plants.achieved.length === 0}
 					<p class="text-sm text-text-muted">Belum ada PLTA yang bisa dinilai.</p>
 				{/if}

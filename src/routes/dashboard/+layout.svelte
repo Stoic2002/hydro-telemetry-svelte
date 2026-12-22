@@ -4,19 +4,19 @@
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 
-	import IconLayoutDashboard from '~icons/ph/squares-four';
-	import IconActivity from '~icons/ph/activity';
-	import IconTrendingUp from '~icons/ph/trend-up';
-	import IconChart from '~icons/ph/chart-bar';
-	import IconFileText from '~icons/ph/file-text';
-	import IconUpload from '~icons/ph/cloud-arrow-up';
-	import IconDatabase from '~icons/ph/database';
-	import IconUsers from '~icons/ph/users';
-	import IconLogout from '~icons/ph/sign-out';
-	import IconSidebar from '~icons/ph/sidebar-simple';
-	import IconCaretDoubleLeft from '~icons/ph/caret-double-left';
-	import IconMenu from '~icons/ph/list';
-	import IconX from '~icons/ph/x';
+	import IconLayoutDashboard from '~icons/ph/squares-four-light';
+	import IconWaves from '~icons/ph/waves-light';
+	import IconBinoculars from '~icons/ph/binoculars-light';
+	import IconChart from '~icons/ph/chart-bar-light';
+	import IconFileText from '~icons/ph/file-text-light';
+	import IconUpload from '~icons/ph/upload-simple-light';
+	import IconDatabase from '~icons/ph/database-light';
+	import IconUsers from '~icons/ph/users-light';
+	import IconLogout from '~icons/ph/sign-out-light';
+	import IconSidebar from '~icons/ph/sidebar-simple-light';
+	import IconCaretDoubleLeft from '~icons/ph/caret-double-left-light';
+	import IconMenu from '~icons/ph/list-light';
+	import IconX from '~icons/ph/x-light';
 
 	import {
 		UPLOAD_PATH,
@@ -80,7 +80,7 @@
 	);
 	/**
 	 * Selama tersembunyi sidebar tetap selebar mode tampil terakhirnya. Dulu
-	 * `collapsed` ikut `false` saat tersembunyi, jadi rail melebar ke 256 px di
+	 * `collapsed` ikut `false` saat tersembunyi, jadi rail melebar ke 240 px di
 	 * luar layar: menyembunyikan dan memunculkannya kembali terlihat melebar
 	 * dulu lalu menyusut ke rail.
 	 */
@@ -101,7 +101,7 @@
 	 * 72 px — jadi tidak bergeser di mode mana pun.
 	 */
 	const SIDEBAR_TOGGLE_CLASS =
-		'hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary lg:flex';
+		'hidden size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted transition-colors hover:bg-control-hover hover:text-text-primary lg:flex';
 
 	let sidebarElement = $state<HTMLElement | null>(null);
 	let collapseButton = $state<HTMLButtonElement | null>(null);
@@ -232,10 +232,10 @@
 	<aside
 		bind:this={sidebarElement}
 		inert={isSidebarInert}
-		class={`fixed inset-y-0 left-0 z-40 flex w-64 max-w-[85vw] flex-col border-r border-border-subtle bg-surface-raised transition-[width,transform] duration-300 ${
+		class={`fixed inset-y-0 left-0 z-40 flex w-60 max-w-[85vw] flex-col border-r border-border-subtle bg-surface-base transition-[width,transform] duration-300 ${
 			isSidebarHidden ? 'lg:-translate-x-full' : 'lg:translate-x-0'
 		} ${isMobileSidebarOpen ? 'translate-x-0' : '-translate-x-full'} ${
-			collapsed ? 'lg:w-[72px]' : 'lg:w-64'
+			collapsed ? 'lg:w-[72px]' : 'lg:w-60'
 		}`}
 	>
 		<!--
@@ -245,7 +245,7 @@
 			ada di dasar sidebar, di atas menu akun (16 Des 2026).
 		-->
 		<div
-			class={`flex h-[72px] shrink-0 items-center gap-2 border-b border-border-subtle px-4 ${
+			class={`flex h-[72px] shrink-0 items-center gap-1.5 px-4 ${
 				collapsed ? 'lg:justify-center lg:px-0' : ''
 			}`}
 		>
@@ -262,11 +262,13 @@
 			</button>
 
 			<div
-				class={`flex min-w-0 items-center gap-2.5 overflow-hidden ${collapsed ? 'lg:hidden' : ''}`}
+				class={`flex min-w-0 items-center gap-2 overflow-hidden ${collapsed ? 'lg:hidden' : ''}`}
 			>
-				<img src={logoUrl} alt="Logo" class="size-9 shrink-0 rounded-md object-contain" />
+				<img src={logoUrl} alt="Logo" class="size-8 shrink-0 rounded-md object-contain" />
 				<div class="flex flex-col whitespace-nowrap">
-					<span class="font-sans text-base leading-tight font-bold text-text-primary">
+					<span
+						class="font-sans text-sm leading-tight font-semibold tracking-[-0.01em] text-text-primary"
+					>
 						PLTA Monitoring
 					</span>
 					<span class="font-sans text-2xs leading-normal text-text-muted">Jawa Tengah</span>
@@ -290,9 +292,12 @@
 			pada tautan tetap memicu click.
 		-->
 		<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-		<nav class="flex flex-1 flex-col gap-0.5 overflow-y-auto p-3" onclick={closeMobileSidebar}>
+		<nav
+			class="flex flex-1 flex-col gap-0.5 overflow-y-auto px-3 py-2"
+			onclick={closeMobileSidebar}
+		>
 			<NavItem href={getUnscopedDashboardPath('overview')} end {collapsed} label="Overview">
-				{#snippet icon()}<IconLayoutDashboard class="size-[18px]" />{/snippet}
+				{#snippet icon()}<IconLayoutDashboard class="size-5" />{/snippet}
 			</NavItem>
 
 			<NavGroup
@@ -301,7 +306,7 @@
 				href={dashboardPath('telemetering/bulanan')}
 				isActive={isTelemeteringActive}
 			>
-				{#snippet icon()}<IconActivity class="size-[18px]" />{/snippet}
+				{#snippet icon()}<IconWaves class="size-5" />{/snippet}
 				<NavSubItem
 					inFlyout={collapsed}
 					onNavigate={closeMobileSidebar}
@@ -317,33 +322,33 @@
 			</NavGroup>
 
 			<NavItem href={forecastingPath} {collapsed} label="Forecasting">
-				{#snippet icon()}<IconTrendingUp class="size-[18px]" />{/snippet}
+				{#snippet icon()}<IconBinoculars class="size-5" />{/snippet}
 			</NavItem>
 
 			<NavItem href={dashboardPath('trends')} {collapsed} label="Tren & Grafik">
-				{#snippet icon()}<IconChart class="size-[18px]" />{/snippet}
+				{#snippet icon()}<IconChart class="size-5" />{/snippet}
 			</NavItem>
 
 			<NavItem href={dashboardPath('laporan')} {collapsed} label="Laporan">
-				{#snippet icon()}<IconFileText class="size-[18px]" />{/snippet}
+				{#snippet icon()}<IconFileText class="size-5" />{/snippet}
 			</NavItem>
 
 			{#if showMonthlyUpload}
 				<!-- Excel bulanan, prakiraan hujan, dan kurva EVA per PLTA dalam satu menu. -->
 				<NavItem href={UPLOAD_PATH} {collapsed} label="Upload">
-					{#snippet icon()}<IconUpload class="size-[18px]" />{/snippet}
+					{#snippet icon()}<IconUpload class="size-5" />{/snippet}
 				</NavItem>
 			{/if}
 
 			{#if showDataTools}
 				<NavItem href="/dashboard/catalog" end {collapsed} label="Katalog Data">
-					{#snippet icon()}<IconDatabase class="size-[18px]" />{/snippet}
+					{#snippet icon()}<IconDatabase class="size-5" />{/snippet}
 				</NavItem>
 			{/if}
 
 			{#if showUserManagement}
 				<NavItem href={dashboardPath('user-management')} {collapsed} label="User Management">
-					{#snippet icon()}<IconUsers class="size-[18px]" />{/snippet}
+					{#snippet icon()}<IconUsers class="size-5" />{/snippet}
 				</NavItem>
 			{/if}
 		</nav>
@@ -358,14 +363,14 @@
 				type="button"
 				aria-label="Sembunyikan menu navigasi"
 				title={`Sembunyikan menu (${shortcutLabel})`}
-				class={`flex w-full cursor-pointer items-center gap-2.5 overflow-hidden rounded-lg px-3 py-1.5 text-sm whitespace-nowrap text-text-muted transition-colors duration-[0.12s] hover:bg-surface-overlay hover:text-text-primary ${
-					collapsed ? 'justify-center px-0 py-2' : ''
+				class={`flex h-8 cursor-pointer items-center gap-2.5 overflow-hidden rounded-full whitespace-nowrap text-text-muted transition-colors duration-150 hover:bg-control hover:text-text-primary ${
+					collapsed ? 'mx-auto w-9 justify-center' : 'w-full px-3'
 				}`}
 				onclick={() => void setSidebarMode('hidden')}
 			>
-				<IconCaretDoubleLeft aria-hidden="true" class="size-[18px] shrink-0" />
+				<IconCaretDoubleLeft aria-hidden="true" class="size-5 shrink-0" />
 				{#if !collapsed}
-					<span class="font-sans text-sm text-text-secondary">Sembunyikan menu</span>
+					<span class="font-sans text-compact text-text-secondary">Sembunyikan menu</span>
 				{/if}
 			</button>
 		</div>
@@ -378,7 +383,7 @@
 		-->
 		{#if user}
 			<div
-				class={`shrink-0 border-t border-border-subtle p-2 transition-all duration-300 ${
+				class={`mx-3 shrink-0 border-t border-border-subtle py-2 transition-all duration-300 ${
 					collapsed ? 'lg:flex lg:justify-center' : ''
 				}`}
 			>
@@ -419,18 +424,18 @@
 
 	<div
 		class={`flex min-h-screen min-w-0 flex-1 flex-col transition-[margin] duration-300 ${
-			isSidebarHidden ? 'lg:ml-0' : collapsed ? 'lg:ml-[72px]' : 'lg:ml-64'
+			isSidebarHidden ? 'lg:ml-0' : collapsed ? 'lg:ml-[72px]' : 'lg:ml-60'
 		}`}
 	>
 		<header
-			class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border-subtle bg-surface-raised/95 px-4 backdrop-blur lg:hidden"
+			class="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-3 border-b border-border-subtle bg-surface-base/95 px-4 backdrop-blur lg:hidden"
 		>
 			<button
 				bind:this={mobileMenuButton}
 				type="button"
 				aria-label="Buka menu navigasi"
 				aria-expanded={isMobileSidebarOpen}
-				class="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-subtle text-text-subtle hover:bg-surface-base"
+				class="btn btn-ghost size-9 shrink-0 px-0"
 				onclick={() => void openMobileSidebar()}
 			>
 				<IconMenu class="size-5" />
@@ -440,7 +445,7 @@
 		</header>
 
 		<main
-			class={`mx-auto w-full max-w-[1440px] min-w-0 flex-1 p-3 sm:p-4 lg:p-6 ${
+			class={`mx-auto w-full max-w-[1440px] min-w-0 flex-1 p-4 lg:px-8 lg:pt-6 lg:pb-12 ${
 				isSidebarHidden ? 'lg:pl-16' : ''
 			}`}
 		>

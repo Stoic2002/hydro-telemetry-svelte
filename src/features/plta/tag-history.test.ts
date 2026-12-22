@@ -51,4 +51,22 @@ describe('riwayat konfigurasi tag', () => {
 		).toStrictEqual([{ key: 'rumus', label: 'Rumus', before: 'a + b', after: 'a * b' }]);
 		expect(tagChangeLines('hapus', null)).toStrictEqual([]);
 	});
+
+	it('bidang berisi objek menampilkan alamatnya, bukan "[object Object]"', () => {
+		const lines = tagChangeLines('ubah', {
+			sebelum: { sumber_cadangan: null },
+			sesudah: { sumber_cadangan: { protocol: 'opcua', address: 'ns=2;s=PB03.flow' } }
+		});
+		expect(lines).toStrictEqual([
+			{
+				key: 'sumber_cadangan',
+				label: 'Meter cadangan',
+				before: '—',
+				after: 'ns=2;s=PB03.flow'
+			}
+		]);
+		expect(tagChangeLines('ubah', { sesudah: { sumber_cadangan: { aktif: true } } })[0].after).toBe(
+			'{"aktif":true}'
+		);
+	});
 });

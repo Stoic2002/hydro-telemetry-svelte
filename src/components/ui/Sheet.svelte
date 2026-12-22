@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { Dialog } from 'bits-ui';
-	import IconX from '~icons/ph/x';
+	import IconX from '~icons/ph/x-light';
 	import ConfirmDialog from './ConfirmDialog.svelte';
 
 	interface Props {
@@ -42,6 +42,17 @@
 	}: Props = $props();
 
 	let isDiscardConfirmOpen = $state(false);
+	let content = $state<HTMLElement | null>(null);
+
+	/**
+	 * Fokus awal ke panelnya, bukan ke elemen pertama di dalamnya: pada panel
+	 * yang keterangannya memuat ikon (i), fokus itu langsung membuka tooltip dan
+	 * menutupi isian (22 Des 2026).
+	 */
+	function focusPanel(event: Event) {
+		event.preventDefault();
+		content?.focus();
+	}
 
 	function guardAccidentalClose(event: Event) {
 		if (!isDismissible || !isDirty) return;
@@ -65,17 +76,19 @@
 		<Dialog.Overlay class="fixed inset-0 z-100 bg-scrim" />
 
 		<Dialog.Content
+			bind:ref={content}
+			onOpenAutoFocus={focusPanel}
 			interactOutsideBehavior={isDismissible ? 'close' : 'ignore'}
 			escapeKeydownBehavior={isDismissible ? 'close' : 'ignore'}
 			onInteractOutside={guardAccidentalClose}
 			onEscapeKeydown={guardAccidentalClose}
-			class="fixed inset-y-0 right-0 z-100 flex h-full w-full max-w-[480px] flex-col border-l border-border-subtle bg-surface-raised shadow-[-12px_0_32px_rgb(0_0_0/10%)] outline-none"
+			class="fixed inset-y-0 right-0 z-100 flex h-full w-full max-w-[480px] flex-col border-l border-border-subtle bg-surface-raised shadow-panel outline-none"
 		>
-			<header
-				class="flex items-start justify-between gap-3 border-b border-border-subtle px-5 py-4"
-			>
+			<header class="flex items-start justify-between gap-3 px-6 pt-5 pb-3">
 				<div class="min-w-0 flex-1">
-					<Dialog.Title class="text-base font-semibold tracking-[-0.01em] text-text-primary">
+					<Dialog.Title
+						class="text-lg leading-snug font-semibold tracking-[-0.015em] text-text-primary"
+					>
 						{title}
 					</Dialog.Title>
 					{#if description}
@@ -88,18 +101,18 @@
 				<Dialog.Close
 					aria-label="Tutup panel"
 					disabled={!isDismissible}
-					class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border-subtle text-text-muted transition-colors hover:bg-surface-overlay hover:text-text-primary disabled:cursor-not-allowed disabled:opacity-50"
+					class="icon-btn -mt-0.5 -mr-1.5"
 				>
-					<IconX class="size-3.5" />
+					<IconX class="size-4.5" />
 				</Dialog.Close>
 			</header>
 
-			<div class="min-h-0 flex-1 overflow-y-auto px-5 py-5">
+			<div class="min-h-0 flex-1 overflow-y-auto px-6 pt-3 pb-6">
 				{@render children()}
 			</div>
 
 			{#if footer}
-				<footer class="border-t border-border-subtle px-5 py-3.5">
+				<footer class="border-t border-border-subtle px-6 py-4">
 					{@render footer()}
 				</footer>
 			{/if}

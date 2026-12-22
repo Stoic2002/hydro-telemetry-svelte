@@ -1,8 +1,7 @@
 <script lang="ts">
 	import IconRefresh from '~icons/ph/arrow-clockwise';
-	import IconPlus from '~icons/ph/plus';
-	import IconSave from '~icons/ph/floppy-disk';
-	import IconX from '~icons/ph/x';
+	import IconPlus from '~icons/ph/plus-light';
+	import IconX from '~icons/ph/x-light';
 	import Button from '$components/controls/Button.svelte';
 	import Input from '$components/controls/Input.svelte';
 	import Select from '$components/controls/Select.svelte';
@@ -170,7 +169,7 @@
 					}}
 					class="inline-flex cursor-pointer items-center gap-1 font-medium underline underline-offset-2"
 				>
-					<IconRefresh class="size-3" />
+					<IconRefresh class="size-3.5" />
 					Coba lagi
 				</button>
 			</span>
@@ -207,7 +206,7 @@
 					disabled={isPending || candidateToAdd === ''}
 					onclick={addCandidate}
 				>
-					{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+					{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 					Tambah
 				</Button>
 			</div>
@@ -217,12 +216,16 @@
 					{draft.length} dari maks. {TREND_LIST_LIMITS.items} item{groupNames.length > 0
 						? ` · grup: ${groupNames.join(', ')}`
 						: ''}
+					{#if draft.length > 0}
+						<!-- "Tambah metrik" hanya berisi yang belum dipakai; yang sudah dipakai dicari di sini. -->
+						<span class="block"
+							>Metrik yang sudah dipakai ada di daftar ini, bukan di Tambah metrik.</span
+						>
+					{/if}
 				</p>
 
 				{#if draft.length === 0}
-					<p
-						class="rounded-xl border border-dashed border-border-subtle px-4 py-6 text-center text-xs text-text-muted"
-					>
+					<p class="panel px-4 py-6 text-center text-xs text-text-muted">
 						Daftar kosong. Tambahkan metrik di atas — tanpa daftar, halaman Tren menampilkan grafik
 						satu parameter.
 					</p>
@@ -249,9 +252,9 @@
 										disabled={isPending}
 										onclick={() => (removeTarget = item)}
 										aria-label={`Buang ${item.defaultLabel} dari daftar`}
-										class="flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-text-muted hover:bg-surface-overlay hover:text-status-danger-strong"
+										class="icon-btn hover:text-status-danger-strong"
 									>
-										<IconX class="size-4" aria-hidden="true" />
+										<IconX class="size-4.5" aria-hidden="true" />
 									</button>
 								</div>
 								<div class="grid grid-cols-[1fr_120px] gap-2">
@@ -325,7 +328,6 @@
 				disabled={!isDraftReady || !isDirty || problems.length > 0}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconSave class="size-4" />{/snippet}
 				{isPending ? 'Menyimpan…' : 'Simpan daftar'}
 			</Button>
 		</div>

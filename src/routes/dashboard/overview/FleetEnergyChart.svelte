@@ -47,23 +47,20 @@
 	);
 </script>
 
-<section
-	aria-label={`Energi seluruh PLTA ${summary.year}`}
-	class="rounded-xl border border-border-subtle bg-surface-raised p-4 sm:p-6"
->
+<section aria-label={`Energi seluruh PLTA ${summary.year}`}>
 	<!--
 		Cakupan di kanan judul, sama dengan kartu Ringkasan (10 Des 2026). Dulu
 		satu kalimat jingga panjang di bawah judul ("Jumlah seluruh PLTA. Pada
 		September 2026: target dari 12 PLTA, prediksi dari 12 PLTA, …"); kini
 		hanya hitungan yang belum lengkap yang berwarna.
 	-->
-	<div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1">
-		<div>
-			<h2 class="card-title">Energi seluruh PLTA {summary.year}</h2>
-			<p class="mt-0.5 text-xs text-text-muted">Jumlah seluruh PLTA per bulan</p>
-		</div>
+	<div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+		<h2 class="section-title">
+			Energi seluruh PLTA {summary.year}
+			<span class="font-normal text-text-muted">Jumlah seluruh PLTA per bulan</span>
+		</h2>
 		{#if totalQuery.isSuccess}
-			<p class="flex flex-wrap items-center gap-x-1.5 text-xs text-text-muted">
+			<p class="flex flex-wrap items-center gap-x-1.5 text-compact text-text-muted">
 				{#if latest}
 					<span>Terisi {months[latest.month - 1]?.label}:</span>
 					{#each coverage as item, index (item.label)}
@@ -95,7 +92,7 @@
 	<div class="mt-3">
 		{#if totalQuery.isLoading}
 			<div role="status" aria-label="Memuat grafik energi seluruh PLTA">
-				<div class="skeleton-shimmer h-[300px] rounded-xl"></div>
+				<div class="skeleton-shimmer h-[380px] rounded-lg"></div>
 				<span class="sr-only">Memuat grafik energi seluruh PLTA...</span>
 			</div>
 		{:else if totalQuery.isError}
@@ -105,7 +102,9 @@
 				onRetry={() => void totalQuery.refetch()}
 			/>
 		{:else}
-			<MonthlyEnergyChart {months} unit={rows[0]?.energyUnit} />
+			<div class="frame p-5">
+				<MonthlyEnergyChart {months} unit={rows[0]?.energyUnit} />
+			</div>
 		{/if}
 	</div>
 </section>

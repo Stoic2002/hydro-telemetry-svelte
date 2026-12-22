@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import IconPlay from '~icons/ph/play';
+	import IconPlay from '~icons/ph/play-light';
 	import Button from '$components/controls/Button.svelte';
 	import Banner from '$components/ui/Banner.svelte';
 	import Sheet from '$components/ui/Sheet.svelte';
@@ -88,7 +88,7 @@
 				onclick={() => void runTest(tag.id)}
 				class="w-full sm:w-auto"
 			>
-				{#snippet leftIcon()}<IconPlay class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconPlay class="size-4.5" />{/snippet}
 				Uji lagi
 			</Button>
 		</div>

@@ -1,8 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page as currentPage } from '$app/state';
-	import IconBuilding from '~icons/ph/buildings';
-	import IconRefresh from '~icons/ph/arrow-clockwise';
+	import IconBuilding from '~icons/ph/buildings-light';
+	import IconRefresh from '~icons/ph/arrow-clockwise-light';
 	import Select from '$components/controls/Select.svelte';
 	import Skeleton from '$components/controls/Skeleton.svelte';
 	import { getActivePLTAId } from '../active-plta-context';
@@ -43,21 +43,21 @@
 
 {#if plantsQuery.isPending}
 	<div role="status" aria-label="Memuat pilihan PLTA" class={`shrink-0 ${className}`}>
-		<Skeleton class="h-10 w-full rounded-lg sm:w-[260px]" />
+		<Skeleton class="h-9 w-full rounded-lg sm:w-[260px]" />
 		<span class="sr-only">Memuat pilihan PLTA...</span>
 	</div>
 {:else if plantsQuery.isError}
 	<button
 		type="button"
 		onclick={() => void plantsQuery.refetch()}
-		class={`btn btn-ghost h-10 w-full shrink-0 border-status-danger-strong/30 text-status-danger-strong sm:w-[260px] ${className}`}
+		class={`btn btn-ghost h-9 w-full shrink-0 border-status-danger-strong/30 text-status-danger-strong sm:w-[260px] ${className}`}
 	>
-		<IconRefresh class="size-4" />
+		<IconRefresh class="size-4.5" />
 		Muat ulang daftar PLTA
 	</button>
 {:else if options.length === 0}
 	<div
-		class={`flex h-10 w-full shrink-0 items-center rounded-lg border border-border-subtle bg-surface-base px-3 text-xs text-text-muted sm:w-[260px] ${className}`}
+		class={`flex h-9 w-full shrink-0 items-center rounded-lg border border-border-subtle bg-surface-base px-3 text-xs text-text-muted sm:w-[260px] ${className}`}
 	>
 		Belum ada PLTA tersedia
 	</div>

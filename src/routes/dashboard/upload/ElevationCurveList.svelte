@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconRefresh from '~icons/ph/arrow-clockwise';
-	import IconTrash from '~icons/ph/trash';
+	import IconTrash from '~icons/ph/trash-light';
 	import IconWarning from '~icons/ph/warning';
 	import Badge from '$components/controls/Badge.svelte';
 	import Banner from '$components/ui/Banner.svelte';
@@ -135,33 +135,31 @@
 				onclick={() => void curvesQuery.refetch()}
 				class="inline-flex cursor-pointer items-center gap-1 font-medium underline underline-offset-2"
 			>
-				<IconRefresh class="size-3" />
+				<IconRefresh class="size-3.5" />
 				Coba lagi
 			</button>
 		</Banner>
 	{:else if curves.length === 0}
-		<div
-			class="mt-3 rounded-xl border border-dashed border-border-subtle px-4 py-4 text-sm text-text-muted"
-		>
+		<div class="panel mt-3 px-5 py-4 text-sm text-text-muted">
 			Belum ada kurva untuk {plantName}. Unggah berkas Excel kurva di atas.
 		</div>
 	{:else}
-		<div class="mt-3 overflow-x-auto rounded-xl border border-border-subtle">
-			<table class="w-full min-w-[640px] border-collapse text-left">
+		<div class="frame mt-3 overflow-x-auto">
+			<table class="list-table min-w-[640px]">
 				<thead>
-					<tr class="border-b border-border-subtle bg-surface-overlay/50">
-						<th class="table-head-cell px-3.5 py-2">Tahun</th>
-						<th class="table-head-cell px-3.5 py-2">Status</th>
-						<th class="table-head-cell px-3.5 py-2 text-right">Titik</th>
-						<th class="table-head-cell px-3.5 py-2 text-right">Elevasi (mdpl)</th>
-						<th class="table-head-cell px-3.5 py-2 text-right">Aksi</th>
+					<tr>
+						<th>Tahun</th>
+						<th>Status</th>
+						<th class="text-right">Titik</th>
+						<th class="text-right">Elevasi (mdpl)</th>
+						<th class="text-right">Aksi</th>
 					</tr>
 				</thead>
 				<tbody>
 					{#each curves as curve (curve.id)}
-						<tr class="border-b border-surface-overlay align-top last:border-b-0">
-							<td class="px-3.5 py-2.5 text-sm font-medium text-text-primary">{curve.year}</td>
-							<td class="px-3.5 py-2.5">
+						<tr>
+							<td class="font-medium text-text-primary">{curve.year}</td>
+							<td>
 								<span class="flex flex-wrap items-center gap-1.5">
 									<Badge tone={curve.status === 'published' ? 'green' : 'amber'}>
 										{curve.status === 'published' ? 'Published' : 'Draft'}
@@ -184,20 +182,20 @@
 									</p>
 								{/if}
 							</td>
-							<td class="metric-value px-3.5 py-2.5 text-right text-sm text-text-secondary">
+							<td class="text-right font-mono tabular-nums">
 								{formatNumber(curve.pointCount, 0)}
 							</td>
-							<td class="metric-value px-3.5 py-2.5 text-right text-xs text-text-secondary">
+							<td class="text-right font-mono tabular-nums">
 								{elevationRange(curve)}
 							</td>
-							<td class="px-3.5 py-2.5">
+							<td>
 								<span class="flex justify-end gap-1.5">
 									{#if curve.status === 'draft'}
 										<button
 											type="button"
 											disabled={isBusy}
 											onclick={() => void publish(curve)}
-											class="btn btn-primary btn-sm h-8"
+											class="btn btn-primary btn-sm"
 										>
 											Publish
 										</button>
@@ -207,16 +205,16 @@
 											onclick={() => (pendingDelete = curve)}
 											aria-label={`Hapus kurva draft ${curve.year}`}
 											title="Hapus kurva draft"
-											class="btn btn-ghost btn-sm h-8 text-status-danger-strong"
+											class="btn btn-ghost btn-sm text-status-danger-strong"
 										>
-											<IconTrash class="size-3.5" aria-hidden="true" />
+											<IconTrash class="size-4" aria-hidden="true" />
 										</button>
 									{:else}
 										<button
 											type="button"
 											disabled={isBusy}
 											onclick={() => requestDraft(curve)}
-											class="btn btn-ghost btn-sm h-8"
+											class="btn btn-ghost btn-sm"
 										>
 											Jadikan draft
 										</button>

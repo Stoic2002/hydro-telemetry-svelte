@@ -2,8 +2,8 @@
 	import { goto } from '$app/navigation';
 	// `page` sudah dipakai untuk nomor halaman tabel.
 	import { page as appPage } from '$app/state';
-	import IconDownload from '~icons/ph/download-simple';
-	import IconPlus from '~icons/ph/plus';
+	import IconDownload from '~icons/ph/download-simple-light';
+	import IconPlus from '~icons/ph/plus-light';
 
 	import Badge, { type BadgeTone } from '$components/controls/Badge.svelte';
 	import Button from '$components/controls/Button.svelte';
@@ -298,12 +298,12 @@
 
 {#snippet tableHead()}
 	<thead>
-		<tr class="h-9 border-b border-border-subtle bg-surface-overlay">
-			<th class="table-head-cell px-4 text-left">Laporan</th>
-			<th class="table-head-cell px-4 text-left">Periode</th>
-			<th class="table-head-cell px-4 text-left">Dibuat</th>
-			<th class="table-head-cell px-4 text-left">Status</th>
-			<th class="table-head-cell px-4 text-right">Aksi</th>
+		<tr>
+			<th>Laporan</th>
+			<th>Periode</th>
+			<th>Dibuat</th>
+			<th>Status</th>
+			<th class="text-right">Aksi</th>
 		</tr>
 	</thead>
 {/snippet}
@@ -321,13 +321,8 @@
 			{:else}
 				<PlantSwitcher page="laporan" />
 				{#if canCreate}
-					<Button
-						type="button"
-						size="lg"
-						onclick={() => (isQuerySheetOpen = true)}
-						class="whitespace-nowrap"
-					>
-						{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+					<Button type="button" onclick={() => (isQuerySheetOpen = true)} class="whitespace-nowrap">
+						{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 						Buat Laporan
 					</Button>
 				{/if}
@@ -348,14 +343,12 @@
 		role="tabpanel"
 		aria-labelledby={`laporan-tab-${activeTab}`}
 		tabindex="0"
-		class="flex flex-col gap-6 rounded-lg"
+		class="flex flex-col gap-4 rounded-lg"
 	>
 		{#if activeTab === 'hidrologi'}
 			<HydrologyReportDownloads />
 		{:else}
-			<div
-				class="flex flex-col gap-2.5 border-b border-border-subtle pb-4 sm:flex-row sm:items-center"
-			>
+			<div class="flex flex-col gap-2.5 sm:flex-row sm:items-center">
 				<SearchForm
 					bind:value={searchInput}
 					placeholder="Cari nama laporan…"
@@ -366,7 +359,7 @@
 				/>
 				<div class="flex items-center justify-between gap-3 sm:ml-auto">
 					{#if !reportsQuery.isError}
-						<span class="shrink-0 text-xs text-text-muted">{total} laporan</span>
+						<span class="shrink-0 text-compact text-text-muted">{total} laporan</span>
 					{/if}
 					<!-- Unduhan langsung tanpa antrean; dulu kartu permanen di atas daftar. -->
 					{#key pltaId}
@@ -379,9 +372,7 @@
 				</div>
 			</div>
 
-			<section
-				class="flex flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised"
-			>
+			<section class={reports.length > 0 || reportsQuery.isLoading ? 'frame' : ''}>
 				<RefetchBar isRefetching={reportsQuery.isFetching && !reportsQuery.isLoading} />
 
 				{#if reportsQuery.isError}
@@ -393,69 +384,67 @@
 					/>
 				{:else if reportsQuery.isLoading}
 					<div class="overflow-x-auto" role="status" aria-label="Memuat daftar laporan">
-						<table class="w-full min-w-[900px] border-collapse text-left">
+						<table class="list-table min-w-[900px]">
 							{@render tableHead()}
 							<tbody><ResourceTableSkeleton columns={5} rows={PAGE_LIMIT} /></tbody>
 						</table>
 						<span class="sr-only">Memuat daftar laporan...</span>
 					</div>
 				{:else if reports.length === 0}
-					<div class="p-5">
-						<EmptyState
-							title={search ? 'Laporan tidak ditemukan' : 'Belum ada laporan'}
-							description={search
-								? 'Coba kata kunci lain atau kosongkan pencarian.'
-								: canCreate
-									? 'Laporan yang Anda buat akan muncul di daftar ini.'
-									: 'Laporan yang dibuat operator akan muncul di daftar ini.'}
-						/>
-					</div>
+					<EmptyState
+						title={search ? 'Laporan tidak ditemukan' : 'Belum ada laporan'}
+						description={search
+							? 'Coba kata kunci lain atau kosongkan pencarian.'
+							: canCreate
+								? 'Laporan yang Anda buat akan muncul di daftar ini.'
+								: 'Laporan yang dibuat operator akan muncul di daftar ini.'}
+					/>
 				{:else}
 					<div class="overflow-x-auto">
-						<table class="w-full min-w-[900px] border-collapse text-left">
+						<table class="list-table min-w-[900px]">
 							{@render tableHead()}
-							<tbody class="divide-y divide-surface-overlay">
+							<tbody>
 								{#each reports as report (report.id)}
 									{@const statusMeta = STATUS_META[report.status]}
-									<tr class="hover:bg-surface-base/70">
-										<td class="px-4 py-2.5">
-											<p class="text-sm font-medium text-text-primary">
+									<tr>
+										<td>
+											<p class="font-medium text-text-primary">
 												{report.template === 'timeseries'
 													? 'Laporan Parameter'
 													: 'Laporan Historis'}
 											</p>
-											<p class="mt-0.5 max-w-md truncate text-xs text-text-muted">
+											<p class="max-w-md truncate text-xs text-text-muted">
 												{REPORT_TYPES[report.type]} · {report.parameters
 													?.map(formatParameterLabel)
 													.join(', ') || 'semua parameter'}
 											</p>
 										</td>
-										<td class="px-4 py-2.5 font-mono text-xs text-text-secondary tabular-nums">
+										<td class="font-mono tabular-nums">
 											{formatDayMonthYearWIB(report.periodStart)} – {formatDayMonthYearWIB(
 												report.periodEnd
 											)}
 										</td>
-										<td class="px-4 py-2.5 font-mono text-xs text-text-secondary tabular-nums">
+										<td class="font-mono tabular-nums">
 											{formatDayMonthYearTimeWIB(report.createdAt)}
-											<span class="mt-0.5 block font-sans text-xs text-text-muted">
+											<span class="block font-sans text-xs text-text-muted">
 												{report.requestedBy
 													? `oleh ${report.requestedBy}`
 													: 'pembuat tidak diketahui'}
 											</span>
 										</td>
-										<td class="px-4 py-2.5">
+										<td>
 											<Badge tone={statusMeta.tone} spinning={report.status === 'processing'}>
 												{statusMeta.label}
 											</Badge>
 										</td>
-										<td class="px-4 py-2.5 text-right">
+										<td class="text-right">
 											<button
 												type="button"
 												disabled={report.status !== 'completed' || downloadMutation.isPending}
 												onclick={() => void downloadReport(report)}
-												class="btn btn-ghost btn-sm text-brand-primary-strong"
+												class="btn btn-ghost btn-sm"
 											>
-												<IconDownload class="size-3.5" />
+												<IconDownload class="size-4" />
 												Unduh Excel
 											</button>
 										</td>
@@ -466,7 +455,7 @@
 					</div>
 				{/if}
 
-				{#if !reportsQuery.isLoading && !reportsQuery.isError}
+				{#if reports.length > 0 && !reportsQuery.isLoading && !reportsQuery.isError}
 					<TablePagination
 						{page}
 						{totalPages}
@@ -545,7 +534,7 @@
 					<div class="max-h-72 overflow-y-auto border-t border-border-subtle pr-1">
 						{#each parameterOptions as option (option.value)}
 							<label
-								class="flex cursor-pointer items-center gap-2.5 border-b border-surface-overlay py-2 last:border-b-0"
+								class="flex cursor-pointer items-center gap-2.5 border-b border-border-subtle py-2 last:border-b-0"
 							>
 								<input
 									type="checkbox"
@@ -585,7 +574,7 @@
 					disabled={createMutation.isPending || rangeError !== null}
 					class="w-full sm:w-auto"
 				>
-					{#snippet leftIcon()}<IconPlus class="size-4" />{/snippet}
+					{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
 					{createMutation.isPending ? 'Membuat…' : 'Buat Laporan'}
 				</Button>
 			</div>
