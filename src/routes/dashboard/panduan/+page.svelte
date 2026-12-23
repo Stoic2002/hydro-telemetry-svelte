@@ -1,32 +1,25 @@
 <script lang="ts">
-	import IconArrowRight from '~icons/ph/arrow-right';
+	import IconCaretDown from '~icons/ph/caret-down-light';
 	import IconSearch from '~icons/ph/magnifying-glass-light';
 
 	import Input from '$components/controls/Input.svelte';
 	import EmptyState from '$components/ui/EmptyState.svelte';
 	import PageHeader from '$components/ui/PageHeader.svelte';
 	import { authStore } from '$features/auth';
-	import { UPLOAD_PATH, getUnscopedDashboardPath } from '$features/plta';
-	import GuideExample from './GuideExample.svelte';
-	import GuideText from './GuideText.svelte';
-	import { GUIDE_CHAPTERS, filterGuideByAccess, searchGuide, type GuideChapterId } from './guide';
+	import GuideNotes from './GuideNotes.svelte';
+	import {
+		GUIDE_CHAPTERS,
+		filterGuideByAccess,
+		guideTaskPath,
+		featuredGuideTasks,
+		searchGuide
+	} from './guide';
 
 	/**
-	 * Tautan ke menu yang dibahas. Rute tanpa `pltaId` dialihkan sendiri ke PLTA
-	 * bawaan, jadi halaman ini tidak perlu memuat katalog PLTA.
+	 * Halaman depan Panduan: daftar tugas, bukan isinya. Sampai 23 Des 2026
+	 * seluruh isi (±5.700 kata) ada di satu halaman yang disusun per menu, dan
+	 * orang harus menebak menunya dulu sebelum menemukan caranya.
 	 */
-	const CHAPTER_LINKS: Partial<Record<GuideChapterId, string>> = {
-		overview: getUnscopedDashboardPath('overview'),
-		telemetering: getUnscopedDashboardPath('telemetering'),
-		forecasting: getUnscopedDashboardPath('forecasting'),
-		tren: getUnscopedDashboardPath('trends'),
-		laporan: getUnscopedDashboardPath('laporan'),
-		upload: UPLOAD_PATH,
-		katalog: '/dashboard/catalog',
-		'user-management': getUnscopedDashboardPath('user-management'),
-		profil: getUnscopedDashboardPath('account')
-	};
-
 	let query = $state('');
 
 	const readableChapters = $derived(filterGuideByAccess(GUIDE_CHAPTERS, authStore.user));
@@ -36,131 +29,115 @@
 		visibleChapters.reduce((total, chapter) => total + chapter.blocks.length, 0)
 	);
 
-	function anchorId(id: GuideChapterId): string {
-		return `bab-${id}`;
-	}
+	const featured = $derived(featuredGuideTasks(readableChapters));
+	/** Pertanyaan umum dijawab langsung di sini: jawabannya hanya satu dua kalimat. */
+	const taskChapters = $derived(visibleChapters.filter((chapter) => chapter.id !== 'faq'));
+	const faq = $derived(visibleChapters.find((chapter) => chapter.id === 'faq'));
 </script>
 
-<div class="flex flex-1 flex-col gap-10">
+<div class="flex flex-1 flex-col gap-8">
 	<PageHeader
 		title="Panduan Penggunaan"
-		description="Cara memakai setiap menu, disesuaikan dengan peran akun Anda"
+		description="Pilih yang ingin Anda lakukan. Isinya menyesuaikan peran akun Anda"
 	/>
 
-	<div class="grid items-start gap-8 lg:grid-cols-[200px_minmax(0,1fr)] xl:gap-12">
-		<aside class="flex flex-col gap-4 lg:sticky lg:top-6">
+	<div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+		<div class="w-full sm:w-96">
 			<Input
 				type="search"
-				size="sm"
 				bind:value={query}
-				placeholder="Cari di panduan…"
+				placeholder="Cari, mis. unduh laporan"
 				aria-label="Cari di panduan"
 				maxlength={100}
 			>
 				{#snippet leftIcon()}<IconSearch class="size-4.5" />{/snippet}
 			</Input>
+		</div>
+		{#if isSearching && visibleChapters.length > 0}
+			<p class="text-xs text-text-muted" role="status">
+				{matchedBlockCount} bagian cocok dengan “{query.trim()}”
+			</p>
+		{/if}
+	</div>
 
-			<nav aria-label="Daftar isi panduan" class="hidden lg:block">
-				<p class="table-head-cell px-3">Daftar isi</p>
-				<ul class="mt-2 flex flex-col gap-0.5">
-					{#each visibleChapters as chapter (chapter.id)}
+	{#if visibleChapters.length === 0}
+		<EmptyState
+			title="Panduan tidak ditemukan"
+			description="Coba kata lain, misalnya nama menu seperti “upload” atau “laporan”."
+		/>
+	{:else}
+		{#if !isSearching && featured.length > 0}
+			<section aria-labelledby="panduan-mulai">
+				<h2 id="panduan-mulai" class="section-title">Mulai dari sini</h2>
+				<ul class="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+					{#each featured as { chapter, block } (block.title)}
 						<li>
 							<a
-								href={`#${anchorId(chapter.id)}`}
-								class="flex h-8 items-center rounded-full px-3 text-compact text-text-secondary transition-colors hover:bg-control hover:text-text-primary"
+								href={guideTaskPath(chapter.id, block.title)}
+								class="panel block px-5 py-4 transition-colors hover:bg-control-hover"
 							>
-								{chapter.title}
+								<span class="block text-sm font-semibold text-text-primary">{block.title}</span>
+								<span class="mt-0.5 block text-xs text-text-muted">
+									{chapter.title} · {block.terms
+										? `${block.terms.length} istilah`
+										: `${block.steps?.length} langkah`}
+								</span>
 							</a>
 						</li>
 					{/each}
 				</ul>
-			</nav>
-		</aside>
+			</section>
+		{/if}
 
-		<div class="flex min-w-0 flex-col">
-			{#if isSearching && visibleChapters.length > 0}
-				<p class="mb-4 text-xs text-text-muted" role="status">
-					{matchedBlockCount} bagian cocok dengan “{query.trim()}”
-				</p>
-			{/if}
-
-			{#if visibleChapters.length === 0}
-				<EmptyState
-					title="Panduan tidak ditemukan"
-					description="Coba kata lain, misalnya nama menu seperti “upload” atau “laporan”."
-				/>
-			{:else}
-				{#each visibleChapters as chapter, chapterIndex (chapter.id)}
-					{@const link = CHAPTER_LINKS[chapter.id]}
+		{#if taskChapters.length > 0}
+			<!-- Kolom CSS, bukan grid: panjang tiap menu jauh berbeda dan grid menyisakan lubang. -->
+			<div class="gap-x-10 sm:columns-2 xl:columns-3">
+				{#each taskChapters as chapter (chapter.id)}
 					<section
-						id={anchorId(chapter.id)}
-						aria-labelledby={`${anchorId(chapter.id)}-judul`}
-						class={`scroll-mt-6 ${chapterIndex > 0 ? 'mt-10 border-t border-border-subtle pt-10' : ''}`}
+						id={`bab-${chapter.id}`}
+						aria-labelledby={`bab-${chapter.id}-judul`}
+						class="mb-9 scroll-mt-6 break-inside-avoid"
 					>
-						<div class="flex flex-wrap items-start justify-between gap-3">
-							<div class="min-w-0">
-								<h2 id={`${anchorId(chapter.id)}-judul`} class="section-title">
-									{chapter.title}
-								</h2>
-								<p class="mt-0.5 text-sm text-text-muted">{chapter.summary}</p>
-							</div>
-
-							{#if link}
-								<a href={link} class="btn btn-ghost btn-sm shrink-0">
-									Buka {chapter.title}
-									<IconArrowRight class="size-3.5" aria-hidden="true" />
-								</a>
-							{/if}
-						</div>
-
-						<div class="mt-6 grid gap-x-10 gap-y-8 xl:grid-cols-2">
+						<h2 id={`bab-${chapter.id}-judul`} class="text-sm font-semibold text-text-primary">
+							{chapter.title}
+						</h2>
+						<ul class="mt-1.5">
 							{#each chapter.blocks as block (block.title)}
-								<div class="min-w-0">
-									<h3 class="text-sm font-semibold text-text-primary">{block.title}</h3>
-
-									{#if block.steps}
-										<ol class="mt-2.5 flex flex-col gap-2">
-											{#each block.steps as step, stepIndex (stepIndex)}
-												<li class="flex gap-2.5 text-sm leading-relaxed text-text-secondary">
-													<span
-														aria-hidden="true"
-														class="w-4 shrink-0 font-semibold text-text-primary tabular-nums"
-													>
-														{stepIndex + 1}
-													</span>
-													<span class="min-w-0"><GuideText text={step} /></span>
-												</li>
-											{/each}
-										</ol>
-									{/if}
-
-									{#if block.notes}
-										<ul class={`flex flex-col gap-2 ${block.steps ? 'mt-3' : 'mt-2.5'}`}>
-											{#each block.notes as note, noteIndex (noteIndex)}
-												<li class="flex gap-2.5 text-sm leading-relaxed text-text-secondary">
-													<!--
-														Titik biasa, bukan ikon (i): di seluruh aplikasi (i) berarti
-														"ada tooltip di sini", dan di Panduan ia tidak bisa diklik.
-													-->
-													<span
-														aria-hidden="true"
-														class="mx-1.5 mt-[9px] size-1 shrink-0 rounded-full bg-text-muted"
-													></span>
-													<span class="min-w-0"><GuideText text={note} /></span>
-												</li>
-											{/each}
-										</ul>
-									{/if}
-
-									{#if block.example}
-										<GuideExample id={block.example} />
-									{/if}
-								</div>
+								<li class="border-b border-border-subtle">
+									<a
+										href={guideTaskPath(chapter.id, block.title)}
+										class="block py-2 text-sm text-text-secondary transition-colors hover:text-brand-primary-strong"
+									>
+										{block.title}
+									</a>
+								</li>
 							{/each}
-						</div>
+						</ul>
 					</section>
 				{/each}
-			{/if}
-		</div>
-	</div>
+			</div>
+		{/if}
+
+		{#if faq}
+			<section id="bab-faq" aria-labelledby="bab-faq-judul" class="max-w-3xl scroll-mt-6">
+				<h2 id="bab-faq-judul" class="section-title">{faq.title}</h2>
+				<div class="mt-2">
+					{#each faq.blocks as block (block.title)}
+						<details class="group border-b border-border-subtle" open={isSearching}>
+							<summary
+								class="flex cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm text-text-primary [&::-webkit-details-marker]:hidden"
+							>
+								{block.title}
+								<IconCaretDown
+									class="size-4 shrink-0 text-text-muted transition-transform group-open:rotate-180"
+									aria-hidden="true"
+								/>
+							</summary>
+							<div class="pb-4"><GuideNotes notes={block.notes ?? []} /></div>
+						</details>
+					{/each}
+				</div>
+			</section>
+		{/if}
+	{/if}
 </div>

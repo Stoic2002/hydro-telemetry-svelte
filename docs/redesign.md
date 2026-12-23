@@ -60,6 +60,25 @@ artikel.
 Tetap Phosphor (`~icons/ph/…`); ikon milik Anthropic tidak disalin. Yang diikuti
 ukurannya: grid 20, garis ±1 px, ujung bulat.
 
+Hal khas PLTA digambar sendiri (23 Des 2026: ikon umum dinilai "pasaran"),
+berkasnya di `src/shared/icons/` dan dipanggil `~icons/tele/<nama>`:
+
+| Ikon           | Dipakai untuk                 |
+| -------------- | ----------------------------- |
+| `site-map`     | Overview                      |
+| `hydrograph`   | Tren & Grafik                 |
+| `report`       | Laporan                       |
+| `sheet-upload` | Upload, pilih berkas Excel    |
+| `card-index`   | Katalog Data                  |
+| `operator`     | User Management, username     |
+| `plant`        | PLTA (pemilih, nama)          |
+| `turbine`      | beban unit untuk Service Hour |
+| `guide`        | Panduan                       |
+
+Menambah ikon: kotak 256, garis 12, ujung bulat, `currentColor` — setebal varian
+`-light`, jadi pakai `size-4` ke atas. Tanda yang artinya sudah dihafal orang
+(tambah, hapus, cari, unduh, unggah, tutup, panah) tetap Phosphor.
+
 | Ukuran                     | Varian                | Dipakai di                   |
 | -------------------------- | --------------------- | ---------------------------- |
 | `size-5` (20)              | `-light`              | menu sidebar, tombol ikon    |
@@ -90,7 +109,9 @@ warna zona memakai tinta gelapnya (`zone-*-ink`), bukan putih.
 ## Layar tanpa kerangka
 
 Login dan halaman 404 tidak memakai kartu: isinya langsung di atas kanvas.
-Halaman 404 rata tengah.
+Halaman 404 rata tengah, dengan angka kode besar yang diisi kontur waduk yang
+sama (23 Des 2026, pilihan user). Panel kontur di kanan hanya milik login: 404
+yang meniru susunan login terbaca sebagai diminta masuk lagi.
 
 **Login dua kolom mulai `lg`** (23 Des 2026, pilihan user dari empat contoh:
 lanskap, penampang PLTA, kontur, citra satelit): isian di kiri, gambar kontur
@@ -99,8 +120,16 @@ dari data ketinggian asli (ubin Terrarium z13 di `elevation-tiles-prod` AWS,
 bersumber SRTM tahun 2000): dihaluskan Gauss ±250 m, selang 5 m. Tepi waduk =
 isi banjir di sekitar 226 m dengan toleransi 1,5 m, dibatasi garis tanggul di
 barat — perkiraan (±4,2 km²) dan belum dicocokkan dengan kondisi sekarang. Garis
-di dalam air hanya sejajar tepi, **bukan** kedalaman. Halaman data tidak diberi
-gambar hiasan.
+di dalam air hanya sejajar tepi, **bukan** kedalaman. Halaman data yang berisi
+tidak diberi gambar hiasan.
+
+## Keadaan kosong
+
+`EmptyState` memuat kontur waduk yang sama, samar (42%) dan habis memudar
+sebelum teksnya (23 Des 2026, pilihan user dari lima contoh). Satu-satunya
+hiasan yang boleh ada di halaman data, karena hanya muncul saat tidak ada data.
+Kotak selebar satu kolom memakai `size="sm"`. Pesan satu baris di dalam bagian
+lain (akurasi prediksi, kurva EVA, ringkasan Overview) tetap teks polos.
 
 ## Phase
 

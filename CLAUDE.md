@@ -899,10 +899,19 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   `routes/dashboard/panduan/guide.ts`, bukan markup, dan disaring per role
   dengan aturan yang sama seperti menu (`canAccessDataTools`, `canManageUsers`)
   — Viewer tidak melihat bab Upload, Katalog Data, User Management, maupun
-  langkah input data. Tanpa screenshot supaya tidak basi; sebagai gantinya bagian
-  tertentu punya **contoh tampilan** (`GuideExample.svelte`) yang merender
-  komponen asli dengan data contoh di dalam wadah `inert`, jadi ikut berubah
-  bila komponennya berubah.
+  langkah input data. **Sejak 23 Des 2026 disusun per tugas** (pilihan user:
+  "ikuti nomor di gambar layar"; dulu ±5.700 kata dalam satu halaman per menu):
+  halaman depan hanya daftar judul tugas + Pertanyaan Umum yang dibuka di tempat,
+  dan tiap tugas punya alamat `/dashboard/panduan/<bab>/<judul>` — mengganti judul
+  mengganti alamatnya. Tugas ber-`screen` menampilkan langkah di kiri dan gambar
+  layar bernomor di kanan (`GuideScreen`, `panduan/screens/`): komponen asli dengan
+  data contoh, tetapi **susunannya ditulis ulang**, jadi bila tombol pindah tempat
+  di halaman asli gambarnya ikut dipindah. Satu langkah = satu `GuideTarget`
+  (dijaga uji). Sebelas tugas bergambar; sisanya teks, sebagian dengan **contoh
+  tampilan** (`GuideExample.svelte`) di dalam wadah `inert`. **Mengenal istilah
+  TMA, MOL, dan Head** memakai penampang PLTA (`PlantCrossSection`, skema; dasarnya
+  `plant-cross-section.svg`, garis dan label digambar komponen dalam ruang 1062×380); arti
+  kedelapan istilahnya ditulis FE dan belum dikonfirmasi tim teknis.
   **Nama tombol dan label di sana ditulis persis seperti di layar; kalau label
   sebuah halaman diubah, kalimat panduannya ikut diubah.** Penekanan
   `**tebal**` dirender tanpa `{@html}`.

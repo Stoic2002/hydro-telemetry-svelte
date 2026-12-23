@@ -26,23 +26,62 @@ export type GuideAccess = 'all' | 'dataTools' | 'userManagement';
 export type GuideExampleId =
 	| 'plant-switcher'
 	| 'roles'
-	| 'monthly-input-button'
 	| 'source-markers'
 	| 'dmn-picker'
-	| 'metric-row'
 	| 'forecast-controls'
 	| 'forecast-accuracy'
-	| 'trend-period'
-	| 'report-create'
-	| 'report-status'
 	| 'upload-tabs'
 	| 'excel-rejected'
 	| 'user-status';
 
+/**
+ * Gambar layar bernomor untuk sebuah tugas (23 Des 2026). Pemetaan id ke
+ * gambarnya ada di `GuideScreen.svelte`. Nomor di gambar = nomor langkahnya,
+ * jadi tiap langkah wajib punya satu sasaran di sana (dijaga uji).
+ */
+export type GuideScreenId =
+	| 'trend-chart'
+	| 'report-create'
+	| 'report-download'
+	| 'daily-input'
+	| 'monthly-input'
+	| 'monthly-excel'
+	| 'daily-excel'
+	| 'elevation-curve'
+	| 'rain-image'
+	| 'hourly-excel'
+	| 'hydrology-report';
+
+/** Halaman yang dibuka tombol "Buka …" bila berbeda dari menu babnya. */
+export type GuideDestination = 'harian';
+
+/** Istilah yang disorot di penampang PLTA (`PlantCrossSection.svelte`). */
+export type GuideTermId =
+	| 'inflow'
+	| 'spill-level'
+	| 'reservoir-level'
+	| 'effective-volume'
+	| 'minimum-level'
+	| 'turbine-flow'
+	| 'tailrace-level'
+	| 'head';
+
+export interface GuideTerm {
+	id: GuideTermId;
+	/** Sama persis dengan tulisannya di gambar. */
+	name: string;
+	meaning: string;
+}
+
 export interface GuideBlock {
+	/** Ditulis sebagai tugas ("Membuat laporan"), karena menjadi isi daftar Panduan. */
 	title: string;
 	example?: GuideExampleId;
-	/** Langkah berurutan, dirender sebagai daftar bernomor. */
+	screen?: GuideScreenId;
+	/** Istilah yang dijelaskan di atas penampang PLTA, menggantikan langkah. */
+	terms?: GuideTerm[];
+	opens?: GuideDestination;
+	/** Langkah berurutan. Pada tugas bergambar cukup satu kalimat; rinciannya di `notes`. */
 	steps?: string[];
 	/** Catatan tanpa urutan. */
 	notes?: string[];
@@ -94,7 +133,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				],
 				notes: [
 					'Filter yang sedang dipakai, seperti periode grafik, tetap dipertahankan saat berpindah PLTA.',
-					'**Overview** dan **Forecasting** tidak punya pemilih PLTA: Overview menampilkan seluruh Jawa Tengah, sedangkan Forecasting khusus PLTA Soedirman.'
+					'**Overview** dan **Forecasting** tidak punya pemilih PLTA: Overview menampilkan seluruh Jawa Tengah, sedangkan Forecasting khusus PB Soedirman.'
 				]
 			},
 			{
@@ -104,6 +143,17 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'**Viewer** — melihat Overview, Telemetering, Forecasting, Tren & Grafik, dan Laporan.',
 					'**Operator PLTA** — seperti Viewer, ditambah Upload, input data harian dan bulanan, serta Katalog Data.',
 					'**Super Admin** — seluruh menu, termasuk User Management.'
+				]
+			},
+			{
+				title: 'Yang bisa dilakukan Operator PLTA',
+				access: 'dataTools',
+				notes: [
+					'**Mengisi data** — per parameter lewat **Input data** di Hidrologi Harian, per PLTA lewat **Input data** di Hidrologi Bulanan, atau seluruh PLTA sekaligus lewat menu **Upload**.',
+					'**Memperbaiki data** — mengisi ulang nilainya, menghapus isian lewat tab **Hapus Data**, menghapus gambar hujan, dan mengatur kurva EVA.',
+					'**Mengatur panel harian** — menyembunyikan dan mengurutkan parameter lewat ikon pengatur di judul Hulu, Bendungan, atau Hilir.',
+					'**Membuat laporan** lewat **Buat Laporan**, dan mengatur batas valid tag lewat **Atur batas** di Katalog Data.',
+					'Yang hanya bisa dilakukan **Super Admin**: mengganti nama parameter, mengatur daftar tren, mengubah PLTA dan Wilayah Sungai, menambah atau mengubah parameter di Katalog Data, dan mengelola pengguna. Tombolnya tidak tampil untuk Operator PLTA; minta administrator bila perlu.'
 				]
 			},
 			{
@@ -140,7 +190,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				steps: ['Klik titik PLTA pada peta.', 'Halaman **Telemetering** PLTA tersebut terbuka.']
 			},
 			{
-				title: 'Awan hujan',
+				title: 'Melihat awan hujan',
 				steps: [
 					'Gunakan sakelar **Awan Hujan** di samping kanan peta (di bawah peta pada layar sempit) untuk menampilkan atau menyembunyikan sebaran awan hujan.',
 					'Waktu citra terakhir tertulis di baris **Citra terakhir**.'
@@ -151,7 +201,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Hujan terukur',
+				title: 'Membaca hujan terukur',
 				notes: [
 					'Berbeda dari citra awan yang hanya perkiraan, **Hujan terukur** berasal dari penakar hujan milik PLTA sendiri.',
 					'PLTA yang penakarnya mencatat hujan pada jam ini atau jam sebelumnya diberi cincin biru dan tanda tetes pada penandanya. Makin lebat hujannya, makin besar dan pekat cincinnya: di bawah 5, 5–10, dan 10 mm/jam ke atas. Arahkan kursor ke penanda untuk melihat nilainya.',
@@ -162,7 +212,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Ringkasan hidrologi seluruh PLTA',
+				title: 'Membaca ringkasan seluruh PLTA',
 				steps: [
 					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya Januari sampai bulan berjalan.',
 					'Pilih periode di baris tepat di bawah judulnya: **Dari** (bulan — atau **Sepanjang tahun** — dan tahun) dan **Sampai**. Kosongkan **Sampai** (—) untuk satu bulan saja; tekan tanda silang di sebelahnya untuk menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
@@ -189,7 +239,53 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		summary: 'Kondisi hidrologi bulanan dan harian per PLTA.',
 		blocks: [
 			{
-				title: 'Hidrologi Bulanan',
+				title: 'Mengenal istilah TMA, MOL, dan Head',
+				opens: 'harian',
+				terms: [
+					{
+						id: 'inflow',
+						name: 'Inflow',
+						meaning: 'Air yang masuk ke waduk tiap detik (m³/s). Dihitung, bukan diukur sensor.'
+					},
+					{
+						id: 'spill-level',
+						name: 'Batas TMA Limpas',
+						meaning: 'Di atas tinggi ini, air waduk mulai melimpah.'
+					},
+					{
+						id: 'reservoir-level',
+						name: 'TMA Waduk',
+						meaning: 'Tinggi muka air waduk, dalam meter di atas permukaan laut (mdpl).'
+					},
+					{
+						id: 'effective-volume',
+						name: 'Volume efektif',
+						meaning: 'Air di antara batas MOL dan TMA Waduk, yang bisa dipakai pembangkit.'
+					},
+					{
+						id: 'minimum-level',
+						name: 'Batas TMA MOL',
+						meaning: 'Muka air terendah untuk beroperasi (minimum operating level).'
+					},
+					{
+						id: 'turbine-flow',
+						name: 'Debit Turbin',
+						meaning: 'Air yang mengalir lewat turbin tiap detik (m³/s).'
+					},
+					{
+						id: 'tailrace-level',
+						name: 'TMA Tailrace',
+						meaning: 'Tinggi muka air di saluran keluar turbin.'
+					},
+					{
+						id: 'head',
+						name: 'Head',
+						meaning: 'Selisih TMA Waduk dan TMA Tailrace. Makin besar, makin banyak energinya.'
+					}
+				]
+			},
+			{
+				title: 'Membaca Hidrologi Bulanan',
 				steps: [
 					'Buka **Telemetering › Hidrologi Bulanan**.',
 					'Pilih bulan dan tahun di kanan atas, di sebelah pemilih PLTA.',
@@ -207,32 +303,37 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengisi ringkasan bulanan',
-				example: 'monthly-input-button',
+				screen: 'monthly-input',
 				access: 'dataTools',
 				steps: [
-					'Pada bagian **Ringkasan**, tekan **Input data** — atau **Edit data** bila periode itu sudah terisi.',
-					'Pilih kondisi hidrologi (target, prediksi, dan realisasi) — **Kering**, **Normal Kering**, **Normal**, **Normal Basah**, atau **Basah** — lalu isi inflow bulan ini (m³/s), energi bulan ini, dan energi akumulasi (dalam GWh): target, prediksi atau prognosa, dan realisasi.',
+					'Tekan **Input data** di bagian **Ringkasan**.',
+					'Pilih **Kondisi hidrologi**: target, prediksi, dan realisasi.',
+					'Isi inflow (m³/s) dan energi (GWh).',
 					'Tekan **Simpan Data**.'
 				],
 				notes: [
+					'Yang diisi adalah bulan dan tahun yang dipilih di kanan atas. Tombolnya bernama **Edit data** bila periode itu sudah terisi.',
+					'Kondisi hidrologi dipilih dari **Kering**, **Normal Kering**, **Normal**, **Normal Basah**, dan **Basah**. Energi diisi dua kali: bulan ini, dan akumulasi Januari s.d. bulan ini.',
 					'Angka inflow dan energi yang dikosongkan tidak menimpa data yang sudah tersimpan. Kondisi hidrologi yang diubah ke **Belum diisi** dikosongkan.',
 					'Prosentase pencapaian terhadap target beserta kesimpulan **Tercapai** / **Tidak tercapai** dihitung otomatis oleh server.',
 					'Untuk mengisi seluruh PLTA sekaligus, gunakan menu **Upload** tab **Excel Bulanan**.'
 				]
 			},
 			{
-				title: 'Hidrologi Harian',
+				title: 'Membaca Hidrologi Harian',
+				opens: 'harian',
 				example: 'source-markers',
 				notes: [
 					'Menampilkan kondisi **hari ini** untuk tiga zona: hulu, bendungan, dan hilir.',
 					'Legenda penanda sumber ada di bawah citra bendungan, tepat di atas kartu Hulu, Bendungan, dan Hilir. Penanda **Realtime aktif** berarti koneksi ke server terbuka. Seluruh angka panel diperbarui otomatis paling lama tiap satu menit, tanpa memuat ulang halaman. Bila tertulis **Realtime belum aktif**, aplikasi terus mencoba menyambung sendiri; tekan **Hubungkan ulang** bila tombol itu muncul dan Anda tidak ingin menunggu.',
 					'Penanda di depan setiap nilai menunjukkan asalnya: **Realtime** (sensor; di legenda tertulis **Realtime aktif**), **Formulasi** (dihitung), **Input** (diisi manual), atau **Konstanta (input)** (konstanta yang diisi operator). Baris yang belum berisi nilai menampilkan N/A dengan penanda sumbernya.',
-					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian, Isian manual, atau Ringkas). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.',
+					'Untuk mempersempit tampilan, tekan **Mode** di kanan atas, di sebelah pemilih PLTA. Pilih **Zona** (Hulu, Bendungan, atau Hilir) dan **Baris** (Perlu perhatian atau Ringkas; akun yang boleh mengisi data juga punya Isian manual). Mode yang aktif tertulis di tombol itu menggantikan kata Mode; **Tampilkan semua** mengembalikannya.',
 					'Rencana debit turbin per unit menampilkan rencana yang berlaku saat ini. Tekan **Jadwal** di barisnya untuk melihat rencana sehari penuh per rentang jam; rentang yang sedang berlaku ditandai **berlaku**.'
 				]
 			},
 			{
 				title: 'Menyembunyikan dan mengurutkan parameter',
+				opens: 'harian',
 				access: 'dataTools',
 				steps: [
 					'Di Hidrologi Harian, tekan ikon pengatur di sebelah judul panel yang ingin diatur — **Hulu**, **Bendungan**, atau **Hilir**. Setiap panel diatur sendiri-sendiri.',
@@ -249,9 +350,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengganti nama parameter',
+				opens: 'harian',
 				access: 'userManagement',
 				steps: [
-					'Di sheet yang sama, ubah langsung nama parameter di kotaknya (sakelar Tampil/Sembunyi ada di kanan kotak itu), lalu tekan **Simpan**. Nama berlaku untuk PLTA yang sedang dibuka.',
+					'Di Hidrologi Harian, tekan ikon pengatur di sebelah judul panel **Hulu**, **Bendungan**, atau **Hilir**.',
+					'Ubah langsung nama parameter di kotaknya (sakelar Tampil/Sembunyi ada di kanan kotak itu), lalu tekan **Simpan**. Nama berlaku untuk PLTA yang sedang dibuka.',
 					'Untuk kembali ke nama bawaan, tekan ikon putar balik di ujung kotak nama, atau kosongkan kotaknya.'
 				],
 				notes: [
@@ -259,7 +362,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Umur pembacaan sensor',
+				title: 'Mengenali sensor yang berhenti mengirim',
+				opens: 'harian',
 				notes: [
 					'**Realtime aktif** tidak menjamin setiap sensor masih mengirim. Nilai sensor yang lama tidak diperbarui diberi badge umur di sebelah angkanya, misalnya **32 mnt lalu**.',
 					'Badge kuning: pembacaan terlambat. Badge merah: sensor kemungkinan berhenti mengirim, dan angkanya diredupkan — itu pembacaan terakhir, bukan kondisi saat ini.',
@@ -272,6 +376,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengatur unit beban penuh',
+				opens: 'harian',
 				example: 'dmn-picker',
 				steps: [
 					'Di zona hulu, cari bagian **Pilih Beban Unit untuk Perkiraan Service Hour** — tepat di atas baris **Service Hour Full Load**, dan ikut berpindah bila baris itu diurutkan ulang. Bila baris itu disembunyikan atau terlipat, bagian ini ada di bawah judul **Hulu**.',
@@ -284,15 +389,17 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengisi data harian',
-				example: 'metric-row',
+				screen: 'daily-input',
+				opens: 'harian',
 				access: 'dataTools',
 				steps: [
-					'Pada baris parameter yang bisa diisi manual, tekan **Input data** atau **Edit data**.',
-					'Pilih tab **Input Manual** untuk mengetik nilai, atau **Upload Excel** untuk mengunggah satu berkas.',
-					'Input Manual: isi **Tanggal**, **Jam**, dan **Nilai**. Tekan **Tambah titik data** untuk beberapa jam sekaligus.',
-					'Tekan **Simpan Data** atau **Upload Excel**.'
+					'Tekan **Input data** pada baris parameter yang ingin diisi.',
+					'Pilih **Input Manual** untuk mengetik nilainya.',
+					'Isi **Tanggal**, **Jam**, dan **Nilai**.',
+					'Tekan **Simpan Data**.'
 				],
 				notes: [
+					'Tombolnya bernama **Edit data** bila nilainya sudah ada. Tekan **Tambah titik data** untuk mengisi beberapa jam sekaligus, atau pilih **Upload Excel** untuk mengunggah satu berkas.',
 					'Jam yang diisi dianggap WIB. Mengisi ulang tanggal dan jam yang sama akan memperbarui nilai lama.',
 					'**Target TMA** diisi per tanggal: cukup **Tanggal** dan **Nilai**, tanpa jam. Untuk satu bulan sekaligus, unduh template di tab **Upload Excel**.',
 					'Untuk konstanta (penanda **Konstanta (input)**, mis. TMA Limpas atau SWC), cukup isi **Nilai** lalu tekan **Simpan Data** — tanpa tanggal, dan tanpa tab Upload Excel maupun Hapus Data. Nilai baru menggantikan yang lama.',
@@ -303,6 +410,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Menghapus data yang salah unggah',
+				opens: 'harian',
 				access: 'dataTools',
 				steps: [
 					'Tekan **Input data** atau **Edit data** pada baris parameter itu, lalu pilih tab **Hapus Data**.',
@@ -320,7 +428,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 	{
 		id: 'forecasting',
 		title: 'Forecasting',
-		summary: 'Prediksi inflow dan TMA waduk PLTA Soedirman.',
+		summary: 'Prediksi inflow dan TMA waduk PB Soedirman.',
 		blocks: [
 			{
 				title: 'Melihat prediksi',
@@ -341,7 +449,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Kelayakan prediksi',
+				title: 'Menilai kelayakan prediksi',
 				example: 'forecast-accuracy',
 				notes: [
 					'Bagian **Kelayakan Prediksi** menunjukkan seberapa dapat diandalkan model saat ini.',
@@ -349,7 +457,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Akurasi prediksi yang tersaji',
+				title: 'Membaca akurasi prediksi',
 				notes: [
 					'Bagian **Akurasi prediksi yang tersaji** di dasar halaman membandingkan prediksi yang sudah jatuh tempo dalam 30 hari terakhir dengan realisasinya — angka yang benar-benar dilihat operator, bukan angka saat model dilatih.',
 					'**Galat rata-rata (MAE)** dan **RMSE** dalam satuan parameternya; **Akurasi** = 100 dikurangi galat relatif. Saat inflow mendekati nol, bacalah MAE, karena persentasenya bisa menyesatkan.',
@@ -365,15 +473,17 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		blocks: [
 			{
 				title: 'Menampilkan grafik',
-				example: 'trend-period',
+				screen: 'trend-chart',
 				steps: [
-					'Buka menu **Tren & Grafik** dan pilih PLTA di kanan atas.',
-					'Pilih periode di baris kontrol di atas grafik: **24 jam**, **7 hari**, atau **30 hari** terakhir. Untuk 30 hari, pilih juga **Per hari** atau **Per jam**; 24 jam dan 7 hari selalu per jam.',
-					'Bila daftar tren PLTA ini sudah diatur admin, pilih grafiknya dari kotak pilihan paling kiri di baris kontrol. Ketik nama grafik atau metriknya di **Cari grafik atau metrik** untuk menemukannya lebih cepat. Tanpa pilihan, yang terbuka adalah grafik pertama yang berisi data sensor. Pilihannya mengikuti urutan dan grup daftar tren: metrik yang satu grup digambar dalam satu grafik dan namanya tertulis di bawah nama grupnya, sedangkan satuan kedua memakai sumbu kanan.',
-					'Bila belum diatur, halaman menampilkan satu grafik — pilih parameternya dari kotak pilihan di atas grafik.',
-					'Arahkan kursor ke grafik untuk melihat nilai seluruh garisnya pada waktu tertentu.'
+					'Pilih PLTA di kanan atas halaman **Tren & Grafik**.',
+					'Pilih grafiknya dari kotak pilihan di atas grafik.',
+					'Pilih periode: **24 jam**, **7 hari**, atau **30 hari**.',
+					'Arahkan kursor ke grafik untuk membaca nilainya.'
 				],
 				notes: [
+					'Untuk 30 hari, pilih juga **Per hari** atau **Per jam**; 24 jam dan 7 hari selalu per jam.',
+					'Ketik di **Cari grafik atau metrik** untuk menemukan grafik lebih cepat. Metrik yang satu grup digambar dalam satu grafik dan namanya tertulis di bawah nama grupnya; satuan kedua memakai sumbu kanan. Tanpa pilihan, yang terbuka adalah grafik pertama yang berisi data sensor.',
+					'Bila daftar tren PLTA itu belum diatur admin, kotak pilihannya berisi daftar parameter.',
 					'Kepala grafik menampilkan **Nilai terkini**, perubahannya sejak awal periode, dan waktu pembacaannya. Di bawah grafik tertulis **Rata-rata**, **Minimum**, dan **Maksimum**; grafik berisi beberapa garis memakai tabel per garis.',
 					'Grafik TMA Waduk dan TMA Tailrace menyebut **batas** (Limpas, MOL, maks. hilir) beserta jaraknya ke nilai terkini. Batas yang dekat digambar sebagai garis putus-putus oranye.',
 					'Sumbu TMA paling sempit 0,2 m, jadi gerak beberapa sentimeter tetap tampak kecil.',
@@ -420,52 +530,59 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		blocks: [
 			{
 				title: 'Membuat laporan',
-				example: 'report-create',
+				screen: 'report-create',
 				access: 'dataTools',
 				steps: [
-					'Buka menu **Laporan**, tab **Laporan Parameter**, dan pilih PLTA di kanan atas.',
-					'Tekan **Buat Laporan**.',
-					'Isi **Dari tanggal** dan **Sampai tanggal** — atau tekan **Bulan ini** / **Bulan lalu** — lalu centang parameter yang dibutuhkan.',
+					'Pilih PLTA di kanan atas, lalu tekan **Buat Laporan**.',
+					'Isi **Dari tanggal** dan **Sampai tanggal**.',
+					'Centang parameter yang dibutuhkan. Tanpa centang berarti semua.',
 					'Tekan **Buat Laporan** pada panel.'
 				],
 				notes: [
+					'Laporan ini ada di menu **Laporan**, tab **Laporan Parameter**. Tekan **Bulan ini** atau **Bulan lalu** untuk mengisi tanggalnya sekaligus.',
 					'Laporan diproses di server dan langsung muncul di daftar.',
 					'Rentangnya bebas, maksimal 366 hari; tanggal awal dan akhir ikut dihitung sehari penuh. Tiap bulan menjadi satu sheet per parameter, dan bulan yang hanya tersentuh sebagian memuat tanggal di dalam rentang saja (mis. 10–15 Desember).'
 				]
 			},
 			{
-				title: 'Unduh langsung Excel per jam',
+				title: 'Mengunduh Excel per jam',
+				screen: 'hourly-excel',
 				steps: [
-					'Di tab **Laporan Parameter**, tekan **Excel per jam** di kanan atas daftar laporan.',
-					'Isi **Dari** dan **Sampai**, lalu tekan **Unduh Excel**.'
+					'Tekan **Excel per jam** di kanan atas daftar laporan.',
+					'Isi **Dari** dan **Sampai**.',
+					'Tekan **Unduh Excel**.'
 				],
 				notes: [
+					'Tombolnya ada di menu **Laporan**, tab **Laporan Parameter**.',
 					'Berkasnya langsung terunduh, tanpa antrean. Bila daftar tren PLTA itu sudah diatur, kolomnya mengikuti daftar tren — isinya sama dengan Tren & Grafik — dan rentang maksimal 366 hari.',
 					'Bila daftar tren belum diatur, berkasnya memakai format lama: 13 kolom rata-rata per jam, rentang maksimal 62 hari.'
 				]
 			},
 			{
 				title: 'Mengunduh laporan',
-				example: 'report-status',
+				screen: 'report-download',
 				steps: [
-					'Tunggu sampai status laporan menjadi **Selesai**. Daftar diperbarui sendiri selama ada laporan yang **Menunggu** atau **Diproses**.',
-					'Tekan **Unduh Excel** pada baris laporan tersebut.'
+					'Tunggu sampai status laporan menjadi **Selesai**.',
+					'Tekan **Unduh Excel** pada baris laporan itu.'
 				],
 				notes: [
-					'Bila statusnya **Gagal**, buat ulang laporannya. Bila tetap gagal, hubungi administrator.',
+					'Daftar diperbarui sendiri selama ada laporan yang **Menunggu** atau **Diproses**.',
+					'Bila statusnya **Gagal**, laporannya perlu dibuat ulang oleh Operator PLTA atau Super Admin. Bila tetap gagal, hubungi administrator.',
 					'Gunakan kotak pencarian untuk menemukan laporan lama.',
 					'Kolom **Dibuat** juga menyebut akun yang membuat laporan.'
 				]
 			},
 			{
-				title: 'Laporan hidrologi seluruh PLTA',
+				title: 'Mengunduh laporan hidrologi seluruh PLTA',
+				screen: 'hydrology-report',
 				steps: [
-					'Buka menu **Laporan**, tab **Laporan Hidrologi**.',
-					'Di baris pemilih di atas, pilih **Bulan** — atau **Sepanjang tahun** — dan **Tahun**.',
-					'Untuk **Laporan Hidrologi Bulanan**, isi **Sampai** di baris yang sama bila ingin beberapa bulan dalam satu berkas; tanda silang di sebelahnya menghapus rentang.',
-					'Unduh **Laporan Hidrologi Bulanan** atau **Laporan Hidrologi Harian** dengan **Unduh Excel**.'
+					'Buka tab **Laporan Hidrologi**.',
+					'Pilih **Bulan** dan **Tahun**.',
+					'Pilih **Cakupan PLTA**: seluruhnya atau satu saja.',
+					'Tekan **Unduh Excel** pada laporan bulanan atau harian.'
 				],
 				notes: [
+					'Untuk setahun penuh, pilih **Sepanjang tahun** di **Bulan**. Untuk beberapa bulan dalam satu berkas, isi **Sampai**; tanda silang di sebelahnya menghapus rentang.',
 					'Laporan ini langsung diunduh, tanpa antrean.',
 					'Rentang hanya berlaku untuk laporan **bulanan** (maksimal 60 bulan). Laporan harian memakai bulan awal yang dipilih.',
 					'Pilih **Cakupan PLTA** untuk mempersempit laporan ke satu PLTA, dan pilih panel Hulu, Bendungan, atau Hilir untuk laporan harian.'
@@ -476,7 +593,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 	{
 		id: 'upload',
 		title: 'Upload',
-		summary: 'Excel ringkasan bulanan, gambar hujan, dan kurva EVA per PLTA.',
+		summary: 'Excel bulanan, Excel harian, gambar hujan, dan kurva EVA per PLTA.',
 		access: 'dataTools',
 		blocks: [
 			{
@@ -489,31 +606,33 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Excel Bulanan',
+				title: 'Mengunggah Excel bulanan',
 				example: 'excel-rejected',
+				screen: 'monthly-excel',
 				steps: [
-					'Buka **Upload**, tab **Excel Bulanan**.',
-					'Pilih **Bulan** dan **Tahun** di panel kanan, lalu tekan **Unduh Template**. Template sudah terisi data tersimpan, jadi cukup dikoreksi.',
-					'Isi template. Kolom **kode_plta** adalah kuncinya; **nama_plta** hanya rujukan. Kondisi hidrologi dipilih dari daftar di selnya.',
-					'Tarik berkas ke kotak unggah, atau klik kotaknya untuk memilih berkas.',
+					'Pilih **Bulan** dan **Tahun**, lalu tekan **Unduh Template**.',
+					'Isi templatenya di Excel, satu baris per PLTA.',
+					'Tarik berkasnya ke kotak unggah, atau klik kotaknya.',
 					'Tekan **Unggah sekarang**.'
 				],
 				notes: [
+					'Template sudah terisi data tersimpan, jadi cukup dikoreksi. Kolom **kode_plta** adalah kuncinya; **nama_plta** hanya rujukan. Kondisi hidrologi dipilih dari daftar di selnya.',
 					'Berkas langsung tersimpan — tidak ada tahap pratinjau.',
 					'Bila satu baris bermasalah, **seluruh berkas ditolak** dan tabel **Baris bermasalah** menunjukkan barisnya. Perbaiki lalu unggah ulang.',
 					'Sel yang dikosongkan tidak menghapus nilai lama. Format harus .xlsx, maksimum 5 MB.'
 				]
 			},
 			{
-				title: 'Excel Harian',
+				title: 'Mengunggah Excel harian',
+				screen: 'daily-excel',
 				steps: [
-					'Buka **Upload**, tab **Excel Harian**.',
-					'Isi rentang tanggal **Dari** dan **Sampai**, pilih **Baris per tanggal**, lalu tekan **Unduh Template**.',
-					'**Satu baris per tanggal** (bawaan) mencakup maksimal 92 hari; **Per jam (24 baris)** maksimal 31 hari; **Per setengah jam (48 baris, 00.00–23.30)** maksimal 15 hari — pilih ini untuk rencana debit turbin per unit.',
-					'Isi template: satu baris per PLTA per tanggal. Biarkan kosong sel yang berlatar gelap.',
-					'Tarik berkas ke kotak unggah. Pilih perlakuan **Sel kosong di berkas**, lalu tekan **Unggah sekarang**.'
+					'Isi rentang tanggal dan **Baris per tanggal**, lalu tekan **Unduh Template**.',
+					'Isi templatenya di Excel. Biarkan kosong sel yang berlatar gelap.',
+					'Tarik berkasnya ke kotak unggah, atau klik kotaknya.',
+					'Pilih perlakuan **Sel kosong di berkas**, lalu tekan **Unggah sekarang**.'
 				],
 				notes: [
+					'**Satu baris per tanggal** (bawaan) mencakup maksimal 92 hari; **Per jam (24 baris)** maksimal 31 hari; **Per setengah jam (48 baris, 00.00–23.30)** maksimal 15 hari — pilih ini untuk rencana debit turbin per unit.',
 					'Template sudah terisi nilai yang tersimpan, jadi cukup dikoreksi. Sel kosong tidak menghapus nilai lama.',
 					'**Dilewati** (bawaan): sel kosong tidak mengubah apa pun. **Isi nilai terakhir**: sel kosong diisi nilai terisi terakhir pada kolom dan PLTA yang sama, diurut waktu — nilai yang diisi itu tersimpan sebagai data, dan jumlahnya tampil di hasil unggahan sebagai **Diisi nilai lama**.',
 					'Bila satu sel bermasalah, **seluruh berkas ditolak** dan daftar **Sel bermasalah** menyebut baris dan kolomnya.',
@@ -521,37 +640,41 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
-				title: 'Gambar Hujan',
+				title: 'Mengunggah gambar hujan',
+				screen: 'rain-image',
 				steps: [
-					'Buka **Upload**, tab **Gambar Hujan**.',
-					'Tekan **Unggah** pada salah satu dari empat gambar: **Prediksi Curah Hujan**, **Prediksi Sifat Hujan**, **Realisasi Curah Hujan**, atau **Realisasi Sifat Hujan**.',
-					'Pilih **Bulan**, **Tahun**, dan berkas gambarnya.',
+					'Tekan **Unggah** pada salah satu dari empat gambar.',
+					'Pilih **Bulan** dan **Tahun**.',
+					'Pilih berkas gambarnya.',
 					'Tekan **Unggah Gambar**.'
 				],
 				notes: [
+					'Keempatnya: **Prediksi Curah Hujan**, **Prediksi Sifat Hujan**, **Realisasi Curah Hujan**, dan **Realisasi Sifat Hujan**, di menu **Upload** tab **Gambar Hujan**.',
 					'Mengunggah ulang periode dan jenis yang sama akan menggantikan gambar sebelumnya.',
 					'Gambar yang salah terunggah dan belum ada penggantinya bisa dihapus lewat **Hapus**: pilih periode, periksa gambarnya, lalu tekan **Hapus Gambar** dan **Ya, Hapus**. Penghapusan berlaku untuk seluruh PLTA dan tidak dapat dibatalkan.',
 					'Gambar tampil di **Telemetering › Hidrologi Bulanan** untuk seluruh PLTA.'
 				]
 			},
 			{
-				title: 'Input EVA',
+				title: 'Mengunggah kurva EVA',
+				screen: 'elevation-curve',
 				steps: [
-					'Buka **Upload**, tab **Input EVA**.',
-					'Pilih **PLTA** dan **Tahun data** di panel kanan.',
-					'Tekan **Unduh Template** untuk mendapatkan kurva yang sudah tersimpan.',
-					'Isi kolom **Elevasi**, **Volume**, dan **Area**, lalu pilih berkasnya.',
-					'Setel sakelar **Setelah diproses** ke **Publish** bila kurva langsung dipakai.',
+					'Pilih **PLTA** dan **Tahun data**.',
+					'Tekan **Unduh Template**.',
+					'Isi kolom **Elevasi**, **Volume**, dan **Area** di Excel.',
+					'Tarik berkasnya ke kotak unggah, atau klik kotaknya.',
+					'Setel **Setelah diproses** ke **Publish** bila kurvanya langsung dipakai.',
 					'Tekan **Unggah ke Server**.'
 				],
 				notes: [
+					'Template berisi kurva yang sudah tersimpan. Semuanya ada di menu **Upload**, tab **Input EVA**.',
 					'Mengganti PLTA setelah memilih berkas akan mengosongkan pilihan berkas, supaya berkas tidak terunggah ke PLTA yang salah.',
 					'Kurva yang diunggah dengan sakelar **Draft** tersimpan sebagai **Draft** dan belum dipakai menghitung volume waduk.',
 					'Mengunggah ulang tahun yang kurvanya sudah di-publish dengan sakelar **Draft** membuat kurva itu kembali draft, dan volume waduk tidak memakainya sampai di-publish lagi. Panel kanan memperingatkan hal ini sebelum Anda mengunggah.'
 				]
 			},
 			{
-				title: 'Status dan publish kurva EVA',
+				title: 'Mem-publish kurva EVA',
 				steps: [
 					'Di tab **Input EVA**, tabel **Status kurva seluruh PLTA** menunjukkan setiap PLTA: **Siap** (kurva dipakai perhitungan), **Draft** (sudah diunggah, belum dipakai), atau **Belum ada**.',
 					'Klik nama PLTA di tabel itu untuk membukanya di panel unggah.',
@@ -581,6 +704,8 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 					'Di tab **Tag & Parameter**, saring daftar berdasarkan PLTA, protokol, dan status.'
 				],
 				notes: [
+					'**Lihat Parameter** pada baris PLTA langsung membuka daftar parameter PLTA itu.',
+					'**Riwayat konfigurasi** di bawah tabel Tag & Parameter mencatat parameter yang ditambah, diubah, atau dihapus.',
 					'Satu Wilayah Sungai bisa menaungi beberapa PLTA, tetapi setiap PLTA hanya berada di satu Wilayah Sungai.'
 				]
 			},
@@ -736,7 +861,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Mengganti password',
 				steps: [
-					'Di bagian **Ganti Password**, isi **Password Saat Ini**.',
+					'Buka **Profil Saya** dari nama Anda di pojok kiri bawah sidebar. Di bagian **Ganti Password**, isi **Password Saat Ini**.',
 					'Isi **Password Baru** dan ulangi di **Konfirmasi Password Baru**.',
 					'Tekan **Ubah Password**.'
 				]
@@ -744,7 +869,7 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			{
 				title: 'Keluar dari semua perangkat',
 				steps: [
-					'Di bagian **Sesi di perangkat lain**, tekan **Keluar dari semua perangkat**.',
+					'Buka **Profil Saya** dari nama Anda di pojok kiri bawah sidebar. Di bagian **Sesi di perangkat lain**, tekan **Keluar dari semua perangkat**.',
 					'Tekan **Ya, keluar dari semua** pada kotak konfirmasi.'
 				],
 				notes: [
@@ -778,10 +903,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 				]
 			},
 			{
+				title: 'Baris berpenanda Input tidak punya tombol Input data',
+				access: 'dataTools',
+				notes: [
+					'Tombol hanya muncul pada baris yang bisa diisi manual di PLTA itu. Rencana yang parameternya belum terdaftar, dan nilai yang dihitung dari baris lain, tidak punya tombol.',
+					'Bila baris itu memang perlu diisi, minta administrator menambahkan parameternya di **Katalog Data**, tab **Tag & Parameter**.'
+				]
+			},
+			{
 				title: 'Unggahan Excel ditolak',
 				access: 'dataTools',
 				notes: [
-					'Periksa tabel **Baris bermasalah** di bawah kotak unggah. Pastikan format berkas .xlsx, ukurannya di bawah 5 MB, dan kolomnya sesuai template terbaru.'
+					'Periksa daftar **Baris bermasalah** (Excel Bulanan) atau **Sel bermasalah** (Excel Harian) di bawah kotak unggah. Pastikan format berkas .xlsx, ukurannya di bawah 5 MB, dan kolomnya sesuai template terbaru.'
 				]
 			},
 			{
@@ -837,7 +970,13 @@ export function searchGuide(chapters: GuideChapter[], query: string): GuideChapt
 		if (matches(chapter.title, chapter.summary)) return [chapter];
 
 		const blocks = chapter.blocks.filter((block) =>
-			matches(chapter.title, block.title, ...(block.steps ?? []), ...(block.notes ?? []))
+			matches(
+				chapter.title,
+				block.title,
+				...(block.steps ?? []),
+				...(block.notes ?? []),
+				...(block.terms ?? []).flatMap((term) => [term.name, term.meaning])
+			)
 		);
 		return blocks.length > 0 ? [{ ...chapter, blocks }] : [];
 	});
@@ -849,4 +988,58 @@ export function parseEmphasis(text: string): { text: string; strong: boolean }[]
 		.split('**')
 		.map((part, index) => ({ text: part, strong: index % 2 === 1 }))
 		.filter((part) => part.text.length > 0);
+}
+
+export const GUIDE_PATH = '/dashboard/panduan';
+
+/** "Mengisi data harian" → "mengisi-data-harian", potongan alamat halaman tugasnya. */
+export function guideTaskSlug(title: string): string {
+	return title
+		.toLocaleLowerCase('id-ID')
+		.replace(/[^a-z0-9]+/g, '-')
+		.replace(/^-|-$/g, '');
+}
+
+export function guideTaskPath(chapterId: GuideChapterId, title: string): string {
+	return `${GUIDE_PATH}/${chapterId}/${guideTaskSlug(title)}`;
+}
+
+export interface GuideTask {
+	chapter: GuideChapter;
+	block: GuideBlock;
+}
+
+/** `null` bila alamatnya salah atau tugasnya tidak ada untuk peran ini. */
+export function findGuideTask(
+	chapters: GuideChapter[],
+	chapterId: string | undefined,
+	slug: string | undefined
+): GuideTask | null {
+	const chapter = chapters.find((item) => item.id === chapterId);
+	const block = chapter?.blocks.find((item) => guideTaskSlug(item.title) === slug);
+	return chapter && block ? { chapter, block } : null;
+}
+
+/** Tugas yang punya gambar: layar bernomor atau penampang PLTA. */
+export function illustratedGuideTasks(chapters: GuideChapter[]): GuideTask[] {
+	return chapters.flatMap((chapter) =>
+		chapter.blocks
+			.filter((block) => block.screen ?? block.terms)
+			.map((block) => ({ chapter, block }))
+	);
+}
+
+/** Layar yang tugasnya ditaruh sebagai kartu di puncak Panduan; sisanya cukup di daftar. */
+const FEATURED_SCREENS: GuideScreenId[] = [
+	'daily-input',
+	'monthly-input',
+	'monthly-excel',
+	'trend-chart',
+	'report-download'
+];
+
+export function featuredGuideTasks(chapters: GuideChapter[]): GuideTask[] {
+	return illustratedGuideTasks(chapters).filter(
+		({ block }) => block.terms || (block.screen && FEATURED_SCREENS.includes(block.screen))
+	);
 }

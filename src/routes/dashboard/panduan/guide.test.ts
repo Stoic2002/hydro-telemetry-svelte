@@ -4,7 +4,17 @@ import { describe, expect, it, vi } from 'vitest';
 // panduan hanya aturan role, jadi aturan aslinya saja yang diteruskan.
 vi.mock('$features/auth', async () => await import('../../../features/auth/permissions'));
 
-const { GUIDE_CHAPTERS, filterGuideByAccess, parseEmphasis, searchGuide } = await import('./guide');
+const {
+	GUIDE_CHAPTERS,
+	filterGuideByAccess,
+	findGuideTask,
+	guideTaskPath,
+	guideTaskSlug,
+	featuredGuideTasks,
+	illustratedGuideTasks,
+	parseEmphasis,
+	searchGuide
+} = await import('./guide');
 
 type Role = 'Super Admin' | 'Operator PLTA' | 'Viewer';
 
@@ -46,6 +56,17 @@ describe('panduan per role', () => {
 		expect(ids).not.toContain('user-management');
 	});
 
+	it('merangkum tugas Operator, dan tidak menampilkannya ke Viewer', () => {
+		for (const title of [
+			'Yang bisa dilakukan Operator PLTA',
+			'Baris berpenanda Input tidak punya tombol Input data'
+		]) {
+			expect(blockTitles('Operator PLTA')).toContain(title);
+			expect(blockTitles('Viewer')).not.toContain(title);
+		}
+		expect(blockTitles('Operator PLTA')).not.toContain('Mengatur daftar tren');
+	});
+
 	it('menampilkan seluruh bab untuk Super Admin', () => {
 		expect(chapterIds('Super Admin')).toEqual(GUIDE_CHAPTERS.map((chapter) => chapter.id));
 	});
@@ -73,7 +94,7 @@ describe('pencarian panduan', () => {
 			chapter.blocks.map((block) => block.title)
 		);
 
-		expect(titles).toContain('Input EVA');
+		expect(titles).toContain('Mengunggah kurva EVA');
 	});
 
 	it('tidak mengembalikan apa pun untuk kata yang tidak ada', () => {
@@ -114,5 +135,44 @@ describe('isi panduan', () => {
 			const titles = chapter.blocks.map((block) => block.title);
 			expect(new Set(titles).size, chapter.id).toBe(titles.length);
 		}
+	});
+});
+
+describe('halaman tugas', () => {
+	it('memberi setiap bagian alamat yang bisa dibuka kembali', () => {
+		for (const chapter of GUIDE_CHAPTERS) {
+			const slugs = chapter.blocks.map((block) => guideTaskSlug(block.title));
+			expect(new Set(slugs).size, chapter.id).toBe(slugs.length);
+
+			for (const block of chapter.blocks) {
+				const [, , , chapterId, slug] = guideTaskPath(chapter.id, block.title).split('/');
+				expect(findGuideTask(GUIDE_CHAPTERS, chapterId, slug)?.block).toBe(block);
+			}
+		}
+	});
+
+	it('tidak membuka tugas yang bukan untuk peran itu, atau alamat yang salah', () => {
+		const forViewer = filterGuideByAccess(GUIDE_CHAPTERS, userWithRole('Viewer'));
+
+		expect(findGuideTask(forViewer, 'laporan', 'membuat-laporan')).toBeNull();
+		expect(findGuideTask(forViewer, 'laporan', 'mengunduh-laporan')).not.toBeNull();
+		expect(findGuideTask(GUIDE_CHAPTERS, 'laporan', 'xyzzy')).toBeNull();
+		expect(findGuideTask(GUIDE_CHAPTERS, undefined, undefined)).toBeNull();
+	});
+
+	it('menawarkan tugas bergambar sesuai peran', () => {
+		const titles = (role: Role, pick = illustratedGuideTasks) =>
+			pick(filterGuideByAccess(GUIDE_CHAPTERS, userWithRole(role))).map(({ block }) => block.title);
+
+		expect(titles('Viewer')).toEqual([
+			'Mengenal istilah TMA, MOL, dan Head',
+			'Menampilkan grafik',
+			'Mengunduh Excel per jam',
+			'Mengunduh laporan',
+			'Mengunduh laporan hidrologi seluruh PLTA'
+		]);
+		expect(titles('Operator PLTA')).toHaveLength(12);
+		// Kartu di puncak halaman hanya sebagian; sisanya cukup di daftar.
+		expect(titles('Operator PLTA', featuredGuideTasks)).toHaveLength(6);
 	});
 });

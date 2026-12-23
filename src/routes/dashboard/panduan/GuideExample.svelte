@@ -1,12 +1,7 @@
 <script lang="ts">
-	import IconArrowRight from '~icons/ph/arrow-right-light';
-	import IconBuilding from '~icons/ph/buildings-light';
-	import IconDownload from '~icons/ph/download-simple-light';
-	import IconPencil from '~icons/ph/pencil-simple-light';
-	import IconPlus from '~icons/ph/plus-light';
+	import IconPlant from '~icons/tele/plant';
 
 	import Badge from '$components/controls/Badge.svelte';
-	import Button from '$components/controls/Button.svelte';
 	import SegmentedControl from '$components/controls/SegmentedControl.svelte';
 	import Select from '$components/controls/Select.svelte';
 	import StatusToggle from '$components/controls/StatusToggle.svelte';
@@ -18,7 +13,6 @@
 	import Banner from '$components/ui/Banner.svelte';
 	import Tabs from '$components/ui/Tabs.svelte';
 	import RoleBadge from '$features/users/components/RoleBadge.svelte';
-	import MetricRowItem from '../plta/[pltaId]/telemetering/MetricRowItem.svelte';
 	import DmnUnitPicker from '../plta/[pltaId]/telemetering/harian/DmnUnitPicker.svelte';
 	import type { GuideExampleId } from './guide';
 
@@ -28,8 +22,8 @@
 	 * Yang dirender adalah **komponen asli** aplikasi dengan data contoh, bukan
 	 * gambar atau tiruan: kalau tombol atau badge di halaman sungguhan berubah
 	 * bentuk, contoh di sini ikut berubah, jadi tidak pernah basi seperti
-	 * screenshot. Dua komponen milik rute Telemetering diimpor langsung dari
-	 * folder rutenya karena hanya dipakai di sana dan di sini.
+	 * screenshot. `DmnUnitPicker` diimpor langsung dari folder rute Telemetering
+	 * karena hanya dipakai di sana dan di sini.
 	 *
 	 * Seluruh contoh dibungkus `inert`: tidak bisa diklik, difokus, atau dibaca
 	 * pembaca layar. Teks panduan sudah menjelaskan isinya, dan kontrol yang bisa
@@ -41,24 +35,13 @@
 
 	const SOURCE_TYPES: SourceMarkerType[] = DAILY_SOURCE_TYPES;
 
-	const REPORT_FLOW = [
-		{ label: 'Menunggu', tone: 'amber' as const, spinning: false },
-		{ label: 'Diproses', tone: 'cyan' as const, spinning: true },
-		{ label: 'Selesai', tone: 'green' as const, spinning: false }
-	];
-
 	const CAPTIONS: Record<GuideExampleId, string> = {
 		'plant-switcher': 'Pemilih PLTA di kanan atas halaman',
 		roles: 'Label peran di User Management',
-		'monthly-input-button': 'Tombol di bagian Ringkasan',
 		'source-markers': 'Penanda asal nilai',
 		'dmn-picker': 'Pemilih unit beban penuh di zona hulu',
-		'metric-row': 'Satu baris parameter yang bisa diisi manual',
 		'forecast-controls': 'Pilihan parameter dan horizon',
 		'forecast-accuracy': 'Status kelayakan dan peringatannya',
-		'trend-period': 'Pilihan periode grafik',
-		'report-create': 'Tombol di kanan atas halaman Laporan',
-		'report-status': 'Perjalanan status laporan',
 		'upload-tabs': 'Tab jenis unggahan dan cakupannya',
 		'excel-rejected': 'Pesan bila berkas ditolak',
 		'user-status': 'Kolom Role dan Status di daftar pengguna'
@@ -81,20 +64,12 @@
 				options={[{ value: 'sdr', label: 'Soedirman · SDR' }]}
 				class="w-full sm:w-[260px]"
 			>
-				{#snippet leadingIcon()}<IconBuilding />{/snippet}
+				{#snippet leadingIcon()}<IconPlant />{/snippet}
 			</Select>
 		{:else if id === 'roles'}
 			<RoleBadge role="Viewer" />
 			<RoleBadge role="Operator PLTA" />
 			<RoleBadge role="Super Admin" />
-		{:else if id === 'monthly-input-button'}
-			<div class="flex w-full items-center justify-between gap-3">
-				<span class="card-title">Ringkasan September 2026</span>
-				<Button type="button" size="sm" variant="ghost" class="text-brand-primary-strong">
-					{#snippet leftIcon()}<IconPencil class="size-4" />{/snippet}
-					Input data
-				</Button>
-			</div>
 		{:else if id === 'source-markers'}
 			<ul class="grid w-full grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
 				{#each SOURCE_TYPES as type (type)}
@@ -115,26 +90,6 @@
 					selectedUnits={[1, 2]}
 					manualDmn={undefined}
 					onChange={noop}
-				/>
-			</div>
-		{:else if id === 'metric-row'}
-			<div class="w-full">
-				<MetricRowItem
-					row={{
-						label: 'TMA Waduk',
-						value: '231,52',
-						unit: 'm',
-						source: 'Input',
-						sourceType: 'input',
-						hasData: false,
-						uploadTarget: {
-							label: 'TMA Waduk',
-							parameter: 'reservoir',
-							unit: 'm',
-							stations: [{ station: '', label: 'Default' }]
-						}
-					}}
-					onUpload={noop}
 				/>
 			</div>
 		{:else if id === 'forecast-controls'}
@@ -165,46 +120,6 @@
 				<Banner tone="warning" title="Akurasi model belum layak jadi acuan tunggal">
 					Gunakan bersama data aktual dan pertimbangan operator.
 				</Banner>
-			</div>
-		{:else if id === 'trend-period'}
-			<SegmentedControl
-				ariaLabel="Periode tren"
-				value="24-jam"
-				onChange={noop}
-				options={[
-					{ value: '24-jam', label: '24 jam' },
-					{ value: '7-hari', label: '7 hari' },
-					{ value: '30-hari', label: '30 hari' }
-				]}
-			/>
-		{:else if id === 'report-create'}
-			<Button type="button">
-				{#snippet leftIcon()}<IconPlus class="size-4.5" />{/snippet}
-				Buat Laporan
-			</Button>
-		{:else if id === 'report-status'}
-			<div class="flex w-full flex-col gap-3">
-				<div class="flex flex-wrap items-center gap-2">
-					{#each REPORT_FLOW as step, index (step.label)}
-						{#if index > 0}
-							<IconArrowRight class="size-4 text-text-muted" aria-hidden="true" />
-						{/if}
-						<Badge tone={step.tone} spinning={step.spinning}>{step.label}</Badge>
-					{/each}
-				</div>
-				<div class="flex flex-wrap items-center gap-3 border-t border-border-subtle pt-3">
-					<!-- Kelas yang sama dengan tombol di tabel Laporan. -->
-					<button type="button" disabled class="btn btn-ghost btn-sm text-brand-primary-strong">
-						<IconDownload class="size-4" />
-						Unduh Excel
-					</button>
-					<span class="text-xs text-text-muted">sebelum Selesai</span>
-					<button type="button" class="btn btn-ghost btn-sm text-brand-primary-strong">
-						<IconDownload class="size-4" />
-						Unduh Excel
-					</button>
-					<span class="text-xs text-text-muted">setelah Selesai</span>
-				</div>
 			</div>
 		{:else if id === 'upload-tabs'}
 			<div class="flex w-full flex-col gap-3">
