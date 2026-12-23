@@ -89,8 +89,18 @@ warna zona memakai tinta gelapnya (`zone-*-ink`), bukan putih.
 
 ## Layar tanpa kerangka
 
-Login dan halaman 404 tidak memakai kartu: isinya langsung di atas kanvas,
-rata tengah.
+Login dan halaman 404 tidak memakai kartu: isinya langsung di atas kanvas.
+Halaman 404 rata tengah.
+
+**Login dua kolom mulai `lg`** (23 Des 2026, pilihan user dari empat contoh:
+lanskap, penampang PLTA, kontur, citra satelit): isian di kiri, gambar kontur
+Waduk PB Soedirman di kanan (`shared/assets/soedirman-contours.svg`). Konturnya
+dari data ketinggian asli (ubin Terrarium z13 di `elevation-tiles-prod` AWS,
+bersumber SRTM tahun 2000): dihaluskan Gauss ±250 m, selang 5 m. Tepi waduk =
+isi banjir di sekitar 226 m dengan toleransi 1,5 m, dibatasi garis tanggul di
+barat — perkiraan (±4,2 km²) dan belum dicocokkan dengan kondisi sekarang. Garis
+di dalam air hanya sejajar tepi, **bukan** kedalaman. Halaman data tidak diberi
+gambar hiasan.
 
 ## Phase
 
