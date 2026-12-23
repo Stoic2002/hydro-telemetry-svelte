@@ -1,13 +1,14 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconReport from '~icons/ph/file-text-light';
+	import IconReport from '~icons/tele/report';
 	import IconPencil from '~icons/ph/pencil-simple-light';
 	import IconRefresh from '~icons/ph/arrow-clockwise';
 	import IconUpload from '~icons/ph/upload-simple-light';
 
 	import Button from '$components/controls/Button.svelte';
 	import Select from '$components/controls/Select.svelte';
+	import EmptyState from '$components/ui/EmptyState.svelte';
 	import Banner from '$components/ui/Banner.svelte';
 	import ErrorState from '$components/ui/ErrorState.svelte';
 	import InfoTip from '$components/ui/InfoTip.svelte';
@@ -291,19 +292,16 @@
 
 			<div class="mt-3 flex flex-col gap-4">
 				{#if areAllImagesEmpty}
-					<p class="panel px-4 py-8 text-center text-compact text-text-muted">
-						Belum ada gambar hujan untuk {monthLabel}
-						{year}.
-					</p>
+					<EmptyState size="sm" title={`Belum ada gambar hujan untuk ${monthLabel} ${year}`} />
 				{/if}
 				{#each areAllImagesEmpty ? [] : imageRows as row (row.group)}
 					<div>
 						<p class="mb-2 text-compact font-semibold text-text-primary">{row.group}</p>
 						{#if isImageRowEmpty(row)}
-							<p class="panel px-4 py-5 text-center text-compact text-text-muted">
-								Belum ada gambar {row.group.toLowerCase()} untuk {monthLabel}
-								{year}.
-							</p>
+							<EmptyState
+								size="sm"
+								title={`Belum ada gambar ${row.group.toLowerCase()} untuk ${monthLabel} ${year}`}
+							/>
 						{:else}
 							<div class="grid grid-cols-2 gap-3">
 								{#each row.slots as slot (slot.kind)}
@@ -323,7 +321,9 @@
 			</div>
 
 			<!-- Review klien 13 Nov 2026: sumber gambar tertulis, bukan hanya di tooltip. -->
-			<p class="mt-2 text-xs text-text-muted">Sumber: laporan BMKG</p>
+			{#if !areAllImagesEmpty}
+				<p class="mt-2 text-xs text-text-muted">Sumber: laporan BMKG</p>
+			{/if}
 
 			{#if canUploadImage}
 				<a

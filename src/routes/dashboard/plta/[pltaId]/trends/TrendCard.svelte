@@ -15,6 +15,7 @@
 	import IconArrowUp from '~icons/ph/arrow-up-right-light';
 	import IconMinus from '~icons/ph/minus-light';
 
+	import EmptyState from '$components/ui/EmptyState.svelte';
 	import Banner from '$components/ui/Banner.svelte';
 	import ErrorState from '$components/ui/ErrorState.svelte';
 	import { describeResolution, describeSeriesSource, type TrendSeries } from '$features/trends';
@@ -136,11 +137,11 @@
 			class="mt-4"
 		/>
 	{:else if points.length === 0}
-		<div
-			class="panel mt-4 flex h-[220px] items-center justify-center px-4 text-center text-sm text-text-muted"
-		>
-			Belum ada titik data pada periode ini.
-		</div>
+		<EmptyState
+			class="mt-4 min-h-[220px]"
+			title="Belum ada titik data pada periode ini"
+			description="Coba periode yang lebih panjang atau parameter lain."
+		/>
 	{:else}
 		<div
 			class="frame mt-4 p-5"

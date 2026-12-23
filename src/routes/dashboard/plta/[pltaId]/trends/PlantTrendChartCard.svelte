@@ -1,4 +1,5 @@
 <script lang="ts">
+	import EmptyState from '$components/ui/EmptyState.svelte';
 	import { scaleTime } from 'd3-scale';
 	import IconArrowDown from '~icons/ph/arrow-down-right';
 	import IconArrowUp from '~icons/ph/arrow-up-right';
@@ -153,11 +154,11 @@
 	</div>
 
 	{#if !chart.hasData}
-		<div
-			class="panel mt-4 flex h-[220px] items-center justify-center px-4 text-center text-sm text-text-muted"
-		>
-			Belum ada data pada periode ini.
-		</div>
+		<EmptyState
+			class="mt-4 min-h-[220px]"
+			title="Belum ada data pada periode ini"
+			description="Coba periode yang lebih panjang atau grafik lain."
+		/>
 	{:else}
 		<div class="frame mt-4 p-5">
 			{#if !isSingleSeries}
