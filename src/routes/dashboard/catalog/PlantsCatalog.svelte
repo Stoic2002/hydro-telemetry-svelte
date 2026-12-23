@@ -1,7 +1,7 @@
 <script lang="ts">
 	import IconPencil from '~icons/ph/pencil-simple-light';
-	import IconSliders from '~icons/ph/sliders-horizontal-light';
-	import IconDrop from '~icons/ph/drop-light';
+	import IconRuler from '~icons/ph/ruler-light';
+	import IconPipe from '~icons/ph/pipe-light';
 	import IconPlus from '~icons/ph/plus-light';
 	import Button from '$components/controls/Button.svelte';
 	import OverflowMenu from '$components/ui/OverflowMenu.svelte';
@@ -194,8 +194,8 @@
 								ariaLabel={`Aksi PLTA ${plant.name}`}
 								items={[
 									{ label: 'Ubah', icon: IconPencil, onSelect: () => openForm(plant) },
-									{ label: 'Konstanta', icon: IconSliders, onSelect: () => openConstants(plant) },
-									{ label: 'Skema debit', icon: IconDrop, onSelect: () => openFlowScheme(plant) }
+									{ label: 'Konstanta', icon: IconRuler, onSelect: () => openConstants(plant) },
+									{ label: 'Skema debit', icon: IconPipe, onSelect: () => openFlowScheme(plant) }
 								]}
 							/>
 						{/if}

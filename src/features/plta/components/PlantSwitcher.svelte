@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import { page as currentPage } from '$app/state';
-	import IconBuilding from '~icons/ph/buildings-light';
+	import IconPlant from '~icons/tele/plant';
 	import IconRefresh from '~icons/ph/arrow-clockwise-light';
 	import Select from '$components/controls/Select.svelte';
 	import Skeleton from '$components/controls/Skeleton.svelte';
@@ -69,6 +69,6 @@
 		{options}
 		class={`shrink-0 sm:w-[260px] ${className}`}
 	>
-		{#snippet leadingIcon()}<IconBuilding />{/snippet}
+		{#snippet leadingIcon()}<IconPlant />{/snippet}
 	</Select>
 {/if}

@@ -3,6 +3,7 @@ import { defineConfig } from 'vitest/config';
 import { loadEnv } from 'vite';
 import adapter from '@sveltejs/adapter-static';
 import { sveltekit } from '@sveltejs/kit/vite';
+import { FileSystemIconLoader } from 'unplugin-icons/loaders';
 import Icons from 'unplugin-icons/vite';
 
 /**
@@ -109,7 +110,12 @@ export default defineConfig(({ mode }) => ({
 		 * tunnel; varian runtime akan menampilkan kotak kosong begitu jaringan luar
 		 * tidak tersedia.
 		 */
-		Icons({ compiler: 'svelte', autoInstall: false })
+		Icons({
+			compiler: 'svelte',
+			autoInstall: false,
+			// Ikon gambar sendiri: `~icons/tele/<nama berkas>` dari src/shared/icons.
+			customCollections: { tele: FileSystemIconLoader('./src/shared/icons') }
+		})
 	],
 	test: {
 		expect: { requireAssertions: true },

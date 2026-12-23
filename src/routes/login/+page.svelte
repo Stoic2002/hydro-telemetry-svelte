@@ -2,8 +2,8 @@
 	import { z } from 'zod';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import IconUser from '~icons/ph/user-light';
-	import IconLock from '~icons/ph/lock-simple-light';
+	import IconOperator from '~icons/tele/operator';
+	import IconPassword from '~icons/ph/password-light';
 	import IconEye from '~icons/ph/eye-light';
 	import IconEyeSlash from '~icons/ph/eye-slash-light';
 	import Button from '$components/controls/Button.svelte';
@@ -93,7 +93,7 @@
 						authStore.clearError();
 					}}
 				>
-					{#snippet leftIcon()}<IconUser class="size-4.5" aria-hidden="true" />{/snippet}
+					{#snippet leftIcon()}<IconOperator class="size-4.5" aria-hidden="true" />{/snippet}
 				</Input>
 
 				<!-- Tanpa placeholder "••••": titik-titik terbaca seperti password yang sudah terisi. -->
@@ -109,7 +109,7 @@
 						authStore.clearError();
 					}}
 				>
-					{#snippet leftIcon()}<IconLock class="size-4.5" aria-hidden="true" />{/snippet}
+					{#snippet leftIcon()}<IconPassword class="size-4.5" aria-hidden="true" />{/snippet}
 					{#snippet rightIcon()}
 						<button
 							type="button"

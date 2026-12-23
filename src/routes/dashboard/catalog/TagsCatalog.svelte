@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconBuilding from '~icons/ph/buildings-light';
+	import IconPlant from '~icons/tele/plant';
 	import IconPencil from '~icons/ph/pencil-simple-light';
 	import IconPlay from '~icons/ph/play-light';
 	import IconPlus from '~icons/ph/plus-light';
@@ -191,7 +191,7 @@
 			controlSize="sm"
 			options={plantOptions}
 		>
-			{#snippet leadingIcon()}<IconBuilding />{/snippet}
+			{#snippet leadingIcon()}<IconPlant />{/snippet}
 		</Select>
 
 		<Select

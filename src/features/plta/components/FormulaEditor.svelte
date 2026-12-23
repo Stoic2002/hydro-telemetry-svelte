@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconFlask from '~icons/ph/flask-light';
+	import IconFunction from '~icons/ph/function-light';
 	import IconPlus from '~icons/ph/plus-light';
 	import IconTrash from '~icons/ph/trash-light';
 	import Button from '$components/controls/Button.svelte';
@@ -337,7 +337,7 @@
 				disabled={disabled || testMutation.isPending}
 				onclick={() => void runTest()}
 			>
-				{#snippet leftIcon()}<IconFlask class="size-4" />{/snippet}
+				{#snippet leftIcon()}<IconFunction class="size-4" />{/snippet}
 				{testMutation.isPending ? 'Menguji…' : 'Uji rumus'}
 			</Button>
 		</div>

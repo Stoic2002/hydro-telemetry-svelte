@@ -1,6 +1,6 @@
 <script lang="ts">
 	import IconDownload from '~icons/ph/download-simple-light';
-	import IconFileSpreadsheet from '~icons/ph/file-arrow-up-light';
+	import IconSheetUpload from '~icons/tele/sheet-upload';
 	import IconPlus from '~icons/ph/plus-light';
 	import IconTrash from '~icons/ph/trash-light';
 
@@ -569,7 +569,7 @@
 					<label
 						class="flex cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-border-strong bg-surface-overlay px-5 py-8 text-center transition-colors focus-within:border-brand-primary-strong hover:border-text-muted"
 					>
-						<IconFileSpreadsheet class="size-6 text-text-muted" aria-hidden="true" />
+						<IconSheetUpload class="size-6 text-text-muted" aria-hidden="true" />
 						<span class="mt-2 text-sm font-medium text-text-secondary">
 							{file?.name ?? 'Pilih file Excel'}
 						</span>

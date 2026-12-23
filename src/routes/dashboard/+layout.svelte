@@ -4,14 +4,14 @@
 	import { tick } from 'svelte';
 	import { MediaQuery } from 'svelte/reactivity';
 
-	import IconLayoutDashboard from '~icons/ph/squares-four-light';
+	import IconSiteMap from '~icons/tele/site-map';
 	import IconWaves from '~icons/ph/waves-light';
 	import IconBinoculars from '~icons/ph/binoculars-light';
-	import IconChart from '~icons/ph/chart-bar-light';
-	import IconFileText from '~icons/ph/file-text-light';
-	import IconUpload from '~icons/ph/upload-simple-light';
-	import IconDatabase from '~icons/ph/database-light';
-	import IconUsers from '~icons/ph/users-light';
+	import IconHydrograph from '~icons/tele/hydrograph';
+	import IconReport from '~icons/tele/report';
+	import IconSheetUpload from '~icons/tele/sheet-upload';
+	import IconCardIndex from '~icons/tele/card-index';
+	import IconOperator from '~icons/tele/operator';
 	import IconLogout from '~icons/ph/sign-out-light';
 	import IconSidebar from '~icons/ph/sidebar-simple-light';
 	import IconCaretDoubleLeft from '~icons/ph/caret-double-left-light';
@@ -297,7 +297,7 @@
 			onclick={closeMobileSidebar}
 		>
 			<NavItem href={getUnscopedDashboardPath('overview')} end {collapsed} label="Overview">
-				{#snippet icon()}<IconLayoutDashboard class="size-5" />{/snippet}
+				{#snippet icon()}<IconSiteMap class="size-5" />{/snippet}
 			</NavItem>
 
 			<NavGroup
@@ -326,29 +326,29 @@
 			</NavItem>
 
 			<NavItem href={dashboardPath('trends')} {collapsed} label="Tren & Grafik">
-				{#snippet icon()}<IconChart class="size-5" />{/snippet}
+				{#snippet icon()}<IconHydrograph class="size-5" />{/snippet}
 			</NavItem>
 
 			<NavItem href={dashboardPath('laporan')} {collapsed} label="Laporan">
-				{#snippet icon()}<IconFileText class="size-5" />{/snippet}
+				{#snippet icon()}<IconReport class="size-5" />{/snippet}
 			</NavItem>
 
 			{#if showMonthlyUpload}
 				<!-- Excel bulanan, prakiraan hujan, dan kurva EVA per PLTA dalam satu menu. -->
 				<NavItem href={UPLOAD_PATH} {collapsed} label="Upload">
-					{#snippet icon()}<IconUpload class="size-5" />{/snippet}
+					{#snippet icon()}<IconSheetUpload class="size-5" />{/snippet}
 				</NavItem>
 			{/if}
 
 			{#if showDataTools}
 				<NavItem href="/dashboard/catalog" end {collapsed} label="Katalog Data">
-					{#snippet icon()}<IconDatabase class="size-5" />{/snippet}
+					{#snippet icon()}<IconCardIndex class="size-5" />{/snippet}
 				</NavItem>
 			{/if}
 
 			{#if showUserManagement}
 				<NavItem href={dashboardPath('user-management')} {collapsed} label="User Management">
-					{#snippet icon()}<IconUsers class="size-5" />{/snippet}
+					{#snippet icon()}<IconOperator class="size-5" />{/snippet}
 				</NavItem>
 			{/if}
 		</nav>

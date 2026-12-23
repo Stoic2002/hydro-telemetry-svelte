@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconGauge from '~icons/ph/gauge-light';
+	import IconTurbine from '~icons/tele/turbine';
 	import type { DmnUnit } from '$features/hydrology';
 	import { formatNumber } from '$shared/utils/number';
 
@@ -74,7 +74,7 @@
 	<div class="flex flex-col gap-2">
 		<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
 			<span class="flex items-center gap-1.5 text-compact font-medium text-text-strong">
-				<IconGauge class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
+				<IconTurbine class="size-4 shrink-0 text-text-muted" aria-hidden="true" />
 				<!-- Redaksi review klien 13 Nov 2026; dulu "Unit beban penuh". -->
 				Pilih Beban Unit untuk Perkiraan Service Hour
 			</span>

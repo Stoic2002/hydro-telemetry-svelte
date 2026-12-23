@@ -1,9 +1,9 @@
 <script lang="ts">
 	import { DropdownMenu } from 'bits-ui';
 	import IconCaretUpDown from '~icons/ph/caret-up-down-light';
-	import IconGuide from '~icons/ph/signpost-light';
+	import IconGuide from '~icons/tele/guide';
 	import IconLogout from '~icons/ph/sign-out-light';
-	import IconUser from '~icons/ph/user-circle-light';
+	import IconUser from '~icons/ph/identification-card-light';
 
 	import type { User } from '$features/auth';
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
 	import IconEdit from '~icons/ph/pencil-simple-light';
-	import IconKey from '~icons/ph/key-light';
+	import IconPassword from '~icons/ph/password-light';
 	import IconPlus from '~icons/ph/plus-light';
 	import IconSignOut from '~icons/ph/sign-out-light';
 	import IconTrash from '~icons/ph/trash-light';
@@ -311,7 +311,7 @@
 														},
 														{
 															label: 'Reset password',
-															icon: IconKey,
+															icon: IconPassword,
 															onSelect: () => (userToResetPassword = user)
 														},
 														{

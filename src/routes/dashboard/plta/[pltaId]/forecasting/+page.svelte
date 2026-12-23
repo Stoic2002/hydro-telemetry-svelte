@@ -3,7 +3,7 @@
 	import { page } from '$app/state';
 	import { scaleTime } from 'd3-scale';
 	import { Area, Axis, Chart, Highlight, Spline, Svg, Tooltip } from 'layerchart';
-	import IconBuilding from '~icons/ph/buildings-light';
+	import IconPlant from '~icons/tele/plant';
 	import IconCaretDown from '~icons/ph/caret-down';
 	import IconCaretUp from '~icons/ph/caret-up';
 
@@ -275,7 +275,7 @@
 				bisa diklik.
 			-->
 			<span class="inline-flex shrink-0 items-center gap-2 text-sm font-medium text-text-secondary">
-				<IconBuilding class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
+				<IconPlant class="size-4.5 shrink-0 text-text-muted" aria-hidden="true" />
 				{plantName}
 			</span>
 		{/snippet}
