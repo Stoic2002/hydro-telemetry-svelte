@@ -531,7 +531,11 @@
 						Belum ada tag aktif pada PLTA ini.
 					</p>
 				{:else}
-					<div class="max-h-72 overflow-y-auto border-t border-border-subtle pr-1">
+					<!--
+						Tanpa kotak gulir sendiri: panelnya sudah bergulir, dan daftar yang
+						berhenti di lima baris terbaca seperti seluruh pilihannya.
+					-->
+					<div class="border-t border-border-subtle">
 						{#each parameterOptions as option (option.value)}
 							<label
 								class="flex cursor-pointer items-center gap-2.5 border-b border-border-subtle py-2 last:border-b-0"

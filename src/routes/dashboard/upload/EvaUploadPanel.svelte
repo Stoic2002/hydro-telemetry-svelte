@@ -175,7 +175,7 @@
 	/>
 
 	<section class="w-full">
-		<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_264px]">
+		<div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_288px]">
 			<div class="flex min-w-0 flex-col gap-8">
 				{#if !selectedFile}
 					<FileDropzone
