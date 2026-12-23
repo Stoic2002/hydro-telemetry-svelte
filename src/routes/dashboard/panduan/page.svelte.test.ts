@@ -64,11 +64,11 @@ describe('halaman tugas Panduan', () => {
 		);
 	});
 
-	it('menulis langkahnya sebagai teks bila belum ada gambarnya', () => {
-		const { container } = openTask('forecasting', 'melihat-prediksi');
+	it('menampilkan bacaan tanpa langkah sebagai catatan saja', () => {
+		const { container } = openTask('forecasting', 'membaca-grafik');
 
 		expect(container.querySelector('[data-guide-step]')).toBeNull();
-		expect(container.querySelectorAll('ol > li').length).toBeGreaterThan(0);
+		expect(screen.getByText('Prediksi P50', { exact: false })).toBeInTheDocument();
 	});
 
 	it('menyorot istilah yang dipilih di penampang PLTA', async () => {

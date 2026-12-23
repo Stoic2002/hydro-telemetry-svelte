@@ -7,7 +7,6 @@
 	import { authStore } from '$features/auth';
 	import GuideExample from '../../GuideExample.svelte';
 	import GuideNotes from '../../GuideNotes.svelte';
-	import GuideText from '../../GuideText.svelte';
 	import PlantCrossSection from '../../PlantCrossSection.svelte';
 	import GuideWalkthrough from '../../GuideWalkthrough.svelte';
 	import { guideDestination } from '../../chapter-links';
@@ -90,21 +89,6 @@
 			{/if}
 		{:else}
 			<div class="flex max-w-3xl flex-col gap-5">
-				{#if block.steps}
-					<ol class="flex flex-col gap-3">
-						{#each block.steps as step, index (index)}
-							<li class="flex gap-3 text-sm leading-relaxed text-text-secondary">
-								<span
-									aria-hidden="true"
-									class="flex size-6 shrink-0 items-center justify-center rounded-full border border-border-strong bg-surface-raised text-xs font-semibold tabular-nums"
-								>
-									{index + 1}
-								</span>
-								<span class="min-w-0 pt-px"><GuideText text={step} /></span>
-							</li>
-						{/each}
-					</ol>
-				{/if}
 				{#if block.example}<GuideExample id={block.example} />{/if}
 				{#if block.notes}<GuideNotes notes={block.notes} />{/if}
 			</div>

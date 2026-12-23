@@ -1,9 +1,5 @@
 <script lang="ts">
-	import IconPlant from '~icons/tele/plant';
-
 	import Badge from '$components/controls/Badge.svelte';
-	import SegmentedControl from '$components/controls/SegmentedControl.svelte';
-	import Select from '$components/controls/Select.svelte';
 	import StatusToggle from '$components/controls/StatusToggle.svelte';
 	import SourceMarker, {
 		DAILY_SOURCE_TYPES,
@@ -13,7 +9,6 @@
 	import Banner from '$components/ui/Banner.svelte';
 	import Tabs from '$components/ui/Tabs.svelte';
 	import RoleBadge from '$features/users/components/RoleBadge.svelte';
-	import DmnUnitPicker from '../plta/[pltaId]/telemetering/harian/DmnUnitPicker.svelte';
 	import type { GuideExampleId } from './guide';
 
 	/**
@@ -22,8 +17,7 @@
 	 * Yang dirender adalah **komponen asli** aplikasi dengan data contoh, bukan
 	 * gambar atau tiruan: kalau tombol atau badge di halaman sungguhan berubah
 	 * bentuk, contoh di sini ikut berubah, jadi tidak pernah basi seperti
-	 * screenshot. `DmnUnitPicker` diimpor langsung dari folder rute Telemetering
-	 * karena hanya dipakai di sana dan di sini.
+	 * screenshot.
 	 *
 	 * Seluruh contoh dibungkus `inert`: tidak bisa diklik, difokus, atau dibaca
 	 * pembaca layar. Teks panduan sudah menjelaskan isinya, dan kontrol yang bisa
@@ -36,11 +30,8 @@
 	const SOURCE_TYPES: SourceMarkerType[] = DAILY_SOURCE_TYPES;
 
 	const CAPTIONS: Record<GuideExampleId, string> = {
-		'plant-switcher': 'Pemilih PLTA di kanan atas halaman',
 		roles: 'Label peran di User Management',
 		'source-markers': 'Penanda asal nilai',
-		'dmn-picker': 'Pemilih unit beban penuh di zona hulu',
-		'forecast-controls': 'Pilihan parameter dan horizon',
 		'forecast-accuracy': 'Status kelayakan dan peringatannya',
 		'upload-tabs': 'Tab jenis unggahan dan cakupannya',
 		'excel-rejected': 'Pesan bila berkas ditolak',
@@ -57,16 +48,7 @@
 	</figcaption>
 
 	<div inert class="flex min-w-0 flex-wrap items-center gap-3 p-4 select-none">
-		{#if id === 'plant-switcher'}
-			<Select
-				ariaLabel="Pilih PLTA"
-				value="sdr"
-				options={[{ value: 'sdr', label: 'Soedirman · SDR' }]}
-				class="w-full sm:w-[260px]"
-			>
-				{#snippet leadingIcon()}<IconPlant />{/snippet}
-			</Select>
-		{:else if id === 'roles'}
+		{#if id === 'roles'}
 			<RoleBadge role="Viewer" />
 			<RoleBadge role="Operator PLTA" />
 			<RoleBadge role="Super Admin" />
@@ -79,38 +61,6 @@
 					</li>
 				{/each}
 			</ul>
-		{:else if id === 'dmn-picker'}
-			<div class="w-full">
-				<DmnUnitPicker
-					units={[
-						{ unit: 1, dmnMw: 60.3 },
-						{ unit: 2, dmnMw: 60.3 },
-						{ unit: 3, dmnMw: 60.4 }
-					]}
-					selectedUnits={[1, 2]}
-					manualDmn={undefined}
-					onChange={noop}
-				/>
-			</div>
-		{:else if id === 'forecast-controls'}
-			<SegmentedControl
-				ariaLabel="Parameter forecasting"
-				value="inflow"
-				onChange={noop}
-				options={[
-					{ value: 'inflow', label: 'Inflow' },
-					{ value: 'water_level', label: 'TMA Waduk' }
-				]}
-			/>
-			<SegmentedControl
-				ariaLabel="Horizon forecasting"
-				value="24"
-				onChange={noop}
-				options={[
-					{ value: '24', label: '24 Jam' },
-					{ value: '168', label: '7 Hari' }
-				]}
-			/>
 		{:else if id === 'forecast-accuracy'}
 			<div class="flex w-full flex-col gap-3">
 				<div class="flex flex-wrap items-center gap-2">

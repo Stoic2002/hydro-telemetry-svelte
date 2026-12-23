@@ -907,8 +907,11 @@ variabel}`; editor `FormulaEditor`, logika murni `formula-form.ts`; kamus
   layar bernomor di kanan (`GuideScreen`, `panduan/screens/`): komponen asli dengan
   data contoh, tetapi **susunannya ditulis ulang**, jadi bila tombol pindah tempat
   di halaman asli gambarnya ikut dipindah. Satu langkah = satu `GuideTarget`
-  (dijaga uji). Sebelas tugas bergambar; sisanya teks, sebagian dengan **contoh
-  tampilan** (`GuideExample.svelte`) di dalam wadah `inert`. **Mengenal istilah
+  (dijaga uji). **Setiap tugas berlangkah wajib punya gambar** (35 tugas, dijaga uji);
+  yang tanpa langkah hanya bacaan, sebagian dengan **contoh tampilan**
+  (`GuideExample.svelte`). Nomor di gambar bisa diklik untuk pindah langkah: gambarnya
+  `inert`, jadi langkahnya dicari dari posisi klik (`guideStepAt`), dan bagian yang
+  tertutup sheet atau dialog (`data-guide-layer`) tidak ikut. **Mengenal istilah
   TMA, MOL, dan Head** memakai penampang PLTA (`PlantCrossSection`, skema; dasarnya
   `plant-cross-section.svg`, garis dan label digambar komponen dalam ruang 1062×380); arti
   kedelapan istilahnya ditulis FE dan belum dikonfirmasi tim teknis.

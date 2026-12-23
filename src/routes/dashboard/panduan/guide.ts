@@ -24,11 +24,8 @@ export type GuideAccess = 'all' | 'dataTools' | 'userManagement';
  * Pemetaan id ke komponennya ada di `GuideExample.svelte`.
  */
 export type GuideExampleId =
-	| 'plant-switcher'
 	| 'roles'
 	| 'source-markers'
-	| 'dmn-picker'
-	| 'forecast-controls'
 	| 'forecast-accuracy'
 	| 'upload-tabs'
 	| 'excel-rejected'
@@ -50,7 +47,31 @@ export type GuideScreenId =
 	| 'elevation-curve'
 	| 'rain-image'
 	| 'hourly-excel'
-	| 'hydrology-report';
+	| 'hydrology-report'
+	| 'plant-switch'
+	| 'sign-out'
+	| 'profile-edit'
+	| 'profile-password'
+	| 'profile-sessions'
+	| 'map-open'
+	| 'map-clouds'
+	| 'fleet-summary'
+	| 'monthly-read'
+	| 'panel-arrange'
+	| 'panel-rename'
+	| 'dmn-units'
+	| 'daily-delete'
+	| 'forecast'
+	| 'trend-list'
+	| 'curve-publish'
+	| 'catalog-browse'
+	| 'tag-bounds'
+	| 'tag-add'
+	| 'tag-edit'
+	| 'plant-add'
+	| 'plant-constants'
+	| 'flow-scheme'
+	| 'user-create';
 
 /** Halaman yang dibuka tombol "Buka …" bila berbeda dari menu babnya. */
 export type GuideDestination = 'harian';
@@ -126,10 +147,10 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Memilih PLTA',
-				example: 'plant-switcher',
+				screen: 'plant-switch',
 				steps: [
-					'Buka halaman yang datanya per PLTA, misalnya **Telemetering** atau **Tren & Grafik**.',
-					'Pilih PLTA dari kotak **Pilih PLTA** di kanan atas halaman.'
+					'Buka halaman yang datanya per PLTA, misalnya **Telemetering**.',
+					'Pilih PLTA dari kotak di kanan atas halaman.'
 				],
 				notes: [
 					'Filter yang sedang dipakai, seperti periode grafik, tetap dipertahankan saat berpindah PLTA.',
@@ -158,10 +179,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Keluar',
+				screen: 'sign-out',
 				steps: [
-					'Klik nama Anda di pojok kiri bawah sidebar untuk membuka menu akun.',
+					'Klik nama Anda di pojok kiri bawah sidebar.',
 					'Pilih **Keluar**.',
-					'Tekan **Ya, Keluar** pada kotak konfirmasi.'
+					'Tekan **Ya, Keluar**.'
 				],
 				notes: [
 					'Keluar dari satu tab juga mengakhiri sesi di tab lain pada browser yang sama.',
@@ -187,15 +209,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Membuka data PLTA dari peta',
-				steps: ['Klik titik PLTA pada peta.', 'Halaman **Telemetering** PLTA tersebut terbuka.']
+				screen: 'map-open',
+				steps: ['Klik titik PLTA di peta.', '**Hidrologi Bulanan** PLTA itu terbuka.']
 			},
 			{
 				title: 'Melihat awan hujan',
+				screen: 'map-clouds',
 				steps: [
-					'Gunakan sakelar **Awan Hujan** di samping kanan peta (di bawah peta pada layar sempit) untuk menampilkan atau menyembunyikan sebaran awan hujan.',
-					'Waktu citra terakhir tertulis di baris **Citra terakhir**.'
+					'Geser sakelar **Awan Hujan** untuk menampilkan atau menyembunyikan awannya.',
+					'Baca waktu citranya di **Citra terakhir**.'
 				],
 				notes: [
+					'Sakelarnya ada di samping kanan peta, atau di bawah peta pada layar sempit.',
 					'Warna menunjukkan perkiraan intensitas dari suhu puncak awan: biru ringan–sedang, jingga lebat, ungu sangat lebat. Ini perkiraan dari citra satelit Himawari-9, bukan hujan terukur — untuk curah hujan sebenarnya, lihat sensor di halaman Telemetering.',
 					'Citra diperbarui otomatis setiap 10 menit dan biasanya tertinggal sekitar 30–40 menit dari waktu sekarang. Bila tertulis **Tidak tersedia**, layanan citra sedang tidak dapat dijangkau; peta lainnya tetap bisa dipakai.'
 				]
@@ -213,17 +238,22 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Membaca ringkasan seluruh PLTA',
+				screen: 'fleet-summary',
 				steps: [
-					'Kartu **Ringkasan hidrologi seluruh PLTA** ada di bawah peta Overview, disusul grafik **Energi seluruh PLTA**. Bawaannya Januari sampai bulan berjalan.',
-					'Pilih periode di baris tepat di bawah judulnya: **Dari** (bulan — atau **Sepanjang tahun** — dan tahun) dan **Sampai**. Kosongkan **Sampai** (—) untuk satu bulan saja; tekan tanda silang di sebelahnya untuk menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
-					'Kartu berisi tabel seperti Hidrologi Bulanan: kolom **Target**, **Prediksi**, dan **Realisasi** (GWh). Baris **Energi** adalah total seluruh bulan dalam periode; baris **Energi akumulasi** adalah posisi Januari s.d. bulan terakhir yang berdata. Di bawah masing-masing ada **Prosentase agregat terhadap target** dan **Prosentase rata-rata PLTA terhadap target**, dan di bawah akumulasi ada **Status per PLTA**.',
-					'Untuk laporan Excel periode yang sama, tekan tautan **Unduh laporan Excel** di ujung kanan baris periode.',
-					'Grafik **Energi seluruh PLTA** memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu, untuk target, prediksi, dan realisasi.'
+					'Pilih periodenya di **Dari** dan **Sampai**.',
+					'Tekan **Unduh laporan Excel** bila perlu berkasnya.',
+					'Baca **Energi**: total seluruh bulan dalam periode itu.',
+					'Baca **Energi akumulasi**: Januari s.d. bulan terakhir yang berdata.',
+					'Lihat grafik **Energi seluruh PLTA** di bawahnya.'
 				],
 				notes: [
+					'Kartunya ada di bawah peta Overview. Bawaannya Januari sampai bulan berjalan.',
+					'Pilih **Sepanjang tahun** di **Dari** untuk setahun penuh. Kosongkan **Sampai** (—) untuk satu bulan saja; tanda silang di sebelahnya menghapus rentang. Bila satu bulan yang dipilih belum ada datanya, tekan **Lihat** bulan sebelumnya di kartu.',
+					'Kolomnya **Target**, **Prediksi**, dan **Realisasi** dalam GWh, seperti Hidrologi Bulanan. Di bawah tiap baris energi ada **Prosentase agregat terhadap target** dan **Prosentase rata-rata PLTA terhadap target**.',
+					'Grafik energi memakai tahun yang sama: batang = energi tiap bulan, garis = akumulasi Januari s.d. bulan itu.',
 					'**Prosentase agregat** adalah total energi seluruh PLTA dibagi total targetnya, jadi PLTA besar berbobot lebih besar. Di kolom **Realisasi**, penyebutnya hanya target PLTA yang realisasinya sudah diisi.',
 					'**Prosentase rata-rata PLTA** adalah rata-rata persentase pencapaian tiap PLTA: setiap PLTA, besar maupun kecil, berbobot sama. Pada kedua baris, badge **Tercapai** berarti angkanya 100% atau lebih.',
-					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai pada akumulasi, untuk prediksi dan realisasi. Jumlah yang tidak tercapai ditulis merah.',
+					'**Status per PLTA** menghitung PLTA yang tercapai dan tidak tercapai pada akumulasi, untuk prediksi dan realisasi. Jumlah yang tidak tercapai ditulis tebal.',
 					'Nama PLTA-nya tertulis di bawah tabel, dikelompokkan **Tidak tercapai**, **Tercapai**, dan **Belum dinilai**, beserta persentasenya. Klik nama PLTA untuk membuka Hidrologi Bulanan PLTA itu pada bulan yang dinilai.',
 					'Data yang prediksi atau targetnya belum diisi tidak dihitung sebagai "tidak tercapai" dan tidak ikut angka gabungan.',
 					'Grafik energi menjumlahkan PLTA yang sudah mengisi data tahun itu; berapa PLTA yang mengisi tertulis di kanan judul grafik, dan hitungan yang belum lengkap berwarna jingga. Bila belum semua PLTA mengisi, angkanya lebih kecil dari kenyataan.',
@@ -286,16 +316,22 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Membaca Hidrologi Bulanan',
+				screen: 'monthly-read',
 				steps: [
-					'Buka **Telemetering › Hidrologi Bulanan**.',
-					'Pilih bulan dan tahun di kanan atas, di sebelah pemilih PLTA.',
-					'Baca tabel di bagian **Ringkasan**: tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. Baris yang tidak punya target (prosentase pencapaian) memakai kolom **Target** untuk namanya; **N/A** berarti nilainya seharusnya ada tetapi belum diisi.',
-					'Baris **Inflow** adalah rata-rata debit masuk waduk bulan itu (m³/s), tanpa akumulasi. Seperti energi, di bawahnya ada prosentase pencapaian terhadap target beserta badge **Tercapai** / **Tidak tercapai**.',
-					'Pada baris energi, kolom **Prediksi** adalah **prognosa ketersediaan energi primer**, sedangkan target dan realisasi adalah produksi energi listrik. Energi ditulis dalam **GWh**. Baris **Prosentase pencapaian terhadap target** di bawahnya berisi prognosa dibagi target (di kolom **Prediksi**) dan realisasi dibagi target (di kolom **Realisasi**); keduanya diberi badge **Tercapai** / **Tidak tercapai** (bertanda seru), atau tanpa badge bila nilainya belum diisi.',
-					'Kondisi hidrologi tampil sebagai teks berbingkai warna: merah **Kering**, jingga **Normal Kering**, hijau **Normal**, biru muda **Normal Basah**, dan biru **Basah**.',
-					'Lihat juga peta **Curah Hujan** dan **Sifat Hujan** di bagian **Gambar Hujan**: baris **Prediksi** di atas, **Realisasi** di bawahnya. Klik gambar untuk memperbesar.'
+					'Pilih bulan dan tahun di kanan atas.',
+					'Baca **Kondisi hidrologi**, dari **Kering** sampai **Basah**.',
+					'Baca **Inflow**: rata-rata debit masuk waduk bulan itu.',
+					'Baca **Energi**, dalam GWh.',
+					'Lihat **Prosentase pencapaian terhadap target** dan kesimpulannya.',
+					'Lihat **Gambar Hujan** dari BMKG.'
 				],
 				notes: [
+					'Halamannya ada di menu **Telemetering › Hidrologi Bulanan**.',
+					'Tiap parameter punya kolom **Target**, **Prediksi**, dan **Realisasi**. **N/A** berarti nilainya seharusnya ada tetapi belum diisi.',
+					'Warna kondisi hidrologi: merah **Kering**, jingga **Normal Kering**, hijau **Normal**, biru muda **Normal Basah**, dan biru **Basah**.',
+					'Pada baris energi, kolom **Prediksi** adalah **prognosa ketersediaan energi primer**, sedangkan target dan realisasi adalah produksi energi listrik. Di bawahnya ada **Energi akumulasi** sejak Januari. Inflow tidak punya akumulasi.',
+					'Prosentase di kolom **Prediksi** adalah prediksi dibagi target, dan di kolom **Realisasi** realisasi dibagi target. Badge-nya **Tercapai** atau **Tidak tercapai**; tanpa badge berarti nilainya belum diisi.',
+					'Gambar hujan terdiri dari **Curah Hujan** dan **Sifat Hujan**: baris **Prediksi** di atas, **Realisasi** di bawahnya. Klik gambar untuk memperbesar.',
 					'Bulan dan tahun yang dipilih tetap terbawa saat Anda berpindah PLTA lewat pemilih PLTA.',
 					'Tekan **Buka laporan** di sebelah judul **Ringkasan** untuk membuka menu **Laporan** tab **Laporan Hidrologi** yang sudah terisi PLTA dan bulan ini. Di sana rentang dan cakupan PLTA masih bisa diubah sebelum menekan **Unduh Excel**.',
 					'Grafik **Energi** di bawah tabel memuat tahun yang dipilih: **batang** **Target**, **Prediksi**, dan **Realisasi** adalah energi tiap bulan (sumbu kiri), dan **garis** berwarna sama adalah akumulasinya sejak Januari (sumbu kanan). Arahkan kursor ke satu bulan untuk melihat keenam angkanya. Bulan yang belum diisi tidak diberi batang dan memutus garis — bukan bernilai nol.'
@@ -333,15 +369,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Menyembunyikan dan mengurutkan parameter',
+				screen: 'panel-arrange',
 				opens: 'harian',
 				access: 'dataTools',
 				steps: [
-					'Di Hidrologi Harian, tekan ikon pengatur di sebelah judul panel yang ingin diatur — **Hulu**, **Bendungan**, atau **Hilir**. Setiap panel diatur sendiri-sendiri.',
-					'Matikan sakelar parameter yang tidak ingin ditampilkan — misalnya pH di PLTA yang tidak punya sensornya.',
-					'Untuk mengubah urutan, seret baris parameter ke atas atau ke bawah. Di tablet atau HP, seret lewat pegangan titik-titik di kiri baris. Dengan keyboard: fokuskan pegangannya, lalu tekan panah atas atau bawah.',
+					'Tekan ikon pengatur di sebelah judul panel.',
+					'Matikan sakelar parameter yang ingin disembunyikan.',
+					'Seret barisnya untuk mengubah urutan.',
 					'Tekan **Simpan**.'
 				],
 				notes: [
+					'Panel **Hulu**, **Bendungan**, dan **Hilir** diatur sendiri-sendiri.',
+					'Di tablet atau HP, seret lewat pegangan titik-titik di kiri baris. Dengan keyboard: fokuskan pegangannya, lalu tekan panah atas atau bawah.',
 					'Pengaturan berlaku untuk **PLTA yang sedang dibuka** dan terlihat oleh semua pengguna PLTA itu. PLTA lain tidak terpengaruh.',
 					'Parameter yang disembunyikan tidak dihapus: datanya tetap tersimpan dan bisa ditampilkan kembali kapan saja.',
 					'Parameter hanya bisa diurutkan di dalam panelnya sendiri (Hulu, Bendungan dan pelepasan, Hilir), tidak bisa dipindah ke panel lain.',
@@ -350,14 +389,17 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengganti nama parameter',
+				screen: 'panel-rename',
 				opens: 'harian',
 				access: 'userManagement',
 				steps: [
-					'Di Hidrologi Harian, tekan ikon pengatur di sebelah judul panel **Hulu**, **Bendungan**, atau **Hilir**.',
-					'Ubah langsung nama parameter di kotaknya (sakelar Tampil/Sembunyi ada di kanan kotak itu), lalu tekan **Simpan**. Nama berlaku untuk PLTA yang sedang dibuka.',
-					'Untuk kembali ke nama bawaan, tekan ikon putar balik di ujung kotak nama, atau kosongkan kotaknya.'
+					'Tekan ikon pengatur di sebelah judul panel.',
+					'Ubah nama parameter langsung di kotaknya.',
+					'Untuk kembali ke nama bawaan, tekan ikon putar balik.',
+					'Tekan **Simpan**.'
 				],
 				notes: [
+					'Nama berlaku untuk PLTA yang sedang dibuka. Mengosongkan kotaknya juga mengembalikan nama bawaan.',
 					'Bila satu nama ditolak — kosong, terlalu panjang, atau sama dengan nama lain — tidak ada nama yang tersimpan.'
 				]
 			},
@@ -376,14 +418,16 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengatur unit beban penuh',
+				screen: 'dmn-units',
 				opens: 'harian',
-				example: 'dmn-picker',
 				steps: [
-					'Di zona hulu, cari bagian **Pilih Beban Unit untuk Perkiraan Service Hour** — tepat di atas baris **Service Hour Full Load**, dan ikut berpindah bila baris itu diurutkan ulang. Bila baris itu disembunyikan atau terlipat, bagian ini ada di bawah judul **Hulu**.',
-					'Klik unit untuk menyalakan atau mematikannya. Nilai DMN di kanan menyesuaikan.',
-					'Untuk nilai tertentu, buka **DMN manual**, isi nilai dalam MW, lalu tekan **Terapkan**.'
+					'Cari **Pilih Beban Unit untuk Perkiraan Service Hour** di kartu **Hulu**.',
+					'Klik unit untuk menyalakan atau mematikannya.',
+					'Untuk nilai lain, buka **DMN manual**, isi MW-nya, lalu tekan **Terapkan**.'
 				],
 				notes: [
+					'Letaknya tepat di atas baris **Service Hour Full Load**, dan ikut berpindah bila baris itu diurutkan ulang. Bila baris itu disembunyikan atau terlipat, bagian ini ada di bawah judul **Hulu**.',
+					'Nilai DMN di kanan menyesuaikan unit yang menyala.',
 					'Pengaturan ini memengaruhi DMN Beban Penuh, Service Hour Full Load, dan nilai "thd target".'
 				]
 			},
@@ -410,14 +454,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Menghapus data yang salah unggah',
+				screen: 'daily-delete',
 				opens: 'harian',
 				access: 'dataTools',
 				steps: [
-					'Tekan **Input data** atau **Edit data** pada baris parameter itu, lalu pilih tab **Hapus Data**.',
-					'Isi **Dari** dan **Sampai** (tanggal dan jam). Bawaannya satu hari penuh.',
-					'Tekan **Hapus Data**, lalu **Ya, Hapus** pada konfirmasi.'
+					'Tekan **Edit data** pada baris parameternya.',
+					'Pilih tab **Hapus Data**.',
+					'Isi **Dari** dan **Sampai**.',
+					'Tekan **Hapus Data**.',
+					'Tekan **Ya, Hapus**.'
 				],
 				notes: [
+					'Tombolnya bernama **Input data** bila nilai hari ini belum ada. Rentang bawaannya satu hari penuh.',
 					'Nilai yang salah cukup diisi ulang pada jam yang sama. Hapus data dipakai bila jam, parameter, atau station-nya yang keliru.',
 					'Hanya data isian manual dan unggahan yang terhapus; data sensor tidak tersentuh. Waktu awal dan akhir ikut terhapus, maksimal 366 hari.',
 					'Penghapusan tidak bisa dibatalkan dan tercatat di riwayat unggah.'
@@ -432,11 +480,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		blocks: [
 			{
 				title: 'Melihat prediksi',
-				example: 'forecast-controls',
+				screen: 'forecast',
 				steps: [
-					'Buka menu **Forecasting**.',
 					'Pilih parameter: **Inflow** atau **TMA Waduk**.',
-					'Pilih horizon: **24 Jam** atau **7 Hari**.'
+					'Pilih horizon: **24 Jam** atau **7 Hari**.',
+					'Baca garis **Prediksi P50** dan pitanya di grafik.'
 				]
 			},
 			{
@@ -494,14 +542,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengatur daftar tren',
+				screen: 'trend-list',
 				access: 'userManagement',
 				steps: [
-					'Tekan **Atur daftar tren** di kanan atas halaman Tren & Grafik.',
-					'Pilih metrik di **Tambah metrik**, lalu tekan **Tambah**. Seret barisnya untuk mengubah urutan, atau tekan × lalu **Buang** untuk membuangnya.',
-					'Isi **Grup** yang sama pada beberapa metrik untuk menggambarnya dalam satu grafik. Satu grup paling banyak berisi dua satuan berbeda.',
-					'Isi **Nama khusus** bila nama di grafik perlu berbeda dari nama panel harian, lalu tekan **Simpan daftar**.'
+					'Tekan **Atur daftar tren**.',
+					'Pilih metrik di **Tambah metrik**, lalu tekan **Tambah**.',
+					'Isi **Grup** yang sama untuk menggambar beberapa metrik dalam satu grafik.',
+					'Tekan **Simpan daftar**.'
 				],
 				notes: [
+					'Seret barisnya untuk mengubah urutan, atau tekan × lalu **Buang** untuk membuangnya.',
+					'Satu grup paling banyak berisi dua satuan berbeda.',
+					'Isi **Nama khusus** bila nama di grafik perlu berbeda dari nama panel harian.',
 					'Daftar berlaku per PLTA untuk semua pengguna. Bila ada satu isian yang ditolak, tidak ada yang tersimpan.'
 				]
 			},
@@ -675,13 +727,16 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mem-publish kurva EVA',
+				screen: 'curve-publish',
 				steps: [
-					'Di tab **Input EVA**, tabel **Status kurva seluruh PLTA** menunjukkan setiap PLTA: **Siap** (kurva dipakai perhitungan), **Draft** (sudah diunggah, belum dipakai), atau **Belum ada**.',
-					'Klik nama PLTA di tabel itu untuk membukanya di panel unggah.',
-					'Di bagian **Kurva** PLTA itu, tekan **Publish** pada kurva draft agar dipakai menghitung volume waduk.',
-					'Untuk menarik kurva dari perhitungan, tekan **Jadikan draft**. Kurva draft yang salah unggah bisa dihapus dengan ikon tempat sampah.'
+					'Lihat statusnya: **Siap**, **Draft**, atau **Belum ada**.',
+					'Klik nama PLTA untuk membuka kurvanya.',
+					'Tekan **Publish** pada kurva draft.',
+					'Untuk menarik kurvanya dari perhitungan, tekan **Jadikan draft**.'
 				],
 				notes: [
+					'Tabel **Status kurva seluruh PLTA** ada di menu **Upload**, tab **Input EVA**. **Siap** = kurvanya dipakai perhitungan, **Draft** = sudah diunggah tetapi belum dipakai.',
+					'Kurva draft yang salah unggah bisa dihapus dengan ikon tempat sampah.',
 					'Tanpa kurva yang **Berlaku**, volume waduk dan turunannya di Hidrologi Harian (volume efektif, ketersediaan energi, Service Hour, inflow) kosong.',
 					'Kurva lama tetap berlaku sampai ada kurva published yang lebih baru: kurva 2024 bisa masih **Berlaku** di 2026.',
 					'Publish ditolak bila titik kurvanya identik dengan kurva PLTA lain — tanda berkas PLTA lain terunggah ke sini. Peringatannya tampil di baris kurva itu.',
@@ -698,10 +753,11 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		blocks: [
 			{
 				title: 'Menjelajah katalog',
+				screen: 'catalog-browse',
 				steps: [
-					'Buka menu **Katalog Data**.',
 					'Pilih tab **Wilayah Sungai**, **PLTA**, atau **Tag & Parameter**.',
-					'Di tab **Tag & Parameter**, saring daftar berdasarkan PLTA, protokol, dan status.'
+					'Di **Tag & Parameter**, pilih PLTA-nya.',
+					'Saring menurut protokol dan status, atau ketik di kotak pencarian.'
 				],
 				notes: [
 					'**Lihat Parameter** pada baris PLTA langsung membuka daftar parameter PLTA itu.',
@@ -711,14 +767,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Menambah dan mengubah PLTA atau Wilayah Sungai',
+				screen: 'plant-add',
 				access: 'userManagement',
 				steps: [
-					'Di tab **Wilayah Sungai** atau **PLTA**, tekan **Tambah Wilayah Sungai** atau **Tambah PLTA** di kanan atas tabel. Untuk mengubah, tekan **Ubah** pada baris Wilayah Sungai, atau ⋯ › **Ubah** pada baris PLTA.',
-					'Buat Wilayah Sungai lebih dulu bila PLTA-nya berada di wilayah baru.',
-					'Isi **Kode**, **Nama**, dan untuk PLTA juga **Wilayah Sungai**. **Lintang** dan **Bujur** diisi berpasangan; tanpa keduanya PLTA tidak tampil di peta Overview.',
-					'Tekan **Tambah** atau **Simpan**.'
+					'Tekan **Tambah PLTA** di tab **PLTA**.',
+					'Isi **Kode**, **Nama**, dan **Wilayah Sungai**.',
+					'Isi **Lintang** dan **Bujur** supaya tampil di peta.',
+					'Tekan **Tambah**.'
 				],
 				notes: [
+					'Untuk mengubah, tekan ⋯ › **Ubah** pada baris PLTA, atau **Ubah** pada baris Wilayah Sungai, lalu **Simpan**.',
+					'Wilayah Sungai ditambah dengan cara yang sama di tab **Wilayah Sungai**, lewat **Tambah Wilayah Sungai**. Buat lebih dulu bila PLTA-nya berada di wilayah baru.',
+					'**Lintang** dan **Bujur** diisi berpasangan; tanpa keduanya PLTA tidak tampil di peta Overview.',
 					'**Kode** ditulis huruf besar, angka, dan tanda hubung (mis. **PLTA-KTG1**); kode Wilayah Sungai diawali **WS-** (mis. **WS-SERAYU**). Kode tidak bisa diubah setelah dibuat, karena dipakai sebagai kunci di template Excel.',
 					'Wilayah Sungai yang belum membawahi PLTA bisa dihapus dengan tombol **Hapus** di barisnya — misalnya untuk membuat ulang yang salah ketik kodenya. PLTA tidak bisa dihapus; untuk menghentikannya, ubah **Status PLTA** menjadi **Nonaktif**.',
 					'**Urutan** menentukan posisi PLTA di semua daftar dan unduhan (1 = teratas). Kosongkan untuk menaruhnya paling akhir. Mengubah urutan satu PLTA tidak menggeser PLTA lain, jadi periksa kolom **Urutan** di tabel supaya tidak ada yang sama.',
@@ -727,13 +787,16 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengatur konstanta PLTA',
+				screen: 'plant-constants',
 				access: 'userManagement',
 				steps: [
-					'Di tab **PLTA**, tekan ⋯ pada baris PLTA yang dimaksud lalu **Konstanta**.',
-					'Ubah **Batas TMA**, **Unit pembangkit**, **SWC per unit**, **DMN per unit**, atau **Inflow untuk estimasi waktu limpas**. Tekan **Tambah unit** untuk menambah baris per unit.',
+					'Di tab **PLTA**, tekan ⋯ pada baris PLTA-nya.',
+					'Pilih **Konstanta**.',
+					'Ubah nilainya.',
 					'Tekan **Simpan**.'
 				],
 				notes: [
+					'Yang bisa diatur: **Batas TMA**, **Unit pembangkit**, **SWC per unit**, **DMN per unit**, dan **Inflow untuk estimasi waktu limpas**. Tekan **Tambah unit** untuk menambah baris per unit.',
 					'Hanya bidang yang diubah yang disimpan. Mengosongkan sebuah bidang menghapus konstantanya; mengosongkan seluruh baris SWC atau DMN per unit menghapus daftarnya.',
 					'Unit yang tidak tercantum di **SWC per unit** memakai **SWC acuan PLTA**. Bila **DMN per unit** diisi, isian itu menggantikan **Jumlah unit** × **Kapasitas per unit**.',
 					'Konstanta yang diisi lewat **Input data** di Hidrologi Harian menimpa nilai di sini pada panel; bidangnya diberi keterangan **Berlaku** dengan nilai yang sedang dipakai. Menyimpan konstanta yang sama dari sini juga langsung menjadi nilai yang berlaku.',
@@ -742,14 +805,18 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengatur skema debit unit',
+				screen: 'flow-scheme',
 				access: 'userManagement',
 				steps: [
-					'Di tab **PLTA**, tekan ⋯ pada baris PLTA yang dimaksud lalu **Skema debit**.',
-					'Untuk tiap unit turbin, pilih **Debit terukur** (debit dari meter realtime) atau **SWC konstan** (debit = beban × SWC acuan ÷ 3,6).',
-					'Bila beralih ke **Debit terukur** dan alamat meternya belum pernah aktif, isi **Protokol** dan alamat meternya.',
+					'Di tab **PLTA**, tekan ⋯ pada baris PLTA-nya.',
+					'Pilih **Skema debit**.',
+					'Pilih **Debit terukur** atau **SWC konstan** untuk tiap unit.',
+					'Bila diminta, isi **Protokol** dan alamat meternya.',
 					'Tekan **Simpan**.'
 				],
 				notes: [
+					'**Debit terukur** memakai debit dari meter realtime; **SWC konstan** menghitungnya: beban × SWC acuan ÷ 3,6.',
+					'Alamat meter perlu diisi bila unit beralih ke **Debit terukur** dan alamatnya belum pernah aktif.',
 					'Pakai **SWC konstan** untuk unit yang meternya mati atau selalu 0 — **Debit terakhir** yang kosong selama 7 hari menandai meter seperti itu.',
 					'**SWC konstan** butuh **SWC acuan**: isi **SWC per unit** atau **SWC acuan PLTA** lewat ⋯ › **Konstanta** lebih dulu.',
 					'Perubahan berlaku mulai jam berikutnya; simpan paling lambat 5 menit sebelum pergantian jam. Riwayat yang sudah tercatat tidak dihitung ulang.',
@@ -758,17 +825,22 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Menambah parameter',
+				screen: 'tag-add',
 				access: 'userManagement',
 				steps: [
-					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan **Tambah parameter** di kanan atas tabel.',
-					'Pilih **Parameter**. Isi **Station** bila parameter itu punya beberapa sumber (mis. pintu G1–G4); kosongkan bila hanya satu.',
-					'Untuk parameter yang belum ada di daftar, pilih **Parameter Kustom (nama baru)** paling atas, lalu isi **Nama parameter baru**. **KODE** boleh dikosongkan: dibuat dari namanya (Debit Irigasi Kanan → DEBIT_IRIGASI_KANAN).',
-					'Pilih **Protokol** lalu isi alamatnya: Node ID untuk OPC UA, register untuk Modbus, query SELECT untuk SQL, URL untuk REST, atau biarkan "upload" untuk **Input manual**.',
-					'Untuk REST dan OPC UA, tekan **Uji sumber** untuk membaca nilainya sekarang sebelum menyimpan. Pada REST yang responsnya berupa daftar, isi **Kunci daftar** supaya hasil uji menampilkan isi tiap elemen.',
-					'Bila perlu, isi **Satuan**, **Nama tampilan**, skala/offset, dan batas valid, lalu tekan **Tambah**. **Panel Hidrologi Harian** hanya bisa dipilih untuk Parameter Kustom dan Rumus kustom; parameter lain letaknya sudah ditentukan server.',
-					'Untuk nilai yang dihitung server, pilih Protokol **Formulasi (dihitung server)** lalu **Jenis formulasi**: **Debit unit dari SWC** (isi **Unit turbin**, mis. T1) atau **Rumus kustom** (isi **Kode rumus**, **Ekspresi**, dan **Variabel**, lalu tekan **Uji rumus** sebelum **Tambah**).'
+					'Di tab **Tag & Parameter**, pilih PLTA-nya lalu tekan **Tambah parameter**.',
+					'Pilih **Parameter**, dan isi **Station** bila sumbernya lebih dari satu.',
+					'Pilih **Protokol**, lalu isi alamatnya.',
+					'Tekan **Uji sumber** untuk membaca nilainya sekarang.',
+					'Tekan **Tambah**.'
 				],
 				notes: [
+					'**Station** membedakan beberapa sumber satu parameter, mis. pintu G1–G4. Kosongkan bila hanya satu.',
+					'Untuk parameter yang belum ada di daftar, pilih **Parameter Kustom (nama baru)** paling atas, lalu isi **Nama parameter baru**. **KODE** boleh dikosongkan: dibuat dari namanya (Debit Irigasi Kanan → DEBIT_IRIGASI_KANAN).',
+					'Alamatnya: Node ID untuk OPC UA, register untuk Modbus, query SELECT untuk SQL, URL untuk REST, atau biarkan "upload" untuk **Input manual**.',
+					'**Uji sumber** hanya ada untuk REST dan OPC UA. Pada REST yang responsnya berupa daftar, isi **Kunci daftar** supaya hasil uji menampilkan isi tiap elemen.',
+					'**Satuan**, **Nama tampilan**, skala/offset, dan batas valid boleh diisi bila perlu. **Panel Hidrologi Harian** hanya bisa dipilih untuk Parameter Kustom dan Rumus kustom; parameter lain letaknya sudah ditentukan server.',
+					'Untuk nilai yang dihitung server, pilih Protokol **Formulasi (dihitung server)** lalu **Jenis formulasi**: **Debit unit dari SWC** (isi **Unit turbin**, mis. T1) atau **Rumus kustom** (isi **Kode rumus**, **Ekspresi**, dan **Variabel**, lalu tekan **Uji rumus** sebelum **Tambah**).',
 					'Debit unit dari SWC harus dipasang di **semua** unit turbin PLTA itu: begitu ada satu unit bertanda, total debit PLTA dihitung dari jumlah unit yang bertanda.',
 					'**Deret** tiap variabel dipilih dari parameter aktif PLTA itu, termasuk hasil rumus lain, jadi station tidak perlu diketik. Untuk deret yang tidak ada di daftar, pilih **Lainnya** lalu isi **Parameter** dan **Station** sendiri.',
 					'**Uji rumus** menghitung rumus dengan data jam berjalan tanpa menyimpan apa pun. Bila masih ada masalah, rumus belum bisa disimpan. Satu PLTA paling banyak punya 50 rumus.',
@@ -782,14 +854,17 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengubah dan menghapus parameter',
+				screen: 'tag-edit',
 				access: 'userManagement',
 				steps: [
-					'Di tab **Tag & Parameter**, pilih PLTA-nya, lalu tekan ⋯ pada baris parameter yang dimaksud dan pilih **Ubah**.',
-					'Ubah **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian** (Parameter Kustom dan Rumus kustom), skala/offset, batas valid, status, atau rumusnya. Tekan **Simpan**.',
-					'Untuk menghapus, pilih ⋯ › **Hapus** pada barisnya lalu **Ya, Hapus**.',
-					'Untuk memeriksa parameter REST atau OPC UA yang sudah tersimpan, pilih ⋯ › **Uji sumber** pada barisnya.'
+					'Tekan ⋯ pada baris parameternya.',
+					'Pilih **Ubah** untuk memperbaiki isiannya, lalu tekan **Simpan**.',
+					'Pilih **Uji sumber** untuk memeriksa nilainya sekarang.',
+					'Pilih **Hapus**, lalu **Ya, Hapus**, untuk membuangnya.'
 				],
 				notes: [
+					'Menunya ada di tab **Tag & Parameter**, sesudah PLTA-nya dipilih. **Uji sumber** hanya ada pada parameter REST dan OPC UA.',
+					'Yang bisa diubah: **Protokol**, alamat, **Satuan**, **Nama tampilan**, **Panel Hidrologi Harian** (Parameter Kustom dan Rumus kustom), skala/offset, batas valid, status, dan rumusnya.',
 					'**Parameter** dan **Station** tidak bisa diubah. Untuk memindahkannya, tambah parameter baru lalu hapus yang lama.',
 					'Menghapus parameter menghentikan pembacaannya, tetapi riwayat bacaannya tetap tersimpan; menambahkannya lagi dengan parameter dan station yang sama melanjutkan riwayat itu. Untuk berhenti sementara, ubah statusnya menjadi Nonaktif.',
 					'Parameter yang masih dipakai rumus kustom tidak bisa dihapus; pesan galatnya menyebut kode rumusnya.',
@@ -800,12 +875,15 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 			},
 			{
 				title: 'Mengatur batas valid tag',
+				screen: 'tag-bounds',
 				steps: [
-					'Di tab **Tag & Parameter**, tekan **Atur batas** pada tag yang dimaksud. Admin mengaturnya lewat **Ubah**.',
-					'Isi **Batas bawah** dan/atau **Batas atas**. Biarkan kosong bila tidak ada batas di sisi itu.',
+					'Tekan **Atur batas** pada baris tag-nya.',
+					'Isi **Batas bawah** dan **Batas atas**.',
 					'Tekan **Simpan**.'
 				],
 				notes: [
+					'Tombolnya ada di menu **Katalog Data**, tab **Tag & Parameter**. Akun Super Admin mengaturnya lewat ⋯ › **Ubah**.',
+					'Boleh mengisi satu sisi saja: biarkan kosong bila tidak ada batas di sisi itu.',
 					'Pembacaan di luar rentang tetap disimpan apa adanya, tetapi ditandai tidak mungkin dan tidak ikut parameter turunan, agregat, maupun akurasi.',
 					'Batas berlaku **ke depan**: pembacaan yang sudah tersimpan tidak dinilai ulang.',
 					'Mengosongkan **kedua** batas mencabut pembatasan untuk tag itu. Batas bawah harus lebih kecil dari batas atas.'
@@ -821,12 +899,15 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		blocks: [
 			{
 				title: 'Menambah pengguna',
+				screen: 'user-create',
 				steps: [
-					'Buka menu **User Management** dan tekan **Tambah User**.',
-					'Isi **Nama Lengkap**, **Username**, **Email**, dan **Password Awal** (minimal 8 karakter).',
-					'Pilih **Peran** dan **Status akun**, lalu tekan **Simpan Pengguna**.'
+					'Tekan **Tambah User**.',
+					'Isi nama, email, username, dan **Password Awal**.',
+					'Pilih **Peran** dan **Status akun**.',
+					'Tekan **Simpan Pengguna**.'
 				],
 				notes: [
+					'**Password Awal** minimal 8 karakter.',
 					'Sampaikan password awal kepada pengguna dan minta ia menggantinya di **Profil Saya**.'
 				]
 			},
@@ -852,25 +933,34 @@ export const GUIDE_CHAPTERS: GuideChapter[] = [
 		blocks: [
 			{
 				title: 'Mengubah profil',
+				screen: 'profile-edit',
 				steps: [
-					'Klik nama Anda di pojok kiri bawah sidebar, lalu pilih **Profil Saya**.',
-					'Ubah **Nama Lengkap** atau **Email** di bagian **Informasi Profil**.',
+					'Klik nama Anda di pojok kiri bawah sidebar.',
+					'Pilih **Profil Saya**.',
+					'Ubah **Nama Lengkap** atau **Email**.',
 					'Tekan **Simpan Profil**.'
 				]
 			},
 			{
 				title: 'Mengganti password',
+				screen: 'profile-password',
 				steps: [
-					'Buka **Profil Saya** dari nama Anda di pojok kiri bawah sidebar. Di bagian **Ganti Password**, isi **Password Saat Ini**.',
-					'Isi **Password Baru** dan ulangi di **Konfirmasi Password Baru**.',
+					'Klik nama Anda di pojok kiri bawah sidebar.',
+					'Pilih **Profil Saya**.',
+					'Isi **Password Saat Ini**.',
+					'Isi **Password Baru**, lalu ulangi di **Konfirmasi Password Baru**.',
 					'Tekan **Ubah Password**.'
-				]
+				],
+				notes: ['Setelah password berubah, Anda keluar dari aplikasi dan perlu masuk kembali.']
 			},
 			{
 				title: 'Keluar dari semua perangkat',
+				screen: 'profile-sessions',
 				steps: [
-					'Buka **Profil Saya** dari nama Anda di pojok kiri bawah sidebar. Di bagian **Sesi di perangkat lain**, tekan **Keluar dari semua perangkat**.',
-					'Tekan **Ya, keluar dari semua** pada kotak konfirmasi.'
+					'Klik nama Anda di pojok kiri bawah sidebar.',
+					'Pilih **Profil Saya**.',
+					'Tekan **Keluar dari semua perangkat**.',
+					'Tekan **Ya, keluar dari semua**.'
 				],
 				notes: [
 					'Semua sesi akun Anda dicabut, termasuk di perangkat ini, sehingga semua perangkat harus masuk kembali.',

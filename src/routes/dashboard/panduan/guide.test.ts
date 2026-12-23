@@ -130,6 +130,14 @@ describe('isi panduan', () => {
 		}
 	});
 
+	it('memberi gambar pada setiap tugas yang punya langkah', () => {
+		// Langkah tanpa gambar terlihat sama tetapi tidak bisa diklik (laporan user 23 Des 2026).
+		const withoutPicture = GUIDE_CHAPTERS.flatMap((chapter) =>
+			chapter.blocks.filter((block) => block.steps && !block.screen).map((block) => block.title)
+		);
+		expect(withoutPicture).toEqual([]);
+	});
+
 	it('tidak punya judul bagian ganda dalam satu bab', () => {
 		for (const chapter of GUIDE_CHAPTERS) {
 			const titles = chapter.blocks.map((block) => block.title);
@@ -164,14 +172,11 @@ describe('halaman tugas', () => {
 		const titles = (role: Role, pick = illustratedGuideTasks) =>
 			pick(filterGuideByAccess(GUIDE_CHAPTERS, userWithRole(role))).map(({ block }) => block.title);
 
-		expect(titles('Viewer')).toEqual([
-			'Mengenal istilah TMA, MOL, dan Head',
-			'Menampilkan grafik',
-			'Mengunduh Excel per jam',
-			'Mengunduh laporan',
-			'Mengunduh laporan hidrologi seluruh PLTA'
-		]);
-		expect(titles('Operator PLTA')).toHaveLength(12);
+		expect(titles('Viewer')).toContain('Membaca ringkasan seluruh PLTA');
+		expect(titles('Viewer')).not.toContain('Mengisi data harian');
+		expect(titles('Operator PLTA')).toContain('Mengatur batas valid tag');
+		expect(titles('Operator PLTA')).not.toContain('Mengatur daftar tren');
+		expect(titles('Super Admin')).toContain('Mengatur daftar tren');
 		// Kartu di puncak halaman hanya sebagian; sisanya cukup di daftar.
 		expect(titles('Operator PLTA', featuredGuideTasks)).toHaveLength(6);
 	});

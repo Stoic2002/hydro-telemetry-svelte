@@ -7,6 +7,9 @@
 	import GuideWindow from './GuideWindow.svelte';
 	import { useGuideStep } from './guide-step';
 
+	/** `input`: mengetik nilai. `delete`: tab Hapus Data untuk data yang salah unggah. */
+	let { task = 'input' }: { task?: 'input' | 'delete' } = $props();
+
 	const step = useGuideStep();
 	const noop = () => {};
 
@@ -27,20 +30,26 @@
 		},
 		{ label: 'Inflow', value: '4,12', unit: 'm³/s', source: 'Formulasi', sourceType: 'formula' }
 	];
-	const INPUT_ROW: MetricRow = {
+	const INPUT_ROW: MetricRow = $derived({
 		label: 'Rencana Debit Irigasi',
-		value: 'N/A',
+		...(task === 'input'
+			? { value: 'N/A', hasData: false }
+			: { value: '25,00', unit: 'm³/s', hasData: true }),
 		source: 'Input',
 		sourceType: 'input',
-		hasData: false,
 		uploadTarget: {
 			label: 'Rencana Debit Irigasi',
 			parameter: 'plan_outflow_irigasi',
 			unit: 'm³/s',
 			stations: [{ station: '', label: 'Default' }]
 		}
-	};
+	});
 	const TABS = ['Input Manual', 'Upload Excel', 'Hapus Data'];
+	const RANGE = [
+		{ label: 'Dari', time: '00.00' },
+		{ label: 'Sampai', time: '23.59' }
+	];
+	const selectedTab = $derived(task === 'input' ? 'Input Manual' : 'Hapus Data');
 </script>
 
 <GuideWindow
@@ -48,6 +57,14 @@
 	hasPlantSwitcher
 	sheetTitle="Input Data Harian"
 	isSheetOpen={step() >= 2}
+	dialog={task === 'delete'
+		? {
+				title: 'Hapus data manual Rencana Debit Irigasi?',
+				text: 'Data dari 23 Desember 2026 00.00 sampai 23 Desember 2026 23.59 akan dihapus dan tidak dapat dikembalikan.',
+				confirmLabel: 'Ya, Hapus',
+				step: 5
+			}
+		: undefined}
 >
 	<div class="mt-2 rounded-xl border border-border-subtle bg-surface-raised">
 		<div class="border-b border-border-subtle px-5 py-3"><p class="card-title">Hulu</p></div>
@@ -63,26 +80,44 @@
 		<div class="flex flex-col gap-8">
 			<GuideTarget step={2}>
 				<div class="segmented w-full">
-					{#each TABS as tab, index (tab)}
+					{#each TABS as tab (tab)}
 						<button
 							type="button"
 							role="tab"
-							aria-selected={index === 0}
+							aria-selected={tab === selectedTab}
 							class="segmented-item flex-1">{tab}</button
 						>
 					{/each}
 				</div>
 			</GuideTarget>
 			<GuideTarget step={3}>
-				<div class="grid grid-cols-[1.3fr_1fr_1fr] gap-3">
-					<Input label="Tanggal" value="23/12/2026" />
-					<Input label="Jam" value="07.00" />
-					<Input label="Nilai (m³/s)" value="2,50" />
-				</div>
+				{#if task === 'input'}
+					<div class="grid grid-cols-[1.3fr_1fr_1fr] gap-3">
+						<Input label="Tanggal" value="23/12/2026" />
+						<Input label="Jam" value="07.00" />
+						<Input label="Nilai (m³/s)" value="2,50" />
+					</div>
+				{:else}
+					<div class="flex flex-col gap-4">
+						{#each RANGE as item (item.label)}
+							<div>
+								<p class="mb-2 text-xs font-medium text-text-muted">{item.label}</p>
+								<div class="grid grid-cols-2 gap-3">
+									<Input label="Tanggal" value="23/12/2026" />
+									<Input label="Jam" value={item.time} />
+								</div>
+							</div>
+						{/each}
+					</div>
+				{/if}
 			</GuideTarget>
 		</div>
 	{/snippet}
 	{#snippet sheetFooter()}
-		<GuideTarget step={4}><Button type="button">Simpan Data</Button></GuideTarget>
+		<GuideTarget step={4}>
+			<Button type="button" variant={task === 'input' ? 'primary' : 'danger'}>
+				{task === 'input' ? 'Simpan Data' : 'Hapus Data'}
+			</Button>
+		</GuideTarget>
 	{/snippet}
 </GuideWindow>

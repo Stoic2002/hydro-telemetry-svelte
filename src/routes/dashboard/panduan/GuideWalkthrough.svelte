@@ -8,7 +8,10 @@
 		steps: string[];
 	}
 
-	/** Langkah di kiri, layarnya di kanan. Memilih langkah memindahkan sorotan. */
+	/**
+	 * Langkah di kiri, layarnya di kanan. Memilih langkah — di daftarnya atau langsung
+	 * di gambar — memindahkan sorotan.
+	 */
 	let { screen, steps }: Props = $props();
 
 	let current = $state(1);
@@ -59,5 +62,5 @@
 		</div>
 	</div>
 
-	<GuideScreen id={screen} step={current} />
+	<GuideScreen id={screen} step={current} onStepSelect={(step) => (current = step)} />
 </div>

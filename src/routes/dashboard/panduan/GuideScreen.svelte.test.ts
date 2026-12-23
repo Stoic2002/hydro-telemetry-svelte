@@ -13,6 +13,11 @@ const steps = illustratedGuideTasks(GUIDE_CHAPTERS).flatMap(({ block }) =>
 	(block.steps ?? []).map((_, index) => ({ id: block.screen!, step: index + 1 }))
 );
 
+/** jsdom tidak menghitung tata letak, jadi letak elemennya ditulis di sini. */
+function placeAt(node: Element, [x, y, width, height]: number[]) {
+	node.getBoundingClientRect = () => new DOMRect(x, y, width, height);
+}
+
 describe('gambar layar panduan', () => {
 	it.each(steps)('$id menyorot satu elemen di langkah $step', ({ id, step }) => {
 		const { container } = render(GuideScreen, { props: { id, step } });
@@ -49,5 +54,29 @@ describe('gambar layar panduan', () => {
 
 		await fireEvent.click(back);
 		expect(activeStep()).toBe('3');
+	});
+
+	it('memindahkan sorotan saat nomor di gambar diklik', async () => {
+		const { container } = render(GuideWalkthrough, {
+			props: { screen: 'report-create', steps: ['Satu', 'Dua', 'Tiga', 'Empat'] }
+		});
+		const activeStep = () =>
+			container.querySelector('[data-active="true"]')?.getAttribute('data-guide-step');
+		await fireEvent.click(screen.getByRole('button', { name: 'Lanjut' }));
+
+		placeAt(container.querySelector('[data-guide-layer]')!, [300, 0, 400, 500]);
+		placeAt(container.querySelector('[data-guide-step="1"]')!, [250, 20, 120, 40]);
+		placeAt(container.querySelector('[data-guide-step="3"]')!, [320, 100, 300, 80]);
+		const picture = container.querySelector('[inert]')!.parentElement!;
+
+		await fireEvent.click(picture, { clientX: 400, clientY: 120 });
+		expect(activeStep()).toBe('3');
+
+		// Nomor 1 tertutup panel di titik ini, jadi tidak ikut terpilih.
+		await fireEvent.click(picture, { clientX: 350, clientY: 30 });
+		expect(activeStep()).toBe('3');
+
+		await fireEvent.click(picture, { clientX: 260, clientY: 30 });
+		expect(activeStep()).toBe('1');
 	});
 });
